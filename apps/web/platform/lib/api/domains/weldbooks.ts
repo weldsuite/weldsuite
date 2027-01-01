@@ -440,6 +440,8 @@ export type ContactKind = 'company' | 'person';
 /** The contact person of a company contact: a CRM person, the company's billing contact. */
 export interface ContactPerson {
   personId: string;
+  /** Whether WeldCRM shows this person. */
+  inCrm?: boolean | null;
   name: string;
   firstName: string | null;
   lastName: string | null;
@@ -457,6 +459,8 @@ export interface Customer {
   companyId?: string | null;
   /** The CRM person this contact is (kind 'person'). */
   personId?: string | null;
+  /** Whether WeldCRM shows that company or person: off for one made in WeldBooks until someone adds it. */
+  inCrm?: boolean | null;
   contactPerson?: ContactPerson | null;
   name: string;
   companyName?: string | null;

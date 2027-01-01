@@ -6,13 +6,13 @@ import { daysAgo, fixtures, moduleShot } from './shot.mjs'
 const ENTITY_ID = 'le_acme_nl'
 
 /** An ISO date (`2026-12-15`) `d` days from today; negative is in the past. */
-const day = (d) => {
+export const day = (d) => {
   const date = new Date()
   date.setUTCDate(date.getUTCDate() + d)
   return date.toISOString().slice(0, 10)
 }
 
-const entity = {
+export const entity = {
   id: ENTITY_ID,
   name: 'Acme Studio B.V.',
   legalName: 'Acme Studio B.V.',
@@ -36,7 +36,7 @@ const entity = {
   updatedAt: daysAgo(3),
 }
 
-const myAccess = {
+export const myAccess = {
   entityId: ENTITY_ID,
   source: 'owner',
   roleId: null,
@@ -46,7 +46,7 @@ const myAccess = {
   isOwner: true,
 }
 
-const departments = [
+export const departments = [
   { id: 'dep_mgmt', name: 'Management', color: '#6366f1' },
   { id: 'dep_eng', name: 'Engineering', color: '#0ea5e9' },
   { id: 'dep_design', name: 'Design', color: '#ec4899' },
@@ -93,7 +93,7 @@ const emp = (n, firstName, lastName, jobTitle, departmentId, managerId, status, 
   ...extra,
 })
 
-const employees = [
+export const employees = [
   emp(1, 'Alex', 'Morgan', 'Managing Director', 'dep_mgmt', null, 'active', '2021-03-01'),
   emp(2, 'Sanne', 'de Vries', 'Head of Finance', 'dep_fin', 'emp_1', 'active', '2021-09-01'),
   emp(3, 'Jonas', 'Weber', 'Lead Developer', 'dep_eng', 'emp_1', 'active', '2022-01-10'),
@@ -128,7 +128,7 @@ const field = (n, name, slug, fieldType, extra = {}) => ({
 })
 const option = (label) => ({ label, value: label.toLowerCase() })
 
-const customFields = [
+export const customFields = [
   field(1, 'Shirt size', 'shirt_size', 'single_select', {
     group: 'Clothing',
     options: ['S', 'M', 'L', 'XL'].map(option),
@@ -174,7 +174,7 @@ const dashboard = {
   clients: [],
 }
 
-const me = {
+export const me = {
   employee: {
     id: 'emp_1',
     displayName: 'Alex Morgan',

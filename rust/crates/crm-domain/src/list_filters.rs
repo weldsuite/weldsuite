@@ -533,6 +533,7 @@ pub fn company_condition(rules: &FilterRules) -> Condition {
     Condition::all()
         .add(companies::Column::DeletedAt.is_null())
         .add(companies::Column::ArchivedAt.is_null())
+        .add(companies::Column::InCrm.eq(true))
         .add(combine(rules, Subject::Company))
 }
 

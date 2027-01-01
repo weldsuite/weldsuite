@@ -58,6 +58,8 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { ToolbarFontSize } from '@weldsuite/ui/components/toolbar-font-size';
+import { ToolbarIconMenu } from '@weldsuite/ui/components/toolbar-icon-menu';
 import { formatShortcut, isMacPlatform } from '@weldsuite/ui/lib/shortcut';
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
@@ -88,12 +90,11 @@ export interface ContextActions {
   onCrop?: (id: string) => void;
 }
 
-const FONT_SIZES: { label: string; size: number | null }[] = [
-  { label: 'S', size: 14 },
-  { label: 'M', size: 20 },
-  { label: 'L', size: 32 },
-  { label: 'XL', size: 48 },
-];
+/** The text sizes offered on a board, in board pixels. */
+const FONT_SIZES = [10, 12, 14, 16, 20, 24, 32, 40, 48, 64, 96];
+const DEFAULT_FONT_SIZE = 16;
+/** The size a sticky's text starts from when it fits itself. */
+const AUTO_FONT_SIZE = 22;
 
 function setAll(c: BoardController, els: BoardElement[], patch: Record<string, unknown>): void {
   const ops: Op[] = [];
@@ -632,10 +633,14 @@ function addStickyAt(c: BoardController, at: Point): void {
   c.startEditing(el.id, 0);
 }
 
+/**
+ * The text size of the selected elements. A sticky can also fit its text by
+ * itself (`auto`); a size of its own turns that off.
+ */
 function FontSize({ c, els, auto }: { c: BoardController; els: BoardElement[]; auto?: boolean }) {
   const { t } = useI18n();
   const ts = t.weldboard.editor.style;
-  const size = shared(els, (e) => (auto && e.autoFit ? 'auto' : (e.fontSize ?? 16)));
+  const size = shared(els, (e) => e.fontSize ?? (auto && e.autoFit ? AUTO_FONT_SIZE : DEFAULT_FONT_SIZE)).value;
   /**
    * A chosen size on stickies: the sticky grows taller when its text needs more
    * room at that size (a sticky shrinks its text to fit, so a bigger size alone
@@ -652,58 +657,41 @@ function FontSize({ c, els, auto }: { c: BoardController; els: BoardElement[]; a
     });
     c.apply({ type: 'batch', ops });
   };
-  const option = (on: boolean) => cn('rounded-md px-3 py-1 text-left text-sm hover:bg-accent', on && 'bg-accent font-medium');
-  let shown: string | number = size.value === 'auto' ? ts.autoSize : (size.value ?? 16);
-  if (size.mixed) shown = '–';
   return (
-    <BarPopover label={size.mixed ? `${ts.fontSize}: ${ts.mixed}` : ts.fontSize} trigger={<span className="min-w-6 text-xs font-medium tabular-nums">{shown}</span>}>
-      <div className="flex flex-col gap-1" role="group" aria-label={ts.fontSize}>
-        {auto && (
-          <button type="button" aria-pressed={size.value === 'auto'} className={option(size.value === 'auto')} onClick={() => setAll(c, els, { autoFit: true, fontSize: 22 })}>
-            {ts.autoSize}
-          </button>
-        )}
-        {FONT_SIZES.map((f) => (
-          <button key={f.label} type="button" aria-pressed={size.value === f.size} className={option(size.value === f.size)} onClick={() => pick(f.size!)}>
-            {f.label} · {f.size}
-          </button>
-        ))}
-        <div className="flex gap-1 pt-1">
-          {[10, 12, 16, 24, 40, 64, 96].map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={size.value === n}
-              className={cn('rounded px-1.5 py-0.5 text-xs tabular-nums hover:bg-accent', size.value === n && 'bg-accent font-medium')}
-              onClick={() => pick(n)}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-      </div>
-    </BarPopover>
+    <ToolbarFontSize
+      value={size}
+      onChange={pick}
+      labels={{ size: ts.fontSize, decrease: ts.decreaseSize, increase: ts.increaseSize }}
+      sizes={FONT_SIZES}
+      auto={auto ? { label: ts.autoSize, active: els.every((e) => e.autoFit), onSelect: () => setAll(c, els, { autoFit: true, fontSize: AUTO_FONT_SIZE }) } : undefined}
+      // The board takes typing back when it hears of a change.
+      onDone={() => c.changed()}
+      tooltipSide="bottom"
+    />
   );
-}
-
-/** The alignment the align button moves to on a click, and its icon for the current one. */
-function alignStep(align: string): { next: 'left' | 'center' | 'right'; Icon: typeof AlignLeft } {
-  if (align === 'left') return { next: 'center', Icon: AlignLeft };
-  if (align === 'center') return { next: 'right', Icon: AlignCenter };
-  return { next: 'left', Icon: AlignRight };
 }
 
 function AlignControl({ c, els }: { c: BoardController; els: BoardElement[] }) {
   const { t } = useI18n();
   const ts = t.weldboard.editor.style;
   const align = els[0]!.textAlign ?? (els[0]!.type === 'text' ? 'left' : 'center');
-  const { next, Icon } = alignStep(align);
-  const names = { left: ts.alignLeft, center: ts.alignCenter, right: ts.alignRight } as Record<string, string>;
-  // Says what it is now; a click moves on to the next one.
+  const choices = [
+    { key: 'left', label: ts.alignLeft, icon: <AlignLeft /> },
+    { key: 'center', label: ts.alignCenter, icon: <AlignCenter /> },
+    { key: 'right', label: ts.alignRight, icon: <AlignRight /> },
+  ];
   return (
-    <BarButton label={`${ts.align}: ${names[align] ?? align}`} onClick={() => setAll(c, els, { textAlign: next })}>
-      <Icon />
-    </BarButton>
+    <ToolbarIconMenu
+      label={ts.align}
+      trigger={choices.find(({ key }) => key === align)?.icon ?? <AlignLeft />}
+      items={choices.map((choice) => ({ ...choice, checked: choice.key === align, onSelect: () => setAll(c, els, { textAlign: choice.key }) }))}
+      // Back to the board, not to the button.
+      onCloseAutoFocus={(e) => {
+        e.preventDefault();
+        c.changed();
+      }}
+      tooltipSide="bottom"
+    />
   );
 }
 

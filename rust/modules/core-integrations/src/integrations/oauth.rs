@@ -13,7 +13,7 @@ const ATTIO_AUTHORIZE_URL: &str = "https://app.attio.com/authorize";
 const ATTIO_TOKEN_URL: &str = "https://app.attio.com/oauth/token";
 const ATTIO_API_BASE: &str = "https://api.attio.com/v2";
 const HUBSPOT_AUTHORIZE_URL: &str = "https://app.hubspot.com/oauth/authorize";
-const HUBSPOT_TOKEN_URL: &str = "https://api.hubapi.com/oauth/v1/token";
+const HUBSPOT_TOKEN_URL: &str = "https://api.hubapi.com/oauth/2026-03/token";
 const GOOGLE_AUTHORIZE_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const CALENDAR_API_BASE: &str = "https://www.googleapis.com/calendar/v3";
@@ -22,7 +22,8 @@ const CALENDAR_API_BASE: &str = "https://www.googleapis.com/calendar/v3";
 /// `calendar.events` covers. It never touches calendars themselves, so it
 /// does not ask for the full `calendar` scope.
 const GOOGLE_SCOPES: &str = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/userinfo.email";
-const HUBSPOT_SCOPES: &str = "crm.objects.contacts.read crm.objects.contacts.write crm.objects.companies.read crm.objects.companies.write crm.objects.deals.read crm.objects.deals.write crm.schemas.deals.read";
+/// Reading only: nothing is written to `HubSpot`.
+const HUBSPOT_SCOPES: &str = "crm.objects.companies.read crm.objects.contacts.read crm.objects.deals.read crm.schemas.deals.read";
 
 /// A provider with an OAuth adapter (`getOAuthAdapter`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,6 +42,8 @@ pub(crate) struct Tokens {
     pub(crate) refresh_token: Option<String>,
     pub(crate) expires_at: Option<String>,
     pub(crate) token_type: Option<String>,
+    /// The `HubSpot` account they are for (`hub_id`), not stored with them.
+    pub(crate) hub_id: Option<String>,
 }
 
 impl Tokens {
@@ -151,68 +154,6 @@ impl Provider {
                 direct("phone", "directPhone", "inbound"),
                 direct("title", "title", "inbound"),
                 direct("status", "status", "inbound"),
-            ],
-            (Self::Hubspot, "contact") => vec![
-                direct("properties.firstname", "firstName", "bidirectional"),
-                direct("properties.lastname", "lastName", "bidirectional"),
-                required(direct("properties.email", "email", "bidirectional")),
-                direct("properties.phone", "directPhone", "bidirectional"),
-                direct("properties.mobilephone", "mobile", "bidirectional"),
-                direct("properties.jobtitle", "title", "bidirectional"),
-                json!({
-                    "externalFieldPath": "properties.lifecyclestage",
-                    "internalFieldPath": "status",
-                    "direction": "inbound",
-                    "transformType": "lookup",
-                    "transformConfig": { "lookupTable": {
-                        "subscriber": "active",
-                        "lead": "active",
-                        "marketingqualifiedlead": "active",
-                        "salesqualifiedlead": "active",
-                        "opportunity": "active",
-                        "customer": "active",
-                        "evangelist": "active",
-                        "other": "active",
-                    } },
-                }),
-            ],
-            (Self::Hubspot, "customer") => vec![
-                required(direct("properties.name", "companyName", "bidirectional")),
-                direct("properties.domain", "website", "bidirectional"),
-                direct("properties.phone", "phone", "bidirectional"),
-                direct("properties.industry", "industry", "bidirectional"),
-                direct("properties.description", "notes", "bidirectional"),
-                direct("properties.address", "billingAddress", "inbound"),
-                direct("properties.city", "billingCity", "inbound"),
-                direct("properties.country", "billingCountry", "inbound"),
-            ],
-            (Self::Hubspot, "opportunity") => vec![
-                required(direct("properties.dealname", "name", "bidirectional")),
-                direct("properties.amount", "amount", "bidirectional"),
-                direct("properties.deal_currency_code", "currency", "bidirectional"),
-                json!({
-                    "externalFieldPath": "properties.closedate",
-                    "internalFieldPath": "closeDate",
-                    "direction": "bidirectional",
-                    "transformType": "format_date",
-                }),
-                json!({
-                    "externalFieldPath": "properties.dealstage",
-                    "internalFieldPath": "stage",
-                    "direction": "bidirectional",
-                    "transformType": "lookup",
-                    "transformConfig": { "lookupTable": {
-                        "appointmentscheduled": "prospecting",
-                        "qualifiedtobuy": "qualification",
-                        "presentationscheduled": "needs_analysis",
-                        "decisionmakerboughtin": "proposal",
-                        "contractsent": "negotiation",
-                        "closedwon": "closed_won",
-                        "closedlost": "closed_lost",
-                    } },
-                }),
-                direct("properties.description", "description", "bidirectional"),
-                direct("properties.pipeline", "pipeline", "inbound"),
             ],
             _ => Vec::new(),
         }
@@ -326,6 +267,7 @@ impl Provider {
                 _ => optional_expiry(now, data.get("expires_in"))?,
             },
             token_type: Some(token_type(&data)),
+            hub_id: hub_id(&data),
         })
     }
 
@@ -374,6 +316,7 @@ impl Provider {
                 _ => optional_expiry(now, data.get("expires_in"))?,
             },
             token_type: Some(token_type(&data)),
+            hub_id: hub_id(&data),
         })
     }
 
@@ -442,8 +385,7 @@ impl Provider {
                     secret: crate::js::js_string(data["data"].get("secret")),
                 })
             }
-            // Configured in HubSpot's app dashboard; the connection keeps the
-            // client secret for signature checks instead.
+            // Set up with HubSpot's app, which signs with its client secret.
             Self::Hubspot => Ok(Registration {
                 webhook_id: "hubspot-app-webhook".to_owned(),
                 secret: String::new(),
@@ -631,28 +573,11 @@ pub(crate) fn webhook_worker_url(public_url: Option<&str>, environment: Option<&
     .to_owned()
 }
 
-/// `HubSpot`'s portal id for webhook routing (`fetchHubspotPortalId`): `None`
-/// when it can't be read.
-pub(crate) async fn hubspot_portal_id(http: &OutboundHttp, access_token: &str) -> Option<String> {
-    let request = HttpRequest::empty(
-        "GET",
-        format!("https://api.hubapi.com/oauth/v1/access-tokens/{access_token}"),
-    );
-    let response = match http.send(request).await {
-        Ok(response) if response.ok() => response,
-        Ok(_) => return None,
-        Err(error) => {
-            tracing::warn!(%error, "[app-api/integrations] failed to get HubSpot portal ID");
-            return None;
-        }
-    };
-    let data = serde_json::from_slice::<Value>(&response.body).ok()?;
-    match data.get("hub_id") {
-        Some(Value::Number(n)) if n.as_f64() != Some(0.0) => {
-            Some(crate::js::js_string(Some(&Value::Number(n.clone()))))
-        }
-        Some(Value::String(s)) if !s.is_empty() => Some(s.clone()),
-        Some(Value::Bool(true)) => Some("true".to_owned()),
+/// The account in `HubSpot`'s answer to a token call.
+fn hub_id(data: &Value) -> Option<String> {
+    match data.get("hub_id")? {
+        Value::Number(id) => Some(id.to_string()),
+        Value::String(id) if !id.is_empty() => Some(id.clone()),
         _ => None,
     }
 }
@@ -786,9 +711,12 @@ mod tests {
     }
 
     #[test]
-    fn hubspot_scopes_are_space_separated() {
+    fn hubspot_is_only_read() {
         let url = Provider::Hubspot.authorize_url("cid", "https://x/cb", "st");
-        assert!(url.contains("scope=crm.objects.contacts.read+crm.objects.contacts.write"));
+        assert!(url.contains("scope=crm.objects.companies.read+crm.objects.contacts.read+"));
+        assert!(!url.contains("write"));
+        assert_eq!(hub_id(&json!({ "hub_id": 42 })).as_deref(), Some("42"));
+        assert_eq!(hub_id(&json!({})), None);
     }
 
     #[test]
@@ -814,12 +742,6 @@ mod tests {
     #[test]
     fn default_mappings() {
         assert_eq!(Provider::Attio.default_field_mappings("customer").len(), 9);
-        assert_eq!(
-            Provider::Hubspot
-                .default_field_mappings("opportunity")
-                .len(),
-            7
-        );
         assert_eq!(
             Provider::GoogleCalendar
                 .default_field_mappings("calendar_event")

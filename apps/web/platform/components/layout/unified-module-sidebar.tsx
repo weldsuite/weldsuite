@@ -29,6 +29,8 @@ import { useWeldhrSidebarItems } from '@/app/weldhr/hooks/use-weldhr-sidebar-ite
 import { useWelddeskSidebarItems } from '@/app/welddesk/hooks/use-welddesk-sidebar-items';
 import { useWeldmeetSidebarItems } from '@/app/weldmeet/components/use-weldmeet-sidebar-items';
 import { useWeldmergeSidebarItems } from '@/app/weldmerge/hooks/use-weldmerge-sidebar-items';
+import { useOfficeSidebarItems } from '@/components/office-home/use-office-sidebar-items';
+import { useWeldinsightsSidebarItems } from '@/app/weldinsights/hooks/use-weldinsights-sidebar-items';
 import { useSettingsSidebarItems } from '@/app/settings/hooks/use-settings-sidebar-items';
 import { isRouteOffered } from '@/lib/edition-routes';
 import { resolveAppCode } from '@/lib/apps/app-registry';
@@ -141,6 +143,8 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
   const welddeskItems = useWelddeskSidebarItems(moduleKey === 'welddesk');
   const weldmeetItems = useWeldmeetSidebarItems(moduleKey === 'weldmeet');
   const weldmergeItems = useWeldmergeSidebarItems(moduleKey === 'weldmerge');
+  const weldinsightsItems = useWeldinsightsSidebarItems(moduleKey === 'weldinsights');
+  const officeItems = useOfficeSidebarItems(moduleKey);
   const settingsItems = useSettingsSidebarItems(moduleKey === 'settings');
 
   const config =
@@ -212,6 +216,16 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
     case 'weldmerge':
       // Security follows the weldmerge-security flag.
       menuItems = weldmergeItems.adjust(staticItems);
+      break;
+    case 'weldinsights':
+      // The saved reports under the static entries.
+      menuItems = weldinsightsItems.adjust(staticItems);
+      break;
+    case 'welddocs':
+    case 'weldsheets':
+    case 'weldboard':
+      // WeldDrive's folders under the static entries.
+      menuItems = officeItems.adjust(staticItems);
       break;
     case 'weldcall':
       // A call (`/weldcall/{id}`) is opened from History; New call (`/weldcall`) would match it as a child.
@@ -299,6 +313,7 @@ export function UnifiedModuleSidebar({ user, currentWorkspace, workspaces = [], 
       {moduleKey === 'weldcalendar' && calendarItems.dialogs}
       {moduleKey === 'home' && homeItems.dialogs}
       {moduleKey === 'weldknow' && weldknowItems.dialogs}
+      {officeItems.dialogs}
       <CreateWorkspaceDialog open={showCreateDialog} onOpenChange={setShowCreateDialog} />
     </>
   );

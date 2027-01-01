@@ -1,7 +1,10 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@weldsuite/i18n/provider';
+import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { registerObjectPanel, useObjectPanel, type ObjectPanelComponentProps } from '@/components/object-panel';
+import type { CompanyPanelProps } from '@/components/objects/company/company-panel';
 import type { BrowserPageText, BrowserPanelState } from '@/types/weldsuite-desktop';
 
 const panel = {
@@ -26,7 +29,51 @@ vi.mock('@/lib/auth', () => ({ useUser: () => ({ user: { id: 'usr_1' } }), useAu
 vi.mock('@/lib/workspace-url-rewrite', () => ({ publicLink: (path: string) => `https://app.test/w/acme${path}` }));
 const copyText = vi.hoisted(() => vi.fn((_text: string, done: () => void) => done()));
 vi.mock('@/lib/clipboard', () => ({ copyText }));
-vi.mock('@/lib/crm/company-logo', () => ({ useCompanyLogo: () => undefined }));
+vi.mock('@/lib/crm/company-logo', () => ({
+  useCompanyLogo: () => undefined,
+  logoDomainForCompany: () => undefined,
+  useRowsWithCompanyLogos: (rows: unknown[]) => rows,
+}));
+
+/** The page's own address, and what the router asks before it leaves it. */
+const nav = vi.hoisted(() => ({ block: vi.fn(() => () => undefined) }));
+vi.mock('@tanstack/react-router', async (original) => {
+  const router = { history: { block: nav.block } };
+  return { ...(await original<object>()), useRouter: () => router, useRouterState: () => '/browser-panel' };
+});
+const openInNewTab = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/open-in-new-tab', async (original) => ({ ...(await original<object>()), openInNewTab }));
+
+/** WeldCRM's company panel has its own tests: here it says what the page gave it. */
+vi.mock('@/components/objects/company/company-panel', () => ({
+  CompanyPanel: ({ id, onClose, onBack, onModeChange, extraTabs = [] }: CompanyPanelProps) => {
+    const { open } = useObjectPanel();
+    return (
+      <section aria-label={`Company ${id}`}>
+        {onBack && <button onClick={onBack}>Back</button>}
+        <button onClick={onClose}>Close</button>
+        <button onClick={() => onModeChange?.('fullscreen')}>Expand</button>
+        <button onClick={() => open({ type: 'test_person', id: 'per_1', stack: true })}>Jo Smit</button>
+        {extraTabs.map((extra) => (
+          <div key={extra.id} role="tabpanel" aria-label={extra.label}>
+            {extra.content}
+          </div>
+        ))}
+      </section>
+    );
+  },
+}));
+registerObjectPanel({
+  type: 'test_person',
+  component: ({ id, onClose, onBack, onModeChange }: ObjectPanelComponentProps) => (
+    <section aria-label={`Person ${id}`}>
+      {onBack && <button onClick={onBack}>Back</button>}
+      <button onClick={onClose}>Close</button>
+      <button onClick={() => onModeChange?.('fullscreen')}>Expand</button>
+    </section>
+  ),
+});
+vi.mock('./record-panel-providers', () => ({ RecordPanelProviders: ({ children }: { children: ReactNode }) => children }));
 
 const createTask = vi.hoisted(() => vi.fn());
 vi.mock('@/hooks/queries/use-task-queries', () => ({ useCreateTask: () => ({ mutate: createTask, isPending: false }) }));
@@ -54,10 +101,14 @@ vi.mock('@/components/objects/company/use-company-data', () => ({
   }),
   useCreateCompany: () => ({ mutate: companies.create, isPending: false }),
 }));
-vi.mock('@/hooks/queries/use-customer-deals-queries', () => ({
-  useCustomerDeals: () => ({ data: { data: [{ id: 'opp_1', name: 'Anvils', amount: '1200', currency: 'EUR' }] }, isLoading: false }),
+const desk = vi.hoisted(() => ({ asked: [] as unknown[], rows: [] as unknown[] }));
+vi.mock('@tanstack/react-query', async (original) => ({
+  ...(await original<object>()),
+  useQueries: ({ queries }: { queries: { queryKey: unknown[] }[] }) => {
+    desk.asked = queries.map((query) => query.queryKey.at(-1));
+    return queries.map(() => ({ data: { data: desk.rows }, isLoading: false, isError: false, refetch: vi.fn() }));
+  },
 }));
-vi.mock('@tanstack/react-query', async (original) => ({ ...(await original<object>()), useQueries: () => [] }));
 vi.mock('@/lib/api/use-app-api', () => ({ useAppApi: () => ({}), useAppApiClient: () => ({}) }));
 
 const pass = vi.hoisted(() => ({ items: [] as unknown[], reveal: vi.fn(), totp: vi.fn() }));
@@ -128,7 +179,7 @@ describe('the panel next to a website', () => {
     await screen.findByRole('heading', { name: 'Save to WeldSuite' });
     act(() => panel.onState.mock.calls[0]![0]({ section: 'groups', page: null, tabs: [], groups: [] }));
     expect(screen.getByRole('heading', { name: 'Tab groups' })).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Close panel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(browser.showPanel).toHaveBeenCalledWith(null);
   });
 
@@ -199,15 +250,77 @@ describe('the panel next to a website', () => {
     });
   });
 
-  it('shows the customer behind the website', async () => {
-    companies.list = [{ id: 'com_1', displayName: 'Acme', website: 'acme-anvils.com' }];
-    show('customer');
-    expect((await screen.findByRole('link', { name: 'Open in WeldCRM' })).getAttribute('href')).toBe(
-      'https://app.test/w/acme/weldcrm/companies?stack=company:com_1:panel',
-    );
-    expect(companies.asked).toHaveBeenCalledWith({ limit: 5, domain: 'acme-anvils.com' });
-    expect(screen.getByText('Jo Smit')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Anvils/ })).toBeTruthy();
+  describe('the customer behind the website', () => {
+    const acme = { id: 'com_1', displayName: 'Acme', website: 'acme-anvils.com', email: 'Info@acme-anvils.com' };
+    const panelOf = (name: string) => screen.findByRole('region', { name });
+
+    beforeEach(() => {
+      desk.rows = [];
+    });
+
+    it("is WeldCRM's own company panel, which closes this one and opens full size in a tab", async () => {
+      companies.list = [acme];
+      show('customer');
+      const company = within(await panelOf('Company com_1'));
+      expect(companies.asked).toHaveBeenCalledWith({ limit: 25, domain: 'acme-anvils.com' });
+      expect(company.queryByRole('button', { name: 'Back' })).toBeNull();
+      await userEvent.click(company.getByRole('button', { name: 'Expand' }));
+      expect(openInNewTab).toHaveBeenCalledWith('/weldcrm/companies?stack=company:com_1:fullscreen');
+      await userEvent.click(company.getByRole('button', { name: 'Close' }));
+      expect(browser.showPanel).toHaveBeenCalledWith(null);
+    });
+
+    it('shows a person of the company in its place, with a way back', async () => {
+      companies.list = [acme];
+      show('customer');
+      await userEvent.click(within(await panelOf('Company com_1')).getByRole('button', { name: 'Jo Smit' }));
+      const person = within(await panelOf('Person per_1'));
+      expect(screen.queryByRole('region', { name: 'Company com_1' })).toBeNull();
+      await userEvent.click(person.getByRole('button', { name: 'Expand' }));
+      expect(openInNewTab).toHaveBeenCalledWith('/weldcrm/companies?stack=test_person:per_1:fullscreen');
+      await userEvent.click(person.getByRole('button', { name: 'Back' }));
+      expect(await panelOf('Company com_1')).toBeTruthy();
+      expect(browser.showPanel).not.toHaveBeenCalled();
+    });
+
+    it('is asked for when several companies have the website', async () => {
+      companies.list = [acme, { ...acme, id: 'com_2', displayName: 'Acme Anvils BV' }];
+      show('customer');
+      expect(await screen.findByRole('heading', { name: 'Companies with this website' })).toBeTruthy();
+      await userEvent.click(screen.getByRole('button', { name: 'Acme Anvils BV' }));
+      await userEvent.click(within(await panelOf('Company com_2')).getByRole('button', { name: 'Back' }));
+      expect(await screen.findByRole('button', { name: 'Acme' })).toBeTruthy();
+    });
+
+    it('has its WeldDesk conversations, over the addresses of the company and its people', async () => {
+      companies.list = [acme];
+      desk.rows = [
+        { id: 'con_1', title: 'Old question', createdAt: '2026-01-02T10:00:00Z', lastMessageAt: null },
+        { id: 'con_2', title: null, name: null, conversationNumber: 12, createdAt: '2026-01-01T10:00:00Z', lastMessageAt: '2026-03-01T10:00:00Z' },
+      ];
+      show('customer');
+      const tab = within(await screen.findByRole('tabpanel', { name: 'Conversations' }));
+      expect(desk.asked).toEqual(['info@acme-anvils.com', 'jo@acme-anvils.com']);
+      // Found under both addresses, listed once, the newest first.
+      const rows = tab.getAllByRole('button', { name: /^(#12|Old question)$/ });
+      expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(['#12', 'Old question']);
+      await userEvent.click(rows[0]!);
+      expect(openInNewTab).toHaveBeenCalledWith('/welddesk/inbox/con_2');
+    });
+  });
+
+  it('opens a link to another page of WeldSuite in a tab, and stays the panel', () => {
+    show('groups');
+    const { blockerFn } = (nav.block.mock.calls as unknown as [{ blockerFn: (args: object) => boolean }][])[0]![0];
+    const leaves = (pathname: string) =>
+      !blockerFn({ currentLocation: { pathname: '/w/acme/browser-panel' }, nextLocation: { pathname, href: `${pathname}?a=1` } });
+    expect(leaves('/w/acme/weldcall/call_1')).toBe(false);
+    expect(openInNewTab).toHaveBeenCalledWith('/w/acme/weldcall/call_1?a=1');
+    openInNewTab.mockClear();
+    // The same page, and signing out.
+    expect(leaves('/browser-panel')).toBe(true);
+    expect(leaves('/auth/login')).toBe(true);
+    expect(openInNewTab).not.toHaveBeenCalled();
   });
 
   it('adds a new customer with what the page says, once the person agrees', async () => {

@@ -30,9 +30,9 @@ The numbers are read when you open the page. **Refresh** reads them again.
 | **Completion rate** | Of the forms started in the range, the share that was finished by now. A recent range can read low while people are still filling in. |
 | **Time to complete** | How long people took from starting a form to submitting it: the median, with the average under it. Shorter is better. |
 
-**Completion rate** and **Time to complete** are worked out the same way as on the **Insights** tab of a form, so a form's numbers here match its tab. See [Read the results](/weldforms/results).
+**Completion rate** and **Time to complete** are worked out the same way as on the **Results** tab of a form, so a form's numbers here match its tab. See [Read the results](/weldforms/results).
 
-Below the numbers, charts show the responses and starts day by day. Bars show the responses per form, and per source: **Link**, **Invitation**, **QR code** or **Direct**, the same sources the **Insights** tab shows.
+Below the numbers, charts show the responses and starts day by day. Bars show the responses per form, and per source: **Link**, **Invitation**, **QR code** or **Direct**, the same sources the **Results** tab shows.
 
 ---
 

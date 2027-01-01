@@ -10,6 +10,8 @@ screenshots_todo:
 
 Build a workflow in the visual editor: pick a trigger, add steps, try it with a test run and publish it. {% .lead %}
 
+{% video src="/videos/help/weldconnect-create-workflow.mp4" poster="/videos/help/weldconnect-create-workflow.jpg" title="How to create a workflow" caption="Name the workflow, choose what starts it, add a step and click Publish." /%}
+
 ---
 
 ## Before you start
@@ -23,7 +25,7 @@ Build a workflow in the visual editor: pick a trigger, add steps, try it with a 
 
 1. Open **WeldConnect** → **Workflows**.
 2. Click **New workflow**.
-3. Enter a **Workflow Name** (for example "Welcome new leads") and create it.
+3. Enter a **Workflow Name** (for example "Welcome new leads") and click **Create workflow**.
 
 {% figure src="/images/help/weldconnect-create-workflow-dialog.png" alt="Create Workflow dialog over the Workflows page, with Welcome new leads typed as the Workflow Name" caption="Name the workflow and click Create workflow; the editor opens next." /%}
 
@@ -37,7 +39,7 @@ An empty canvas shows **Choose a trigger**. Pick one:
 
 | Trigger | Starts a run when |
 | --- | --- |
-| **Entity Event** | A record is created, updated or deleted (a contact, lead, deal, ticket, order, task, …) |
+| **Entity Event** | A record is created, updated or deleted (a company, person, deal, ticket, task, invoice, …) |
 | **Schedule** | A recurring schedule fires, or once at a date and time |
 | **Workflow Complete** | Another workflow finishes (shown as **After another workflow** in the trigger panel) |
 | **RSS or Atom feed** | A status page, changelog or news feed has a new or changed item |
@@ -51,8 +53,8 @@ Fill in the trigger's settings in the side panel. [Triggers](/weldconnect/trigge
 
 ## Add steps
 
-1. Click **+** under the trigger (or under any step) and choose **Add Step**.
-2. Search or browse the categories: **Communication**, **Data**, **Logic & Flow**, **Integration** and **AI**.
+1. Click **Add step** under the trigger, or under the last step.
+2. Browse the categories: **Communication**, **Data**, **Logic & Flow**, **Integration** and **AI**.
 3. Pick a step. Its settings open in the side panel.
 4. Fill in the required fields. A step that still misses something shows **Setup required** on the canvas, and the toolbar shows how many steps are left **to set up**.
 
@@ -66,7 +68,7 @@ To remove a step, select it and click **Delete Step**.
 
 ## Use data from earlier steps
 
-Most fields accept **variables**: placeholders in double curly braces that are filled in when the step runs. Click **Variables** next to a field to pick one instead of typing it.
+Most fields accept **variables**: placeholders in double curly braces that are filled in when the step runs. Click **Insert** in a field to pick one instead of typing it.
 
 | Variable | What it contains |
 | --- | --- |

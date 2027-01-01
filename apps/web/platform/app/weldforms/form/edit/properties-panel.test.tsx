@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { en } from '@weldsuite/i18n/locales/en';
 import { createBlankDefinition, createEnding, createField, createGroup, createPageBreak, createStatement, type BlockLogic, type FormDefinition } from '@weldsuite/forms-engine';
+import type { FormDesign } from '../design/design-panel';
 import type { FormEditor, Selection } from '../editor-context';
 import { PropertiesPanel } from './properties-panel';
 
@@ -22,10 +23,14 @@ vi.mock('../editor-context', () => ({
 vi.mock('../../components/media-fields', () => ({
   MediaField: () => <div>media field</div>,
 }));
+vi.mock('../design/design-panel', () => ({
+  DesignPanel: () => <div>design settings</div>,
+}));
 vi.mock('./field-properties', () => ({
   FieldProperties: ({ field }: { field: { type: string } }) => <div>field properties {field.type}</div>,
 }));
 
+const design = {} as FormDesign;
 const tp = en.weldforms.properties;
 const to = en.weldforms.outline;
 
@@ -78,18 +83,27 @@ describe('PropertiesPanel', () => {
     editor = fakeEditor();
   });
 
-  it('asks to select something when nothing is selected', () => {
-    render(<PropertiesPanel />);
-    expect(screen.getByRole('heading', { name: en.weldforms.editor.paneProperties })).toBeTruthy();
-    expect(screen.getByText(tp.nothingSelected)).toBeTruthy();
+  it('shows the design settings when nothing is selected', () => {
+    render(<PropertiesPanel design={design} />);
+    expect(screen.getByRole('heading', { name: en.weldforms.tabs.design })).toBeTruthy();
+    expect(screen.getByText('design settings')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: en.common.actions.back })).toBeNull();
+  });
+
+  it('goes back from a question to the design settings', () => {
+    editor = fakeEditor({ selection: { kind: 'block', id: first.id } });
+    render(<PropertiesPanel design={design} />);
+    expect(screen.queryByText('design settings')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: en.common.actions.back }));
+    expect(editor.select).toHaveBeenCalledWith(null);
   });
 
   it('renders nothing for a selection that no longer exists', () => {
     editor = fakeEditor({ selection: { kind: 'block', id: 'gone' } });
-    const { container } = render(<PropertiesPanel />);
+    const { container } = render(<PropertiesPanel design={design} />);
     expect(container.textContent).toBe('');
     editor = fakeEditor({ selection: { kind: 'ending', id: 'gone' } });
-    const again = render(<PropertiesPanel />);
+    const again = render(<PropertiesPanel design={design} />);
     expect(again.container.textContent).toBe('');
   });
 
@@ -99,7 +113,7 @@ describe('PropertiesPanel', () => {
     });
 
     it('shows its title, section name, field properties and logic', () => {
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.getByRole('heading', { name: tp.question })).toBeTruthy();
       expect((screen.getByRole('textbox', { name: tp.title }) as HTMLTextAreaElement).value).toBe('Your name');
       expect(screen.getByText('field properties short_text')).toBeTruthy();
@@ -110,7 +124,7 @@ describe('PropertiesPanel', () => {
 
     it('edits the title and keeps an auto-made ref in step', () => {
       editor = fakeEditor({ selection: { kind: 'block', id: first.id }, definition: { ...createBlankDefinition(), blocks: [first] } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       fireEvent.change(screen.getByRole('textbox', { name: tp.title }), { target: { value: 'Full name' } });
       const next = editor.definition.blocks[0];
       expect(next?.title).toBe('Full name');
@@ -120,33 +134,33 @@ describe('PropertiesPanel', () => {
     it('keeps a hand-made ref when the title changes', () => {
       const custom = { ...first, ref: 'custom_ref' };
       editor = fakeEditor({ selection: { kind: 'block', id: first.id }, definition: { ...createBlankDefinition(), blocks: [custom] } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       fireEvent.change(screen.getByRole('textbox', { name: tp.title }), { target: { value: 'Other' } });
       expect(editor.definition.blocks[0]?.ref).toBe('custom_ref');
     });
 
     it('keeps the ref once the form is published', () => {
       editor = fakeEditor({ selection: { kind: 'block', id: first.id }, definition: { ...createBlankDefinition(), blocks: [{ ...first, ref: 'your_name' }] }, status: 'published' });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.getByText(tp.refPublishedHelp)).toBeTruthy();
       fireEvent.change(screen.getByRole('textbox', { name: tp.title }), { target: { value: 'Renamed' } });
       expect(editor.definition.blocks[0]?.ref).toBe('your_name');
     });
 
     it('edits the description, and clears it when emptied', () => {
-      const view = render(<PropertiesPanel />);
+      const view = render(<PropertiesPanel design={design} />);
       fireEvent.change(screen.getByRole('textbox', { name: tp.description }), { target: { value: 'Say it' } });
       expect(descriptionOf(editor.definition.blocks[0])).toBe('Say it');
       view.unmount();
 
       editor = fakeEditor({ selection: { kind: 'block', id: first.id }, definition: { ...createBlankDefinition(), blocks: [{ ...first, description: 'Old' }] } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       fireEvent.change(screen.getByRole('textbox', { name: tp.description }), { target: { value: '' } });
       expect(descriptionOf(editor.definition.blocks[0])).toBeUndefined();
     });
 
     it('toggles required and sensitive', () => {
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       fireEvent.click(screen.getByRole('switch', { name: tp.required }));
       fireEvent.click(screen.getByRole('switch', { name: tp.sensitive }));
       const block = editor.definition.blocks[0];
@@ -155,7 +169,7 @@ describe('PropertiesPanel', () => {
     });
 
     it('edits the reference when it is valid and unique, and flags bad ones', () => {
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       const ref = screen.getByDisplayValue('your_name');
       fireEvent.focus(ref);
       fireEvent.change(ref, { target: { value: 'Bad Ref' } });
@@ -171,12 +185,12 @@ describe('PropertiesPanel', () => {
     it('counts the rules on the question', () => {
       const logic = [{ blockId: first.id, calculations: [], jumps: [{}, {}], otherwise: {} }] as unknown as BlockLogic[];
       editor = fakeEditor({ selection: { kind: 'block', id: first.id }, definition: { ...createBlankDefinition(), blocks: [first, second], logic } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.getByText(tp.logicCount.replace('{count}', '3'))).toBeTruthy();
     });
 
     it('opens the Logic tab on this question with Edit logic', () => {
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       fireEvent.click(screen.getByRole('button', { name: tp.editLogic }));
       expect(editor.select).toHaveBeenCalledWith({ kind: 'block', id: first.id });
       expect(navigate).toHaveBeenCalledWith({ to: '/weldforms/$formId/logic', params: { formId: 'frm_1' }, search: { block: first.id } });
@@ -185,13 +199,13 @@ describe('PropertiesPanel', () => {
     it('points Edit logic at the group for a question inside one', () => {
       const child = group.children[0]!;
       editor = fakeEditor({ selection: { kind: 'block', id: child.id } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       fireEvent.click(screen.getByRole('button', { name: tp.editLogic }));
       expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ search: { block: group.id } }));
     });
 
     it('moves the block down from the header menu, and disables moving up on the first', () => {
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       openMenu(tp.question);
       expect(screen.getByRole('menuitem', { name: to.moveUp }).getAttribute('aria-disabled')).toBe('true');
       fireEvent.click(screen.getByRole('menuitem', { name: to.moveDown }));
@@ -200,21 +214,21 @@ describe('PropertiesPanel', () => {
 
     it('moves a block up, duplicates and removes it from the menu', () => {
       editor = fakeEditor({ selection: { kind: 'block', id: second.id } });
-      const view = render(<PropertiesPanel />);
+      const view = render(<PropertiesPanel design={design} />);
       openMenu(tp.question);
       fireEvent.click(screen.getByRole('menuitem', { name: to.moveUp }));
       expect(editor.definition.blocks.slice(0, 2).map((b) => b.id)).toEqual([second.id, first.id]);
       view.unmount();
 
       editor = fakeEditor({ selection: { kind: 'block', id: second.id } });
-      const dup = render(<PropertiesPanel />);
+      const dup = render(<PropertiesPanel design={design} />);
       openMenu(tp.question);
       fireEvent.click(screen.getByRole('menuitem', { name: to.duplicate }));
       expect(editor.definition.blocks).toHaveLength(6);
       dup.unmount();
 
       editor = fakeEditor({ selection: { kind: 'block', id: second.id } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       openMenu(tp.question);
       fireEvent.click(screen.getByRole('menuitem', { name: en.common.actions.delete }));
       expect(editor.definition.blocks.some((b) => b.id === second.id)).toBe(false);
@@ -223,7 +237,7 @@ describe('PropertiesPanel', () => {
 
     it('clears the selection when the last block is removed', () => {
       editor = fakeEditor({ selection: { kind: 'block', id: first.id }, definition: { ...createBlankDefinition(), blocks: [first] } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       openMenu(tp.question);
       expect(screen.getByRole('menuitem', { name: to.moveDown }).getAttribute('aria-disabled')).toBe('true');
       fireEvent.click(screen.getByRole('menuitem', { name: en.common.actions.delete }));
@@ -232,7 +246,7 @@ describe('PropertiesPanel', () => {
 
     it('is read-only without edit rights: no menu and disabled fields', () => {
       editor = fakeEditor({ selection: { kind: 'block', id: first.id }, canEdit: false });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.queryByRole('button', { name: `${en.common.actions.openMenu}: ${tp.question}` })).toBeNull();
       expect((screen.getByRole('textbox', { name: tp.title }) as HTMLTextAreaElement).disabled).toBe(true);
     });
@@ -242,7 +256,7 @@ describe('PropertiesPanel', () => {
     it('moves within its group', () => {
       const child = group.children[0]!;
       editor = fakeEditor({ selection: { kind: 'block', id: child.id } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       openMenu(tp.question);
       expect(screen.getByRole('menuitem', { name: to.moveUp }).getAttribute('aria-disabled')).toBe('true');
       expect(screen.getByRole('menuitem', { name: to.moveDown }).getAttribute('aria-disabled')).toBe('true');
@@ -253,7 +267,7 @@ describe('PropertiesPanel', () => {
     it('edits the statement button text', () => {
       const withButton = { ...note, properties: { ...note.properties, buttonText: 'Old' } };
       editor = fakeEditor({ selection: { kind: 'block', id: note.id }, definition: { ...createBlankDefinition(), blocks: [withButton] } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.getByRole('heading', { name: tp.statement })).toBeTruthy();
       expect(screen.queryByText(tp.required)).toBeNull();
       const [button] = screen.getAllByRole('textbox').filter((el) => el.tagName === 'INPUT' && (el as HTMLInputElement).maxLength === 60);
@@ -265,14 +279,14 @@ describe('PropertiesPanel', () => {
 
     it('describes the group contents', () => {
       editor = fakeEditor({ selection: { kind: 'block', id: group.id } });
-      const view = render(<PropertiesPanel />);
+      const view = render(<PropertiesPanel design={design} />);
       expect(screen.getByRole('heading', { name: tp.group })).toBeTruthy();
       expect(screen.getByText(tp.groupHint)).toBeTruthy();
       view.unmount();
 
       const empty = createGroup({ ref: 'empty_group' });
       editor = fakeEditor({ selection: { kind: 'block', id: empty.id }, definition: { ...createBlankDefinition(), blocks: [empty] } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.getByText(tp.groupEmpty)).toBeTruthy();
     });
   });
@@ -283,7 +297,7 @@ describe('PropertiesPanel', () => {
     });
 
     it('edits its title and has no duplicate action', () => {
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.getByRole('heading', { name: tp.pageBreak })).toBeTruthy();
       expect(screen.getByText(tp.pageBreakHelp)).toBeTruthy();
       fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Page two' } });
@@ -295,7 +309,7 @@ describe('PropertiesPanel', () => {
 
     it('has no menu when read-only', () => {
       editor = fakeEditor({ selection: { kind: 'block', id: pageBreak.id }, canEdit: false });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.queryByRole('button', { name: `${en.common.actions.openMenu}: ${tp.pageBreak}` })).toBeNull();
     });
   });
@@ -306,7 +320,7 @@ describe('PropertiesPanel', () => {
     });
 
     it('edits title, description and button text', () => {
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.getByRole('heading', { name: tp.welcomeScreen })).toBeTruthy();
       fireEvent.change(screen.getByRole('textbox', { name: tp.title }), { target: { value: 'Hi' } });
       expect(editor.definition.welcome?.title).toBe('Hi');
@@ -320,7 +334,7 @@ describe('PropertiesPanel', () => {
     });
 
     it('removes the welcome screen and clears the selection', () => {
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       openMenu(tp.welcomeScreen);
       fireEvent.click(screen.getByRole('menuitem', { name: tp.removeBlock }));
       expect(editor.definition.welcome).toBeNull();
@@ -329,13 +343,13 @@ describe('PropertiesPanel', () => {
 
     it('has no menu when read-only', () => {
       editor = fakeEditor({ selection: { kind: 'welcome' }, canEdit: false, definition: { ...createBlankDefinition(), welcome: { title: 'Hello' } } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.queryByRole('button', { name: `${en.common.actions.openMenu}: ${tp.welcomeScreen}` })).toBeNull();
     });
 
     it('renders nothing when the welcome screen was removed', () => {
       editor = fakeEditor({ selection: { kind: 'welcome' } });
-      const { container } = render(<PropertiesPanel />);
+      const { container } = render(<PropertiesPanel design={design} />);
       expect(container.textContent).toBe('');
     });
   });
@@ -351,7 +365,7 @@ describe('PropertiesPanel', () => {
     it('edits title, description, quiz toggles and link fields', () => {
       const def = twoEndings();
       editor = fakeEditor({ selection: { kind: 'ending', id: def.endings[0]!.id }, definition: def });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.getByRole('heading', { name: tp.ending })).toBeTruthy();
       fireEvent.change(screen.getByRole('textbox', { name: tp.title }), { target: { value: 'Done' } });
       expect(editor.definition.endings[0]?.title).toBe('Done');
@@ -368,7 +382,7 @@ describe('PropertiesPanel', () => {
     it('edits the ending button text and link', () => {
       const def = twoEndings();
       editor = fakeEditor({ selection: { kind: 'ending', id: def.endings[0]!.id }, definition: def });
-      const view = render(<PropertiesPanel />);
+      const view = render(<PropertiesPanel design={design} />);
       const inputs = screen.getAllByRole('textbox').filter((el) => el.tagName === 'INPUT');
       const text = inputs.find((el) => (el as HTMLInputElement).maxLength === 60)!;
       fireEvent.change(text, { target: { value: 'Visit' } });
@@ -376,7 +390,7 @@ describe('PropertiesPanel', () => {
       view.unmount();
 
       editor = fakeEditor({ selection: { kind: 'ending', id: def.endings[0]!.id }, definition: def });
-      const second = render(<PropertiesPanel />);
+      const second = render(<PropertiesPanel design={design} />);
       const url = screen.getAllByPlaceholderText('https://').find((el) => (el as HTMLInputElement).maxLength === 2000 && el.tagName === 'INPUT' && el.getAttribute('aria-label') === null)!;
       fireEvent.change(url, { target: { value: 'https://weld.test' } });
       expect(editor.definition.endings[0]?.button).toEqual({ text: '', url: 'https://weld.test' });
@@ -384,7 +398,7 @@ describe('PropertiesPanel', () => {
 
       const withButton = { ...def, endings: [{ ...def.endings[0]!, button: { text: '', url: 'https://old.test' } }, extra] };
       editor = fakeEditor({ selection: { kind: 'ending', id: def.endings[0]!.id }, definition: withButton });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       fireEvent.change(screen.getByDisplayValue('https://old.test'), { target: { value: '' } });
       expect(editor.definition.endings[0]?.button).toBeUndefined();
     });
@@ -392,14 +406,14 @@ describe('PropertiesPanel', () => {
     it('flags a link that is not allowed', () => {
       const def = createBlankDefinition();
       editor = fakeEditor({ selection: { kind: 'ending', id: def.endings[0]!.id }, definition: { ...def, endings: [{ ...def.endings[0]!, redirectUrl: 'javascript:alert(1)' }] } });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.getAllByText(tp.linkScheme).length).toBeGreaterThan(0);
     });
 
     it('removes an ending when more than one exists', () => {
       const def = twoEndings();
       editor = fakeEditor({ selection: { kind: 'ending', id: extra.id }, definition: def });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       openMenu(tp.ending);
       fireEvent.click(screen.getByRole('menuitem', { name: tp.removeBlock }));
       expect(editor.definition.endings).toHaveLength(1);
@@ -409,14 +423,14 @@ describe('PropertiesPanel', () => {
     it('cannot remove the only ending', () => {
       const def = createBlankDefinition();
       editor = fakeEditor({ selection: { kind: 'ending', id: def.endings[0]!.id }, definition: def });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       expect(screen.queryByRole('button', { name: `${en.common.actions.openMenu}: ${tp.ending}` })).toBeNull();
     });
 
     it('edits the ending reference', () => {
       const def = createBlankDefinition();
       editor = fakeEditor({ selection: { kind: 'ending', id: def.endings[0]!.id }, definition: def });
-      render(<PropertiesPanel />);
+      render(<PropertiesPanel design={design} />);
       const ref = screen.getByDisplayValue('thank_you');
       fireEvent.focus(ref);
       fireEvent.change(ref, { target: { value: 'all_done' } });

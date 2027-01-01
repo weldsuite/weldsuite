@@ -1,18 +1,15 @@
 import { Fragment, useSyncExternalStore } from 'react';
-import { Button } from '@weldsuite/ui/components/button';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import { useI18n } from '@/lib/i18n/provider';
-import { MENU_EDGE_GAP, MenuEntry, useCloseAutoFocus, type MenuItemSpec } from '@/app/welddocs/editor/ui';
+import { EditorMenu, MENU_EDGE_GAP } from '@/components/editor-menu';
+import { MenuEntry, type MenuItemSpec } from '@/app/welddocs/editor/ui';
 import { PLACEHOLDER_TYPES } from '@weldsuite/slides-engine';
 import { newLine, newShape, newTextBox, centered, SHAPE_GROUPS, type LineKind } from './model/shapes';
 import type { SlidesController } from './model/slides-controller';
@@ -65,29 +62,19 @@ function Submenu({ spec }: Readonly<{ spec: SubmenuSpec }>) {
 }
 
 function TextMenu({ label, sections }: Readonly<{ label: string; sections: Entry[][] }>) {
-  const onCloseAutoFocus = useCloseAutoFocus();
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="px-2.5 font-normal data-[state=open]:bg-accent dark:data-[state=open]:bg-accent/50" onMouseDown={(e) => e.preventDefault()}>
-          {label}
-        </Button>
-      </DropdownMenuTrigger>
-      {/* The menus sit on the right of the header, as WeldDocs' do: each opens
-          under its own button, running leftwards, and keeps clear of the window's edge. */}
-      <DropdownMenuContent align="start" collisionPadding={MENU_EDGE_GAP} className="min-w-60" onCloseAutoFocus={onCloseAutoFocus}>
-        {sections
-          .filter((items) => items.length)
-          .map((items, i) => (
-            <Fragment key={i}>
-              {i > 0 && <DropdownMenuSeparator />}
-              <DropdownMenuGroup>
-                {items.map((entry) => ('groups' in entry ? <Submenu key={entry.key} spec={entry} /> : <MenuEntry key={entry.key} item={entry} />))}
-              </DropdownMenuGroup>
-            </Fragment>
-          ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <EditorMenu label={label}>
+      {sections
+        .filter((items) => items.length)
+        .map((items, i) => (
+          <Fragment key={i}>
+            {i > 0 && <DropdownMenuSeparator />}
+            <DropdownMenuGroup>
+              {items.map((entry) => ('groups' in entry ? <Submenu key={entry.key} spec={entry} /> : <MenuEntry key={entry.key} item={entry} />))}
+            </DropdownMenuGroup>
+          </Fragment>
+        ))}
+    </EditorMenu>
   );
 }
 

@@ -91,6 +91,7 @@ weldsuite-host = { path = "modules/host" }
 weldsuite-hr = { path = "modules/hr" }
 weldsuite-hr-domain = { path = "crates/hr-domain" }
 weldsuite-i18n = { path = "crates/i18n" }
+weldsuite-insights = { path = "modules/insights" }
 weldsuite-insights-domain = { path = "crates/insights-domain" }
 weldsuite-integrations = { path = "modules/integrations" }
 weldsuite-kit = { path = "crates/kit" }

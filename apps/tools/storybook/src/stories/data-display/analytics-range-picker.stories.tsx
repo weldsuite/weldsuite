@@ -48,3 +48,12 @@ export const WithoutCompare: Story = {
 export const PresetsOnly: Story = { args: { allowCustom: false } };
 
 export const Disabled: Story = { args: { disabled: true } };
+
+/** The size of the small buttons in a toolbar or header row. */
+export const Small: Story = {
+  args: { size: 'sm' },
+  render: (args) => {
+    const [value, setValue] = useState(args.value);
+    return <AnalyticsRangePicker {...args} value={value} onValueChange={setValue} />;
+  },
+};

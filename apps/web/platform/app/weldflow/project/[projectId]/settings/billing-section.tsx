@@ -23,7 +23,8 @@ function CompanyMenu({ currentId, onPick }: Readonly<{ currentId: string | null;
   const { t } = useI18n();
   const [search, setSearch] = useState('');
   const debounced = useDebounce(search, 200);
-  const companies = useCompanies(debounced ? { limit: 25, search: debounced } : { limit: 25 });
+  // Whom to invoice: WeldBooks' own customers too, which WeldCRM may not show.
+  const companies = useCompanies({ limit: 25, outsideCrm: true, ...(debounced ? { search: debounced } : {}) });
   const options = useMemo<RecordPickerOption[]>(
     () =>
       (companies.data?.data ?? []).map((company) => ({

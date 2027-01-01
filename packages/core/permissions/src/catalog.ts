@@ -698,7 +698,8 @@ export const PERMISSION_CATALOG_OBJECTS: ObjectDefinition[] = [
   objectPermissions('analytics',     'Analytics',            ['read']),
 
   // ── WeldInsights: the cross-app dashboard (ADR EVT-023) ───────────────
-  objectPermissions('dashboards',    'Dashboards (WeldInsights)', ['read']),
+  // Its saved reports. `manage` changes and deletes other people's.
+  objectPermissions('dashboards',    'Dashboards (WeldInsights)', ['read', 'create', 'update', 'delete', 'manage']),
 
   // ── WeldAds (paid advertising) ────────────────────────────────────────
   objectPermissions('ad_accounts',   'Ad Accounts',          ['read', 'update']),
@@ -1414,12 +1415,21 @@ function withAppAnalytics(permissions: string[]): string[] {
 }
 
 /**
- * Every system role opens WeldInsights' dashboard (`weldinsights:dashboards:read`):
- * it holds no records of its own, and shows an app's numbers only where the
- * caller holds that app's `<app>:analytics:read` and the app is installed. The
- * app itself is still installed from the App Store.
+ * Every system role opens WeldInsights' dashboard and saved reports
+ * (`weldinsights:dashboards:read`): they hold no numbers of their own, and show
+ * an app's numbers only where the caller holds that app's `<app>:analytics:read`
+ * and the app is installed. The app itself is still installed from the App
+ * Store. A member also makes reports of their own; changing other people's is
+ * `manage`, which admins hold.
  */
-const INSIGHTS_DASHBOARD_READ = 'weldinsights:dashboards:read';
+const INSIGHTS_VIEWER: readonly string[] = ['weldinsights:dashboards:read'];
+const INSIGHTS_MEMBER: readonly string[] = [
+  ...INSIGHTS_VIEWER,
+  'weldinsights:dashboards:create',
+  'weldinsights:dashboards:update',
+  'weldinsights:dashboards:delete',
+];
+const INSIGHTS_ADMIN: readonly string[] = [...INSIGHTS_MEMBER, 'weldinsights:dashboards:manage'];
 
 export const SYSTEM_ROLES: Record<string, SystemRoleDefinition> = {
   OWNER: {
@@ -1432,19 +1442,19 @@ export const SYSTEM_ROLES: Record<string, SystemRoleDefinition> = {
     name: 'Admin',
     description: 'Can manage team members, roles, and most settings',
     isSystem: true,
-    permissions: [...withAppAnalytics(migratePermissionKeys(LEGACY_ADMIN_PERMISSIONS)), INSIGHTS_DASHBOARD_READ],
+    permissions: [...withAppAnalytics(migratePermissionKeys(LEGACY_ADMIN_PERMISSIONS)), ...INSIGHTS_ADMIN],
   },
   MEMBER: {
     name: 'Member',
     description: 'Standard access to assigned apps and features',
     isSystem: true,
-    permissions: [...withAppAnalytics(migratePermissionKeys(LEGACY_MEMBER_PERMISSIONS)), INSIGHTS_DASHBOARD_READ],
+    permissions: [...withAppAnalytics(migratePermissionKeys(LEGACY_MEMBER_PERMISSIONS)), ...INSIGHTS_MEMBER],
   },
   VIEWER: {
     name: 'Viewer',
     description: 'Read-only access to workspace data',
     isSystem: true,
-    permissions: [...withAppAnalytics(migratePermissionKeys(LEGACY_VIEWER_PERMISSIONS)), INSIGHTS_DASHBOARD_READ],
+    permissions: [...withAppAnalytics(migratePermissionKeys(LEGACY_VIEWER_PERMISSIONS)), ...INSIGHTS_VIEWER],
   },
 };
 

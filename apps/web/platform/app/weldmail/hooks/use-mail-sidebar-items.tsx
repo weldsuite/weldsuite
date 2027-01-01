@@ -34,6 +34,7 @@ import {
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
 import type { MenuGroupProps } from '@/components/app-sidebar-layout';
+import { SidebarRowButton } from '@/components/layout/sidebar-row-highlight';
 import { SidebarScopeSwitcher, type ScopeOption } from '@/components/layout/sidebar-scope-switcher';
 import {
   SidebarMenu,
@@ -616,12 +617,12 @@ export function useMailSidebarItems(isActive: boolean): {
           const isActive = isOpenItem(item);
           return (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton asChild isActive={isActive}>
+              <SidebarRowButton asChild row={item.href} isActive={isActive}>
                 <Link href={item.href}>
                   <Icon className={`h-4 w-4 ${item.iconClassName || ''}`} />
                   <span>{item.title}</span>
                 </Link>
-              </SidebarMenuButton>
+              </SidebarRowButton>
               {item.count > 0 && <SidebarMenuBadge>{item.count}</SidebarMenuBadge>}
             </SidebarMenuItem>
           );
@@ -633,18 +634,18 @@ export function useMailSidebarItems(isActive: boolean): {
             if (!showMore && !isItemActive) return null;
             return (
               <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton asChild isActive={isItemActive}>
+                <SidebarRowButton asChild row={item.href} isActive={isItemActive}>
                   <Link href={item.href}>
                     <Icon className="h-4 w-4" />
                     <span>{item.title}</span>
                   </Link>
-                </SidebarMenuButton>
+                </SidebarRowButton>
                 {item.count > 0 && <SidebarMenuBadge>{item.count}</SidebarMenuBadge>}
               </SidebarMenuItem>
             );
           })}
         <SidebarMenuItem>
-          <SidebarMenuButton onClick={() => setShowMoreChoice(!showMore)}>
+          <SidebarMenuButton onClick={() => setShowMoreChoice(!showMore)} className="hover:bg-sidebar-accent/60">
             <MoreToggleIcon className="h-4 w-4" />
             <span>{moreToggleLabel}</span>
           </SidebarMenuButton>
@@ -682,10 +683,11 @@ export function useMailSidebarItems(isActive: boolean): {
                     hovering it moves the cursor off this link. Drive the row
                     highlight off the row group instead so it stays lit while the
                     button (and its own hover patch) is being used. */}
-                <SidebarMenuButton
+                <SidebarRowButton
                   asChild
+                  row={labelHref}
                   isActive={isLabelActive}
-                  className="transition-[width,height] group-hover/label:bg-sidebar-accent group-hover/label:text-sidebar-accent-foreground group-hover/label:pr-7 group-focus-within/label:pr-7 group-has-[[data-state=open]]/label:bg-sidebar-accent group-has-[[data-state=open]]/label:text-sidebar-accent-foreground group-has-[[data-state=open]]/label:pr-7"
+                  className="group-hover/label:bg-sidebar-accent/60 group-hover/label:text-sidebar-accent-foreground group-hover/label:pr-7 group-focus-within/label:pr-7 group-has-[[data-state=open]]/label:bg-sidebar-accent/60 group-has-[[data-state=open]]/label:text-sidebar-accent-foreground group-has-[[data-state=open]]/label:pr-7"
                 >
                   <Link
                     href={labelHref}
@@ -711,7 +713,7 @@ export function useMailSidebarItems(isActive: boolean): {
                       <span className="ml-auto px-1 text-xs font-medium tabular-nums text-sidebar-foreground group-hover/label:hidden group-focus-within/label:hidden group-has-[[data-state=open]]/label:hidden">{label.count}</span>
                     )}
                   </Link>
-                </SidebarMenuButton>
+                </SidebarRowButton>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button aria-label={t.mail.a11y.labelOptions}

@@ -215,3 +215,20 @@ describe('ExecutionDetailClient: a skipped run', () => {
     expect(screen.queryByText(d.executionFailed)).toBeNull();
   });
 });
+
+describe('ExecutionDetailClient: the steps card', () => {
+  const stepsText = (successful: number, total: number) =>
+    d.stepsCompleted.replace('{successful}', String(successful)).replace('{total}', String(total));
+
+  it('reads as fully done on a completed run that skipped a branch', () => {
+    const steps = [step('1', 'Check', 'success'), step('2', 'Yes', 'success'), step('3', 'No', 'skipped')];
+    render(<ExecutionDetailClient execution={makeExecution({ status: 'completed', steps, totalSteps: 3 })} initialLogs={[]} />);
+    expect(screen.getByText(stepsText(3, 3))).toBeTruthy();
+  });
+
+  it('counts the steps that still have to start while a run waits for an approval', () => {
+    const steps = [step('1', 'Approval', 'waiting_for_input')];
+    render(<ExecutionDetailClient execution={makeExecution({ status: 'waiting_for_input', steps, totalSteps: 4 })} initialLogs={[]} />);
+    expect(screen.getByText(stepsText(0, 4))).toBeTruthy();
+  });
+});

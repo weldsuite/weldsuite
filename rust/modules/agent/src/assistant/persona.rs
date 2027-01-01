@@ -23,7 +23,9 @@
 //! `sheets:*` permissions (reading needs `sheets:read`, writing
 //! `sheets:update` as well) and their edit access to each sheet. With
 //! `sheets:create` it also makes a spreadsheet of its own in their My Drive,
-//! works in it, and shows it next to the chat (`show_work`).
+//! works in it, and shows it next to the chat (`show_work`). With `boards:*`
+//! it makes whiteboards and draws on them, as far as their access to each
+//! board goes; changing or removing what is on one stays with the person.
 
 use std::sync::{Mutex, PoisonError};
 
@@ -67,11 +69,23 @@ const CREATING_SHEETS: &str = "CREATING SPREADSHEETS\n\
 (filled with values from your lookups, formulas for what is calculated), then show it with show_work. It goes in their My Drive, private to them. \
 You can keep working in a spreadsheet you created.";
 
+/// How the persona makes a whiteboard, by the tools it has.
+const DRAWING_BOARDS: &str = "WHITEBOARDS\n\
+- When the user asks for a whiteboard, flowchart, diagram or mind map, make it with create_board and describe everything that goes on it in content: \
+the items with a key, and the lines between them. The board lays it out. Never make one with change_workspace: that board stays empty.\n\
+- It goes in their My Drive, private to them. Give a projectId only when they name the project it belongs to.\n\
+- After create_board, look at the content it answers with. When that has an error, the board is empty: fix the content and put it on the same board with add_to_board.\n\
+- To add to a board they have, find it with find_boards, read it with read_board, then use add_to_board. You can't change or remove what is on it already.\n\
+- Then show the board with show_work.";
+
 /// What the person may open lets the persona show it.
 const SHOWN_KINDS: [&str; 3] = ["sheets:read", "presentations:read", "boards:read"];
 
 /// The tool that makes a spreadsheet, in the person's My Drive.
 const CREATE_SHEET: &str = "sheets.create";
+
+/// The tool that makes a whiteboard, with what goes on it.
+const CREATE_BOARD: &str = "boards.create";
 
 /// Stands in for the agent id the tools attribute work to.
 pub(super) const PERSONA_AGENT_ID: &str = "agt_weldagent_default";
@@ -180,8 +194,8 @@ pub(crate) fn open_sheet_instructions(
     )
 }
 
-/// The default WeldAgent's own platform tools: reads, and creating a task.
-const TOOL_IDS: [&str; 9] = [
+/// The default WeldAgent's own platform tools: reads, and what it makes.
+const TOOL_IDS: [&str; 13] = [
     "knowledge.search",
     "people.list",
     "people.get",
@@ -191,6 +205,10 @@ const TOOL_IDS: [&str; 9] = [
     "projects.list",
     "projects.get",
     CREATE_SHEET,
+    "boards.find",
+    CREATE_BOARD,
+    "boards.read",
+    "boards.add",
 ];
 
 /// The one record the persona creates: a task, in a project the person may
@@ -415,6 +433,8 @@ fn select_tools(holds: &impl Fn(&str) -> bool) -> Vec<&'static ToolSpec> {
         .filter(|tool| tool.id != CREATE_TASK || finds_projects)
         // It works in the spreadsheet it made, so it must be able to read it.
         .filter(|tool| tool.id != CREATE_SHEET || holds("sheets:read"))
+        // The same for a board.
+        .filter(|tool| !tool.id.starts_with("boards.") || holds("boards:read"))
         .collect()
 }
 
@@ -513,6 +533,10 @@ When there are none, say they have no open tasks assigned to them; do not talk a
 
     if has(CREATE_SHEET) {
         sections.push(CREATING_SHEETS.to_owned());
+    }
+
+    if has(CREATE_BOARD) {
+        sections.push(DRAWING_BOARDS.to_owned());
     }
 
     if has("agent.show_work") {

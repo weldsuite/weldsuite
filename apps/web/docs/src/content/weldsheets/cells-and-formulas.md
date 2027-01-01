@@ -36,6 +36,8 @@ If your browser blocks the clipboard for the menu, the message tells you which s
 4. Click or drag over cells to add their reference, or type it: `A1`, `A1:B10`, or `Sheet2!C3` for another sheet. For cells on another sheet you can also click its tab and then the cells; the formula stays open.
 5. Press Enter.
 
+{% video src="/videos/help/weldsheets-cells-and-formulas.mp4" poster="/videos/help/weldsheets-cells-and-formulas.jpg" title="How to add up numbers in WeldSheets" caption="Enter amounts, add them up with SUM, and show them as money." /%}
+
 The formula bar shows the formula of the selected cell. Click it to read a long formula in full. Missing closing brackets are added for you.
 
 {% figure src="/images/help/weldsheets-editor.png" alt="An event budget in WeldSheets with prices formatted as euros and a SUM formula open in the total cell, its range outlined in the Total column" caption="The total cell holds =SUM(E2:E9). While you edit it, the formula bar shows it and the range it adds up is outlined on the grid." /%}

@@ -6,7 +6,6 @@ import NewTabPage from './page';
 const state = vi.hoisted(() => ({
   installedApps: undefined as unknown[] | undefined,
   desktop: null as unknown,
-  openPalette: vi.fn(),
   reopen: vi.fn(() => Promise.resolve(true)),
 }));
 
@@ -23,10 +22,6 @@ vi.mock('@/hooks/queries/use-ui-preference', () => ({ useSidebarAppOrder: () => 
 vi.mock('@/components/app-sidebar-client', () => ({ SidebarAppIcon: () => null }));
 vi.mock('@/components/breadcrumb-header', () => ({ BreadcrumbHeader: () => null }));
 vi.mock('@/components/layout/module-content', () => ({ ModuleContent: ({ children }: { children: ReactNode }) => <>{children}</> }));
-vi.mock('@/components/layout/command-palette', () => ({
-  CommandPaletteTrigger: () => <button type="button">Search</button>,
-  openCommandPalette: state.openPalette,
-}));
 vi.mock('@/lib/i18n/provider', async () => {
   const { en } = await import('@weldsuite/i18n/locales/en');
   const format = (template: string, params: Record<string, unknown>) =>
@@ -52,18 +47,8 @@ describe('NewTabPage', () => {
   it('lists the apps in the order of the rail', () => {
     render(<NewTabPage />);
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['WeldMail', 'WeldCRM']);
+    expect(screen.getByRole('list', { name: 'Open an app' })).toBeTruthy();
     expect(screen.queryByText('Recently closed')).toBeNull();
-  });
-
-  it('is ready to type in, and typing goes on in the search', () => {
-    render(<NewTabPage />);
-    const search = screen.getByRole('button', { name: 'Search' });
-    expect(search).toHaveFocus();
-    fireEvent.keyDown(search, { key: 'a', ctrlKey: true });
-    fireEvent.keyDown(search, { key: 'Tab' });
-    expect(state.openPalette).not.toHaveBeenCalled();
-    fireEvent.keyDown(search, { key: 'p' });
-    expect(state.openPalette).toHaveBeenCalledWith('p');
   });
 
   it('reopens a tab that was closed', async () => {

@@ -55,6 +55,23 @@ pub struct Model {
     pub status_changed_at: Option<TimeDateTimeWithTimeZone>,
     #[serde(rename = "dunningPausedUntil", with = "crate::js::timestamptz::option")]
     pub dunning_paused_until: Option<TimeDateTimeWithTimeZone>,
+    /// Who collects from the partner's customers, as the partner chose:
+    /// `weldsuite` or `partner`; `None` until it has.
+    #[sea_orm(column_type = "String(StringLen::N(20))")]
+    #[serde(rename = "collects")]
+    pub collects: Option<String>,
+    /// WeldSuite approved this partner to collect itself.
+    #[serde(rename = "mayCollect")]
+    pub may_collect: bool,
+    #[serde(rename = "collectRequestedAt", with = "crate::js::timestamptz::option")]
+    pub collect_requested_at: Option<TimeDateTimeWithTimeZone>,
+    /// The IBAN payouts go to.
+    #[sea_orm(column_type = "String(StringLen::N(34))")]
+    #[serde(rename = "payoutAccount")]
+    pub payout_account: Option<String>,
+    #[sea_orm(column_type = "String(StringLen::N(40))")]
+    #[serde(rename = "supportPhone")]
+    pub support_phone: Option<String>,
     #[serde(rename = "createdAt", with = "crate::js::timestamptz")]
     pub created_at: TimeDateTimeWithTimeZone,
     #[serde(rename = "updatedAt", with = "crate::js::timestamptz")]
@@ -74,6 +91,14 @@ pub const DDL: Table = Table {
             name: "status",
             sql_type: None,
             default: Some(DdlDefault::Sql("'active'")),
+            generated: None,
+            default_fn: false,
+            on_update: false,
+        },
+        DdlColumn {
+            name: "may_collect",
+            sql_type: None,
+            default: Some(DdlDefault::Bool(false)),
             generated: None,
             default_fn: false,
             on_update: false,

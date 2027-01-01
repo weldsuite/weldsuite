@@ -5,13 +5,13 @@ export const weldboard = {
   title: 'WeldBoard',
   breadcrumb: {
     home: 'WeldBoard',
-    templates: 'Templates',
-    boards: 'Boards',
   },
   noAccess: "You don't have access to WeldBoard.",
 
   home: {
     startNew: 'Start a new board',
+    blank: 'Blank board',
+    blankHint: 'An empty canvas',
     newBoard: 'New board',
     recent: 'Recent boards',
     projectBoards: 'Project whiteboards',
@@ -36,7 +36,6 @@ export const weldboard = {
     deleteTitle: 'Delete board?',
     deleteDescription: '"{name}" moves to the WeldDrive trash, where it can be restored for 30 days.',
     deletePermanently: '"{name}" will be deleted. This cannot be undone.',
-    localNotice: 'This preview keeps boards in your browser.',
     notFound: 'This board could not be found.',
     backHome: 'Back to WeldBoard',
     importFile: 'Import a file',
@@ -48,7 +47,6 @@ export const weldboard = {
     importFailed: '{name} could not be imported',
     loadFailed: 'Your boards could not be loaded.',
     retry: 'Try again',
-    allTemplates: 'All templates',
     saveAsTemplate: 'Save as template',
     removeTemplate: 'Remove from templates',
     templateSaved: 'Saved as a template',
@@ -60,12 +58,10 @@ export const weldboard = {
   },
 
   templates: {
-    title: 'Templates',
     description: 'Start from a ready-made layout, or from a board your team saved as a template.',
     use: 'Use template',
     builtIn: 'WeldBoard templates',
     workspace: 'Your team’s templates',
-    workspaceEmpty: 'Save any board as a template from its menu, and it shows up here for everyone.',
     insert: 'Insert template',
     insertTitle: 'Insert a template',
     search: 'Search templates',
@@ -277,6 +273,8 @@ export const weldboard = {
       dotted: 'Dotted',
       textColor: 'Text colour',
       fontSize: 'Text size',
+      decreaseSize: 'Decrease text size',
+      increaseSize: 'Increase text size',
       autoSize: 'Auto',
       align: 'Align text',
       alignLeft: 'Left',
@@ -377,6 +375,12 @@ export const weldboard = {
       clipboardFailed: 'The board could not use the clipboard.',
       clipboardBlocked: 'Your browser didn’t let the board read the clipboard: press {keys} to paste.',
       addStickyHere: 'Add a sticky note here',
+    },
+    menu: {
+      file: 'File',
+      view: 'View',
+      help: 'Help',
+      rename: 'Rename',
     },
     zoom: {
       label: 'Zoom',

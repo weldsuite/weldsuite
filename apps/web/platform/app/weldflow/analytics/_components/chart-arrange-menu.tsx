@@ -19,10 +19,12 @@ interface ChartArrangeMenuProps {
   onDuplicate?: () => void;
   /** Left out when the person may not delete charts. */
   onDelete?: () => void;
+  /** What `onDelete` is called where the chart can come back. */
+  deleteLabel?: string;
 }
 
 /** What can be done to a chart: move and resize it without dragging, duplicate it, delete it. */
-export function ChartArrangeMenu({ chart, boxes, onArrange, onDuplicate, onDelete }: Readonly<ChartArrangeMenuProps>) {
+export function ChartArrangeMenu({ chart, boxes, onArrange, onDuplicate, onDelete, deleteLabel }: Readonly<ChartArrangeMenuProps>) {
   const { t } = useI18n();
   const tr = t.projects.analyticsReports;
   const box = boxes.find(({ id }) => id === chart.id);
@@ -55,7 +57,7 @@ export function ChartArrangeMenu({ chart, boxes, onArrange, onDuplicate, onDelet
         {onDuplicate && <DropdownMenuItem onSelect={onDuplicate}>{tr.duplicateChart}</DropdownMenuItem>}
         {onDelete && (
           <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-            {tr.deleteChart}
+            {deleteLabel ?? tr.deleteChart}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

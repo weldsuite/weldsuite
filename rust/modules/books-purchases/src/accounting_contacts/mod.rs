@@ -7,6 +7,8 @@
 //! write-only and come back only through the logged reveal routes.
 
 mod body;
+#[cfg(test)]
+mod crm_tests;
 mod identity;
 mod page;
 
@@ -182,6 +184,7 @@ fn parse_payment_terms_days(value: Option<&str>) -> Value {
 fn contact_person_view(person: &Value) -> Value {
     json!({
         "personId": person.get("id").cloned().unwrap_or(Value::Null),
+        "inCrm": person.get("inCrm").cloned().unwrap_or(Value::Null),
         "name": person.get("displayName").cloned().unwrap_or(Value::Null),
         "firstName": or_null(text(person, "firstName")),
         "lastName": or_null(text(person, "lastName")),
@@ -246,6 +249,8 @@ fn contact_view(
     view.insert("lastName".into(), null_of(person, "lastName"));
     view.insert("email".into(), email);
     view.insert("phone".into(), phone);
+    // Whether WeldCRM shows the company or person (null without one).
+    view.insert("inCrm".into(), null_of(company.or(person), "inCrm"));
     view.insert(
         "contactPerson".into(),
         match (company, billing_contact) {

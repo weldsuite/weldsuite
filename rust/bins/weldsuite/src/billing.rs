@@ -1049,6 +1049,7 @@ impl WeldBooksIssuer {
                 display_name: Set(customer.name.clone()),
                 vat_number: Set(customer.vat_number.clone()),
                 email: Set(customer.email.clone()),
+                in_crm: Set(false),
                 ..Default::default()
             })
             .exec_without_returning(&tx)

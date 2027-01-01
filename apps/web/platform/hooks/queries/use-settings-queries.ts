@@ -1013,6 +1013,8 @@ export interface UserPreferences {
     weldbooksOverviewCharts?: unknown;
     /** Home: show "Ready for you" above the widgets. Absent = true. */
     homeReady?: boolean;
+    /** WeldForms: how the person arranged the charts on each form's Results tab (form id → layout). Read through `parseResultsLayout`. */
+    weldformsResultsLayouts?: Record<string, unknown>;
     homeWidgets?: {
       slots: [
         { widgetId: string; settings: Record<string, unknown> } | null,

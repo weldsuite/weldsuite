@@ -56,6 +56,7 @@ pub const COMPANIES: Table = Table {
         ("isSupplier", "is_supplier"),
         ("isLead", "is_lead"),
         ("isFavorite", "is_favorite"),
+        ("inCrm", "in_crm"),
         ("leadScore", "lead_score"),
         ("npsScore", "nps_score"),
         ("satisfactionScore", "satisfaction_score"),

@@ -1697,7 +1697,7 @@ export const settings = {
       descriptions: {
         attio: 'Importez des entreprises et des contacts depuis Attio CRM. Synchronisation en temps réel via webhooks.',
         salesforce: 'Synchronisation bidirectionnelle avec Salesforce CRM. Contacts, prospects, opportunités, et plus encore.',
-        hubspot: 'Synchronisez contacts, entreprises, opportunités et activités avec HubSpot CRM.',
+        hubspot: 'Importez entreprises, contacts et affaires de HubSpot dans WeldCRM.',
         discord: 'Recevez et répondez aux messages Discord. Nom et avatar de bot personnalisés par serveur.',
         slack: 'Répondez aux conversations du support depuis Slack et publiez dans Slack depuis les workflows.',
         mcpServers: 'Connectez des serveurs d’outils externes (MCP) pour donner aux agents IA l’accès à des outils et API personnalisés.',
@@ -2548,6 +2548,16 @@ export const settings = {
       connectedSince: 'Connecté le {date}',
       actionsHeading: 'Actions',
       triggersHeading: 'Déclencheurs',
+      triggerNames: {
+        'slack.message': 'Nouveau message',
+        'slack.slash_command': 'Commande slash',
+        'google_sheets.new_row': 'Nouvelle ligne',
+        'gmail.new_email': 'Nouvel e-mail',
+        'google_calendar.new_event': 'Nouvel événement',
+        'airtable.new_record': 'Nouvel enregistrement',
+        'github.issue': 'Événement d’issue',
+        'github.pull_request': 'Événement de pull request',
+      },
       useInWorkflows: 'Utiliser dans les workflows',
       apiKeyDialog: {
         title: 'Connecter {provider}',

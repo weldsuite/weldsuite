@@ -328,6 +328,7 @@ export const apiErrors: Record<string, string> = {
   "Failed to add list members": "Échec de l'ajout des membres de la liste",
   "Failed to add members": "Échec de l'ajout des membres",
   "Failed to add message": "Échec de l'ajout du message",
+  'Failed to add company to CRM': "Échec de l'ajout de l'entreprise au CRM",
   "Failed to add person to CRM": "Échec de l'ajout de la personne au CRM",
   "Failed to add project member": "Échec de l'ajout du membre du projet",
   "Failed to add reaction": "Échec de l'ajout de la réaction",

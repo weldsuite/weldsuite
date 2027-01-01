@@ -3,7 +3,6 @@
  * page a shared tab group opens (`/shared-tabs`).
  */
 export const browserPanel = {
-  close: 'Paneel sluiten',
   openPage: 'Open een website in een tabblad om dit te gebruiken.',
   unreadable: 'Deze pagina kan niet worden gelezen. Wacht tot de pagina is geladen of laad hem opnieuw.',
   notInDesktop: 'Dit paneel hoort bij de desktop-app van WeldSuite.',
@@ -56,17 +55,12 @@ export const browserPanel = {
     failed: 'Het bedrijf kon niet worden opgezocht.',
     unavailable: 'WeldCRM is voor jou niet beschikbaar in deze workspace.',
     publicSite: 'Dit is een openbare website, niet de site van één bedrijf.',
-    openCompany: 'Openen in WeldCRM',
-    people: 'Personen',
-    deals: 'Deals',
     tickets: 'Gesprekken',
-    emails: 'E-mails',
-    noPeople: 'Nog geen personen',
-    noDeals: 'Nog geen deals',
     noTickets: 'Nog geen gesprekken',
-    noEmails: 'Nog geen e-mails',
-    noSubject: '(geen onderwerp)',
-    sectionFailed: 'Dit kon niet worden geladen.',
+    searchTickets: 'Gesprekken zoeken…',
+    noTicketsBody: 'Neemt dit bedrijf of iemand die er werkt contact op via WeldDesk, dan zie je dat hier.',
+    noTicketsFound: 'Geen gesprekken gevonden',
+    noTicketsFoundBody: 'Probeer een andere zoekopdracht.',
     form: {
       title: 'Toevoegen aan WeldCRM',
       hint: 'Ingevuld vanaf de pagina. Controleer het voordat je het bedrijf toevoegt.',

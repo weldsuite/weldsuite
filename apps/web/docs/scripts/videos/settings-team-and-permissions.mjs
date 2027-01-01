@@ -74,44 +74,38 @@ function mockRoutes(page, env) {
 }
 
 async function run(d, page) {
-  await d.pause(700)
-
-  await d.caption('Open Settings and choose Team members')
+  await d.caption('Click **Team members** in Settings')
   await d.click(page.getByRole('link', { name: 'Team members' }))
-  await d.pause(500)
 
-  await d.caption('Click Invite Member')
+  await d.caption('Click **Invite Member**')
   await d.click(page.getByRole('button', { name: 'Invite Member', exact: true }))
   await page.getByPlaceholder('Email').waitFor({ state: 'visible' })
-  await d.pause(700)
 
-  await d.caption('Enter their email address and name')
-  await d.type(page.getByPlaceholder('Email'), INVITE.email, { delay: 55 })
-  await d.type(page.getByPlaceholder('Name'), INVITE.name, { delay: 70 })
+  await d.caption("Enter your teammate's email address and name")
+  await d.type(page.getByPlaceholder('Email'), INVITE.email)
+  await d.type(page.getByPlaceholder('Name'), INVITE.name)
 
   await d.caption('Choose a role')
   await d.click(page.getByRole('dialog').getByRole('combobox'))
-  await page.getByRole('option', { name: 'Member' }).waitFor({ state: 'visible' })
-  await d.pause(900)
   await d.click(page.getByRole('option', { name: 'Member' }))
 
-  await d.caption('Click Send Invite')
+  await d.caption('Click **Send 1 Invite**')
   await d.click(page.getByRole('button', { name: /^Send 1 Invite/ }))
   await page.getByText('1 invitation sent').waitFor({ state: 'visible' })
-  await d.pause(700)
+  const invite = page.getByText(INVITE.email).first()
+  await invite.waitFor({ state: 'visible' })
 
-  await page.getByText(INVITE.email).first().waitFor({ state: 'visible' })
-  await d.caption('Pending invites stay listed until they are accepted', { numbered: false })
-  await d.pause(3200)
-  await d.hideCaption()
+  await d.caption('The invite stays in the list until it is accepted', { leadMs: 200 })
+  await d.moveTo(invite)
+  await d.pause(900)
 }
 
 export default {
   name: 'settings-team-and-permissions',
   url: (env) => `${env.platformBase}/preview/settings/team`,
   readySelector: 'text=Priya Shah',
-  intro: { eyebrow: 'Settings', title: 'How to invite a teammate', subtitle: 'Add people to your workspace and choose their role' },
-  outro: { eyebrow: 'Settings', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to invite a teammate', subtitle: 'Add people to your workspace and choose their role' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

@@ -228,6 +228,19 @@ export const common = {
       resolveFailed: 'Could not resolve the request. Please try again.',
       loadMore: 'Load more',
     },
+    /** The Filter button of the documents, spreadsheets and presentations lists. */
+    officeFiles: {
+      owner: 'Owner',
+      ownerMe: 'Me',
+      ownerOthers: 'Others',
+      sharedEmptyTitle: 'Nothing shared with you yet',
+      sharedEmptyDescription: 'What others share with you shows up here.',
+      folderEmptyTitle: 'Nothing in this folder yet',
+      folderEmptyDescription: 'Create one here, or move one in from its menu in the list.',
+      folderNotFound: 'This folder could not be found.',
+      searchTemplates: 'Search templates',
+      noTemplates: 'No templates found',
+    },
     inviteMember: {
       guardian: {
         ageLabel: 'Age of {name}',
@@ -1672,6 +1685,12 @@ export const common = {
           actions: {
             create_spreadsheet: 'make a spreadsheet',
             write_spreadsheet_range: 'change cells in a spreadsheet',
+            create_board: 'make a whiteboard',
+            add_to_board: 'add to a whiteboard',
+            update_board: 'change a whiteboard',
+            create_presentation: 'make a presentation',
+            add_slides: 'add slides to a presentation',
+            update_presentation: 'rename a presentation',
             create_task: 'create a task',
             create_person: 'add a person',
             create_ticket: 'create a ticket',
@@ -1690,6 +1709,7 @@ export const common = {
             description: 'Description',
             range: 'Cells',
             tab: 'Tab',
+            content: 'Content',
             values: 'Values',
           },
         },

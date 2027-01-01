@@ -1697,6 +1697,7 @@ export const weldconnect = {
       schedule_run_at_past: 'La fecha y hora de la programación única están en el pasado. Elige una hora futura.',
       no_steps: 'Añade al menos un paso antes de publicar.',
       unsupported_action: 'Este flujo de trabajo tiene una acción que aún no está disponible. Quítala o sustitúyela.',
+      integration_not_connected: 'Un paso usa una aplicación que no está conectada. Conéctala en Configuración → Integraciones y vuelve a publicar.',
       missing_field: 'A un paso le falta un campo obligatorio.',
       orphan_step: 'Un paso está bajo una rama que ya no existe. Muévelo o elimínalo.',
       empty_loop: 'Un bucle no tiene pasos que repetir. Añade pasos bajo "Para cada elemento".',

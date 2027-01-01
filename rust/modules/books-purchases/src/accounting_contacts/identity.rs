@@ -1,7 +1,9 @@
 //! The CRM identity a contact wraps: a company or a person, created, linked
 //! or updated through `weldsuite-crm-domain` (books-api writes them through
 //! `@weldsuite/crm-domain`), and a company's contact person (its billing
-//! contact). Errors are the route's `ContactIdentityError` and the CRM's.
+//! contact). What WeldBooks creates stays out of WeldCRM (`in_crm = false`)
+//! until someone adds it there; a record that is linked keeps its place.
+//! Errors are the route's `ContactIdentityError` and the CRM's.
 
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, QuerySelect};
 use serde_json::{Map, Value, json};
@@ -528,10 +530,7 @@ async fn link_person(
         ));
     };
     assert_not_wrapped(db, false, person_id).await?;
-    let mut input = person_identity_input(data);
-    if existing.get("inCrm") != Some(&Value::Bool(true)) {
-        input.insert("inCrm".into(), json!(true));
-    }
+    let input = person_identity_input(data);
     let result = update_person(db, person_id, &input, None).await?;
     let person = result.as_ref().map_or(&existing, |(row, _)| row).clone();
     if result
@@ -581,6 +580,7 @@ pub(crate) async fn create_identity(
             weldsuite_crm_domain::customer_statuses::status_or_default(&caller.db, "active")
                 .await?;
         input.insert("status".into(), json!(status));
+        input.insert("inCrm".into(), json!(false));
         insert(&mut input, "primaryAddress", primary);
         insert(&mut input, "ownerId", owner.map(Value::String));
         let company = create_company(&caller.db, &input, None).await?;
@@ -608,6 +608,7 @@ async fn create_person_identity(
         return link_existing_person(caller, state, link_id, &input, primary).await;
     }
     let mut create = input.clone();
+    create.insert("inCrm".into(), json!(false));
     insert(&mut create, "primaryAddress", primary.clone());
     insert(&mut create, "ownerId", owner.map(Value::String));
     let separate = data.create_separate_person == Some(true);
@@ -747,7 +748,6 @@ async fn fill_person_gaps(
         ));
     };
     let mut fill = Map::new();
-    fill.insert("inCrm".into(), json!(true));
     for (key, value) in candidates {
         if value.as_str() == Some("") || key == "email" {
             continue;
@@ -835,9 +835,6 @@ async fn update_chosen_contact_person(
         }
     };
     let mut changes = Map::new();
-    if existing.get("inCrm") != Some(&Value::Bool(true)) {
-        changes.insert("inCrm".into(), json!(true));
-    }
     for (key, value) in fields {
         if value.as_str() != Some(current(key).as_str()) {
             changes.insert(key.clone(), value.clone());
@@ -873,6 +870,7 @@ async fn create_contact_person(
         return Ok(None);
     }
     let mut input = present.clone();
+    input.insert("inCrm".into(), json!(false));
     insert(
         &mut input,
         "ownerId",

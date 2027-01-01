@@ -130,7 +130,7 @@ export function CalendarSidebarSection({ calendars }: Readonly<CalendarSidebarSe
                   a native checkbox, so no <button> is nested inside another <button>. */}
               <SidebarMenuButton
                 asChild
-                className="cursor-pointer group-hover/cal:bg-sidebar-accent group-hover/cal:text-sidebar-accent-foreground"
+                className="cursor-pointer hover:bg-sidebar-accent/60 group-hover/cal:bg-sidebar-accent/60 group-hover/cal:text-sidebar-accent-foreground"
               >
                 <label>
                   <span

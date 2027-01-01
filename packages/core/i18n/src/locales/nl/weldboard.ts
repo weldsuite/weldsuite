@@ -5,13 +5,13 @@ export const weldboard = {
   title: 'WeldBoard',
   breadcrumb: {
     home: 'WeldBoard',
-    templates: 'Sjablonen',
-    boards: 'Borden',
   },
   noAccess: 'Je hebt geen toegang tot WeldBoard.',
 
   home: {
     startNew: 'Een nieuw bord beginnen',
+    blank: 'Leeg bord',
+    blankHint: 'Een leeg canvas',
     newBoard: 'Nieuw bord',
     recent: 'Recente borden',
     projectBoards: 'Whiteboards in projecten',
@@ -36,7 +36,6 @@ export const weldboard = {
     deleteTitle: 'Bord verwijderen?',
     deleteDescription: '"{name}" gaat naar de prullenbak van WeldDrive, waar het 30 dagen kan worden teruggezet.',
     deletePermanently: '"{name}" wordt verwijderd. Dit kan niet ongedaan worden gemaakt.',
-    localNotice: 'Deze preview bewaart borden in je browser.',
     notFound: 'Dit bord kon niet worden gevonden.',
     backHome: 'Terug naar WeldBoard',
     importFile: 'Een bestand importeren',
@@ -48,7 +47,6 @@ export const weldboard = {
     importFailed: '{name} kon niet worden geïmporteerd',
     loadFailed: 'Je borden konden niet worden geladen.',
     retry: 'Opnieuw proberen',
-    allTemplates: 'Alle sjablonen',
     saveAsTemplate: 'Opslaan als sjabloon',
     removeTemplate: 'Uit de sjablonen halen',
     templateSaved: 'Opgeslagen als sjabloon',
@@ -60,12 +58,10 @@ export const weldboard = {
   },
 
   templates: {
-    title: 'Sjablonen',
     description: 'Begin met een kant-en-klare indeling, of met een bord dat je team als sjabloon heeft opgeslagen.',
     use: 'Sjabloon gebruiken',
     builtIn: 'WeldBoard-sjablonen',
     workspace: 'Sjablonen van je team',
-    workspaceEmpty: 'Sla een bord via het menu op als sjabloon, dan verschijnt het hier voor iedereen.',
     insert: 'Sjabloon invoegen',
     insertTitle: 'Een sjabloon invoegen',
     search: 'Sjablonen zoeken',
@@ -277,6 +273,8 @@ export const weldboard = {
       dotted: 'Gestippeld',
       textColor: 'Tekstkleur',
       fontSize: 'Tekstgrootte',
+      decreaseSize: 'Tekst verkleinen',
+      increaseSize: 'Tekst vergroten',
       autoSize: 'Automatisch',
       align: 'Tekst uitlijnen',
       alignLeft: 'Links',
@@ -377,6 +375,12 @@ export const weldboard = {
       clipboardFailed: 'Het bord kon het klembord niet gebruiken.',
       clipboardBlocked: 'Je browser liet het bord het klembord niet lezen: druk op {keys} om te plakken.',
       addStickyHere: 'Hier een sticky note toevoegen',
+    },
+    menu: {
+      file: 'Bestand',
+      view: 'Weergave',
+      help: 'Help',
+      rename: 'Naam wijzigen',
     },
     zoom: {
       label: 'Zoomen',

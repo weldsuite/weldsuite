@@ -16,10 +16,12 @@ const MAX_PAGES: usize = 3;
 const MAX_TEXT: usize = 30_000;
 
 /// The tools the persona goes without while a page is in the chat.
-pub(super) const WITHHELD: [&str; 3] = [
+pub(super) const WITHHELD: [&str; 5] = [
     lookups::CHANGE_WORKSPACE,
     "sheets.create",
     "sheets.write_range",
+    "boards.create",
+    "boards.add",
 ];
 
 /// What the persona is told about them.

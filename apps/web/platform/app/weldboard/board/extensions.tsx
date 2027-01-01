@@ -7,7 +7,7 @@ import { useRouter } from '@/lib/router';
 import type { BoardController } from '../editor/model/board-controller';
 import type { LiveBoardProps } from './live-board';
 import { BoardAiIsland } from './ai-island';
-import { BoardPanels, PanelMenuItems, SidePanels } from './panels';
+import { BoardPanels, PanelMenuItem, SidePanels } from './panels';
 import { renderLiveData } from './live-data';
 import { recordUrl } from '@/components/record-views/records';
 
@@ -37,7 +37,8 @@ export function useBoardExtensions(): LiveBoardProps['extend'] {
       const store = panels;
       return {
         panel: <SidePanels controller={c} boardId={ctx.boardId} projectId={ctx.projectId} people={people} panels={store} canEdit={ctx.mode === 'edit'} />,
-        menuExtra: <PanelMenuItems panels={store} />,
+        fileMenu: <PanelMenuItem panels={store} panel="versions" />,
+        viewMenu: <PanelMenuItem panels={store} panel="comments" />,
         onComment: (id: string) => store.focusComment(id),
         onRecords: ctx.mode === 'edit' ? () => store.openRecords() : undefined,
         renderLive: renderLiveData,

@@ -38,6 +38,7 @@ import {
   Trash2,
   Truck,
   User,
+  Plus,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -83,6 +84,7 @@ import { useContactCredits } from '@/hooks/queries/use-weldbooks-processing-quer
 import { isQuotesAvailable } from '@/hooks/queries/use-weldbooks-sales-queries';
 import { RecordQuestionChat } from '@/components/accounting/questions/record-question-chat';
 import { isContactPageAvailable } from '@/hooks/queries/use-weldbooks-contact-page-queries';
+import { useAddContactToCrm } from './use-add-contact-to-crm';
 import { ContactBankLinesTab } from './weldbooks-contact-bank-lines-tab';
 import { ContactCreditTab } from './weldbooks-contact-credit-tab';
 import { ContactDefaultsSection } from './weldbooks-contact-defaults-section';
@@ -246,10 +248,11 @@ function ContactHeaderActions({
   const st = useTranslations();
   const workspaceUrl = useWorkspaceUrl();
   const { open: openPanel } = useObjectPanel();
+  const crmRecord = contact ? crmRecordOf(contact) : null;
+  const addToCrm = useAddContactToCrm(crmRecord);
   if (!contact) return null;
   const tc = t.accounting.contacts;
   const isArchived = Boolean(contact.archivedAt);
-  const crmRecord = crmRecordOf(contact);
   const ArchiveIcon = isArchived ? ArchiveRestore : Archive;
 
   const handleCopyLink = async () => {
@@ -291,7 +294,13 @@ function ContactHeaderActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {crmRecord ? (
+          {crmRecord && contact.inCrm === false && addToCrm.add ? (
+            <DropdownMenuItem disabled={addToCrm.isPending} onClick={addToCrm.add}>
+              <Plus />
+              {tc.addToCrm}
+            </DropdownMenuItem>
+          ) : null}
+          {crmRecord && contact.inCrm !== false ? (
             <DropdownMenuItem onClick={() => openPanel({ ...crmRecord, stack: true })}>
               <ExternalLink />
               {tc.openInCrm}
@@ -673,7 +682,7 @@ function ContactPersonSection({ contact, t }: Readonly<{ contact: Customer; t: T
     <Section
       title={tc.contactPerson}
       action={
-        contactPerson ? (
+        contactPerson && contactPerson.inCrm !== false ? (
           <Button
             variant="ghost"
             size="sm"

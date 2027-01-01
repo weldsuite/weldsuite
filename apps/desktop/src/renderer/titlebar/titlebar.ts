@@ -19,6 +19,8 @@ const isMac = api.platform === 'darwin';
 
 /** A tab narrower than this no longer shows its label usefully: offer the list. */
 const NARROW_TAB = 100;
+/** Narrower than this not even a word fits next to the icon: the icon stands alone. */
+const TINY_TAB = 78;
 /** How far a press moves before it's a drag. */
 const DRAG_START = 5;
 /** How far below the title bar a dropped tab leaves the window. */
@@ -133,8 +135,10 @@ function measure(): void {
   const wide = [...strip.querySelectorAll<HTMLElement>('.tab:not(.pinned)')];
   let narrow = strip.scrollWidth > strip.clientWidth + 1;
   for (const tab of wide) {
-    const small = tab.offsetWidth < NARROW_TAB;
+    const width = tab.offsetWidth;
+    const small = width < NARROW_TAB;
     tab.classList.toggle('narrow', small);
+    tab.classList.toggle('tiny', width < TINY_TAB);
     narrow ||= small && wide.length > 1;
   }
   allTabs.hidden = !narrow;
@@ -189,9 +193,14 @@ back.addEventListener('click', () => api.back());
 forward.addEventListener('click', () => api.forward());
 reload.addEventListener('click', () => api.reload());
 newTab.addEventListener('click', () => api.newTab());
-allTabs.addEventListener('click', () => {
+allTabs.addEventListener('click', (event) => {
   const { left, bottom } = allTabs.getBoundingClientRect();
-  api.tabList(left, bottom + 4);
+  api.tabList(left, bottom + 4, event.detail === 0 ? 1 : 0);
+});
+// The menu lies over the whole window: a press on the empty strip is for closing it, not for moving the window.
+api.onMenuOpen((open) => {
+  document.documentElement.classList.toggle('menu-open', open);
+  if (!open) strip.querySelector('.has-menu')?.classList.remove('has-menu');
 });
 
 // --------------------------------------------------------------------- tabs
@@ -202,10 +211,21 @@ function tabAt(target: EventTarget | null): HTMLElement | null {
 
 const idOf = (tab: HTMLElement) => Number(tab.dataset.id);
 
+/** No stray click or key closes a pinned tab (nor does Ctrl+W, main/index.ts); its menu can. */
+function closeTab(tab: HTMLElement): void {
+  if (!tab.classList.contains('pinned')) api.close(idOf(tab));
+}
+
 strip.addEventListener('contextmenu', (event) => {
   event.preventDefault();
   const tab = tabAt(event.target);
-  if (tab) api.tabMenu(idOf(tab));
+  if (!tab) return;
+  strip.querySelector('.has-menu')?.classList.remove('has-menu');
+  tab.classList.add('has-menu');
+  // A key opens it under the tab, a pointer where it is.
+  const { left, bottom } = tab.getBoundingClientRect();
+  if (event.button === 2 || event.ctrlKey) api.tabMenu(idOf(tab), event.clientX, event.clientY, 0);
+  else api.tabMenu(idOf(tab), left, bottom, 1);
 });
 
 // Middle click closes; its press would start autoscroll.
@@ -214,12 +234,12 @@ strip.addEventListener('mousedown', (event) => {
 });
 strip.addEventListener('auxclick', (event) => {
   const tab = tabAt(event.target);
-  if (event.button === 1 && tab && !tab.classList.contains('pinned')) api.close(idOf(tab));
+  if (event.button === 1 && tab) closeTab(tab);
 });
 
 strip.addEventListener('click', (event) => {
   const tab = tabAt(event.target);
-  if (tab && event.target instanceof Element && event.target.closest('.close')) api.close(idOf(tab));
+  if (tab && event.target instanceof Element && event.target.closest('.close')) closeTab(tab);
 });
 
 strip.addEventListener(
@@ -256,7 +276,7 @@ strip.addEventListener('keydown', (event) => {
   } else if (event.key === 'Enter' || event.key === ' ') {
     api.activate(idOf(tab));
   } else if (event.key === 'Delete') {
-    api.close(idOf(tab));
+    closeTab(tab);
   } else {
     return;
   }
@@ -324,6 +344,8 @@ function endDrag(drop: boolean): void {
 strip.addEventListener('pointerdown', (event) => {
   const tab = tabAt(event.target);
   if (!tab || drag || event.button !== 0 || (event.target instanceof Element && event.target.closest('.close'))) return;
+  // macOS: Ctrl with a click is the right button. It only asks for the menu.
+  if (event.ctrlKey && api.platform === 'darwin') return;
   // On the press, like a browser: the page is there by the time the button is up.
   if (tab.ariaSelected !== 'true') api.activate(idOf(tab));
   drag = {

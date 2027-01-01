@@ -41,6 +41,8 @@ WeldMeet runs video meetings in your browser, inside WeldSuite. Start one on the
    - **Schedule in calendar**: opens a new WeldCalendar event with a WeldMeet link already on it. See [Create and edit events](/weldcalendar/create-events).
 3. Before you join, check your microphone and camera, then click **Join meeting**.
 
+{% video src="/videos/help/weldmeet-start-a-meeting.mp4" poster="/videos/help/weldmeet-start-a-meeting.jpg" title="How to start a meeting in WeldMeet" caption="Create a meeting, copy its link and invite someone by email." /%}
+
 If your browser blocks the camera or microphone, you can still join; others won't see or hear you until you allow access for the site in your browser.
 
 ---

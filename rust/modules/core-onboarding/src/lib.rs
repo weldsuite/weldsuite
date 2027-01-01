@@ -23,7 +23,7 @@
 
 mod caller;
 mod onboard;
-mod partner_me;
+mod partner;
 mod provision;
 mod purge;
 mod routes;
@@ -43,7 +43,8 @@ use weldsuite_ports::{BoxFuture, CountryLookup, DynSystemMail, Identity};
 
 pub use caller::OnboardingCaller;
 pub use onboard::{InitialMember, OnboardOutcome, WorkspaceService};
-pub use provision::{PROVISION_JOB, ProvisionJob, ProvisionPayload};
+pub use partner::{ClosedMonths, PartnerState, ResalePlans, close_months};
+pub use provision::{OwnerInvite, PROVISION_JOB, ProvisionJob, ProvisionPayload};
 pub use purge::{
     APP_ROOTS, FILE_ROOTS, LeftBehind, MAIL_ROOTS, OBJECT_PURGE_KIND, ObjectPurgeResult, Owner,
     PURGE_BATCH_LIMIT, PURGE_WINDOW, PurgeBucket, objects_left_behind, purge_objects,
@@ -137,13 +138,13 @@ impl std::fmt::Debug for OnboardingState {
     }
 }
 
-/// `/api/partner` (`GET /me`): the partners the user belongs to. Behind the
-/// session layer only, like [`router`]: it is about the user, not a workspace.
-pub fn partner_router<S>(master: PgPool) -> Router<S>
+/// `/api/partner`, the partner portal's API. Behind the session layer only,
+/// like [`router`]: it is about the user's partner, not a workspace.
+pub fn partner_router<S>(state: PartnerState) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
 {
-    partner_me::router().with_state(master)
+    partner::router().with_state(state)
 }
 
 /// `/api/onboarding`: behind the session layer only.

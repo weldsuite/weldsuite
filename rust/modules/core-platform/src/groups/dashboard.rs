@@ -527,7 +527,10 @@ const CHECKLIST_ITEMS: [&str; 14] = [
 async fn checklist_count(db: &DatabaseConnection, item: &str) -> Result<Option<i32>, DbErr> {
     match item {
         "crm_customer_created" => {
-            count_where::<companies::Entity>(db, companies::Column::DeletedAt.is_null()).await
+            let live = Condition::all()
+                .add(companies::Column::DeletedAt.is_null())
+                .add(companies::Column::InCrm.eq(true));
+            count_where::<companies::Entity>(db, live).await
         }
         "crm_contact_created" => {
             let live = Condition::all()

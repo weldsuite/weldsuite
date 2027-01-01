@@ -59,22 +59,21 @@ interface AppCardProps {
 
 function AppCardBody({ logo, name, subtitle, description, badge }: Readonly<AppCardProps>) {
   return (
-    <>
-      <span className="flex flex-col gap-3">
-        <span className="flex items-start gap-3">
-          {logo}
-          <span className="relative top-px min-w-0 flex-1">
-            {/* The badge has a place of its own: on a narrow card it goes under the name, never over it. */}
-            <span className="mb-px flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-              <span className="min-w-0 text-[0.9375rem] font-semibold break-words text-foreground">{name}</span>
-              {badge}
-            </span>
-            <span className="block text-xs text-muted-foreground">{subtitle}</span>
+    <span className="flex flex-col gap-3">
+      <span className="flex items-start gap-3">
+        {logo}
+        <span className="relative top-px min-w-0 flex-1">
+          {/* The badge has a place of its own: on a narrow card it goes under the name, never over it. */}
+          <span className="mb-px flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <span className="min-w-0 text-[0.9375rem] font-semibold break-words text-foreground">{name}</span>
+            {badge}
           </span>
+          <span className="block text-xs text-muted-foreground">{subtitle}</span>
         </span>
-        <span className="line-clamp-2 text-sm leading-[1.4] text-muted-foreground">{description}</span>
       </span>
-    </>
+      {/* Always two rows, so every card is equally high. */}
+      <span className="line-clamp-2 min-h-[2lh] text-sm leading-[1.4] text-muted-foreground">{description}</span>
+    </span>
   );
 }
 

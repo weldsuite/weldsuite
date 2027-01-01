@@ -17,7 +17,7 @@ const state = vi.hoisted(() => ({
   navigate: vi.fn(),
 }));
 
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => state.navigate }));
+vi.mock('@/lib/router', () => ({ useRouter: () => ({ push: state.navigate }) }));
 vi.mock('@/hooks/use-current-legal-entity', () => ({ useCurrentLegalEntity: () => ({ entityId: state.entityId }) }));
 vi.mock('./employer-field', () => ({ EmployerField: () => <div data-testid="employer-field" /> }));
 vi.mock('./work-locations-field', () => ({
@@ -219,7 +219,7 @@ describe('CreateEmployeeDialog', () => {
     });
     expect(state.create.mock.calls[0]![0]).not.toHaveProperty('legalEntityId');
     expect(onClose).toHaveBeenCalled();
-    expect(state.navigate).toHaveBeenCalledWith({ to: '/weldhr/employees/$employeeId', params: { employeeId: 'hremp_new' } });
+    expect(state.navigate).toHaveBeenCalledWith('/weldhr/employees?stack=hr_employee:hremp_new:fullscreen');
   });
 
   it('sends the current legal entity', async () => {

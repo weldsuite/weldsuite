@@ -43,6 +43,7 @@ export function splitName(name: string): { firstName: string; lastName: string }
 export const EMPTY_CONTACT_PERSON: ContactFormValues['contactPerson'] = {
   personId: '',
   linkedName: '',
+  inCrm: false,
   firstName: '',
   lastName: '',
   email: '',
@@ -146,7 +147,7 @@ function KindField({ choosesIdentity, crmRecordId }: Readonly<{ choosesIdentity:
         <CrmRecordRow
           kind={kind}
           title={tc.kinds[kind]}
-          subtitle={tc.linkedToCrmHelp}
+          subtitle={crmRecordId ? tc.linkedToCrmHelp : tc.onlyInBooks}
           action={crmRecordId ? <OpenInCrmButton type={kind} id={crmRecordId} /> : null}
         />
       )}
@@ -354,6 +355,7 @@ function contactPersonFrom(person: Person): ContactFormValues['contactPerson'] {
   return {
     personId: person.id,
     linkedName: person.displayName,
+    inCrm: true,
     firstName: person.firstName ?? '',
     lastName: person.lastName ?? '',
     email: person.email ?? '',
@@ -396,7 +398,7 @@ export function ContactPersonCard({ companyId }: Readonly<{ companyId?: string |
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {contactPerson.personId ? (
+        {contactPerson.personId && contactPerson.inCrm ? (
           <CrmRecordRow
             kind="person"
             title={tc.contactPersonLinked.replace('{name}', contactPerson.linkedName)}

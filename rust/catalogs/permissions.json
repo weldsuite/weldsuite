@@ -2515,6 +2515,22 @@
         {
           "key": "dashboards:read",
           "label": "View dashboards (weldinsights)"
+        },
+        {
+          "key": "dashboards:create",
+          "label": "Create dashboards (weldinsights)"
+        },
+        {
+          "key": "dashboards:update",
+          "label": "Edit dashboards (weldinsights)"
+        },
+        {
+          "key": "dashboards:delete",
+          "label": "Delete dashboards (weldinsights)"
+        },
+        {
+          "key": "dashboards:manage",
+          "label": "Manage dashboards (weldinsights)"
         }
       ]
     },
@@ -4098,7 +4114,11 @@
         "weldreach:analytics:read",
         "weldbound:analytics:read",
         "weldhr:analytics:read",
-        "weldinsights:dashboards:read"
+        "weldinsights:dashboards:read",
+        "weldinsights:dashboards:create",
+        "weldinsights:dashboards:update",
+        "weldinsights:dashboards:delete",
+        "weldinsights:dashboards:manage"
       ]
     },
     "MEMBER": {
@@ -4395,7 +4415,10 @@
         "weldmerge:analytics:read",
         "weldreach:analytics:read",
         "weldbound:analytics:read",
-        "weldinsights:dashboards:read"
+        "weldinsights:dashboards:read",
+        "weldinsights:dashboards:create",
+        "weldinsights:dashboards:update",
+        "weldinsights:dashboards:delete"
       ]
     },
     "OWNER": {

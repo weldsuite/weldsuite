@@ -8,7 +8,6 @@
  */
 
 import { useState } from 'react';
-import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Trash2, UserPlus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import type { FormAccessEntry, FormAccessRole, FormRespondentMode, FormSettings, FormSubscriptionMode } from '@weldsuite/app-api-client/schemas/weldforms';
@@ -25,9 +24,9 @@ import { Textarea } from '@weldsuite/ui/components/textarea';
 import { useDateLocale } from '@/lib/i18n/date-locale';
 import { useI18n } from '@/lib/i18n/provider';
 import { useRouter } from '@/lib/router';
-import { cn } from '@/lib/utils';
 import { useDeleteForm, useFormAccess, useFormSubscription, useSetFormAccess, useSetFormSubscription } from '@/hooks/queries/use-weldforms-queries';
 import { OptionSelect, ToggleRow } from '../../components/prop-controls';
+import { SectionedTab, type TabSection } from '../../components/sectioned-tab';
 import { closesBeforeOpens, dateToIso, isoToDate } from '../../lib/datetime';
 import { parseDomains } from '../../lib/embed-domains';
 import { useFormsMembers } from '../../lib/use-members';
@@ -35,20 +34,12 @@ import { useFormEditor } from '../editor-context';
 
 type SectionId = 'respondents' | 'responses' | 'page' | 'embed' | 'access' | 'notifications' | 'danger';
 
-interface SettingsSection {
-  id: SectionId;
-  label: string;
-  description?: string;
-}
-
 export default function FormSettingsTab() {
   const { t } = useI18n();
   const ts = t.weldforms.formSettings;
   const { canEdit, form } = useFormEditor();
-  const search = useSearch({ strict: false }) as Record<string, unknown>;
-  const navigate = useNavigate();
 
-  const sections: SettingsSection[] = [
+  const sections: TabSection<SectionId>[] = [
     { id: 'respondents', label: ts.respondents, description: ts.respondentsDescription },
     { id: 'responses', label: ts.responses, description: ts.responsesDescription },
     { id: 'page', label: ts.page, description: ts.pageDescription },
@@ -58,85 +49,21 @@ export default function FormSettingsTab() {
     ...(form.permissions.readResponses ? [{ id: 'notifications' as const, label: ts.notifications, description: ts.notificationsDescription }] : []),
     ...(form.permissions.delete ? [{ id: 'danger' as const, label: ts.danger }] : []),
   ];
-  const active = sections.find((section) => section.id === search.section) ?? sections[0];
-
-  const select = (id: string) =>
-    void navigate({
-      to: '.',
-      replace: true,
-      search: (prev: Record<string, unknown>): Record<string, unknown> => ({ ...prev, section: id }),
-    });
 
   return (
-    <div className="relative flex h-full justify-center overflow-y-auto">
-      {/* As tall as the content (at least the tab), so the section column and its divider run to the bottom. */}
-      <div className="relative flex min-h-full w-full max-w-[1150px] self-start">
-        <nav className="hidden border-r border-border pt-8 pb-6 md:flex md:w-60 md:shrink-0 md:pl-8" aria-label={t.weldforms.tabs.settings}>
-          <div className="sticky top-8 w-full self-start">
-            <h2 className="mb-4 text-[0.7rem] font-semibold tracking-wider text-muted-foreground uppercase">{t.weldforms.tabs.settings}</h2>
-            <div className="flex flex-col gap-1">
-              {sections.map((section) => {
-                const isActive = section.id === active.id;
-                return (
-                  <Button
-                    key={section.id}
-                    type="button"
-                    variant="ghost"
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={() => select(section.id)}
-                    className={cn(
-                      '-ml-3 mr-3 cursor-pointer justify-start rounded-lg border-none px-3 py-2 text-left text-sm transition-all',
-                      isActive ? 'bg-accent font-medium text-foreground' : 'font-normal text-muted-foreground hover:bg-accent hover:text-foreground',
-                    )}
-                  >
-                    {section.label}
-                  </Button>
-                );
-              })}
-            </div>
-          </div>
-        </nav>
-
-        <div className="min-w-0 flex-1 p-4 md:p-6 md:pl-8">
-          {/* Below md the column is hidden; the sections are picked here instead. */}
-          <div className="mb-6 md:hidden">
-            <Select value={active.id} onValueChange={select}>
-              <SelectTrigger className="w-full" aria-label={t.weldforms.tabs.settings}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {sections.map((section) => (
-                  <SelectItem key={section.id} value={section.id}>
-                    {section.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {!canEdit && (
-            <div className="mb-6">
-              <InfoBanner variant="info">{t.weldforms.editor.readOnly}</InfoBanner>
-            </div>
-          )}
-
-          <div className="pb-8">
-            <h2 className="text-lg font-semibold">{active.label}</h2>
-            {active.description && <p className="mt-0.5 text-sm text-muted-foreground">{active.description}</p>}
-          </div>
-
-          <div className="max-w-3xl space-y-5 pb-10">
-            {active.id === 'respondents' && <RespondentsSection />}
-            {active.id === 'responses' && <ResponsesSection />}
-            {active.id === 'page' && <PageSection />}
-            {active.id === 'embed' && <EmbedSection />}
-            {active.id === 'access' && <AccessSection />}
-            {active.id === 'notifications' && <NotificationsSection />}
-            {active.id === 'danger' && <DangerSection />}
-          </div>
-        </div>
-      </div>
-    </div>
+    <SectionedTab title={t.weldforms.tabs.settings} sections={sections} notice={!canEdit && <InfoBanner variant="info">{t.weldforms.editor.readOnly}</InfoBanner>}>
+      {(active) => (
+        <>
+          {active === 'respondents' && <RespondentsSection />}
+          {active === 'responses' && <ResponsesSection />}
+          {active === 'page' && <PageSection />}
+          {active === 'embed' && <EmbedSection />}
+          {active === 'access' && <AccessSection />}
+          {active === 'notifications' && <NotificationsSection />}
+          {active === 'danger' && <DangerSection />}
+        </>
+      )}
+    </SectionedTab>
   );
 }
 

@@ -7,12 +7,12 @@ const TILE = 'flex flex-col items-center justify-center gap-1 rounded-lg border 
 const ICON = 'size-8 text-muted-foreground transition group-hover:text-primary';
 
 /**
- * The strip above WeldDocs', WeldSheets' and WeldSlides' lists, like
- * WeldBoard's: start a blank file, import one, or (WeldSlides) start from a
- * template.
+ * The strip above WeldDocs', WeldSheets', WeldBoard's and WeldSlides' lists:
+ * start a blank file, import one, or start from a template.
  */
 export function NewFileStrip({
   title,
+  titleHidden = false,
   blankLabel,
   blankHint,
   importLabel,
@@ -24,6 +24,8 @@ export function NewFileStrip({
   children,
 }: Readonly<{
   title: string;
+  /** Leaves the title out of sight; the strip keeps it as its name for screen readers. */
+  titleHidden?: boolean;
   blankLabel: string;
   /** One line under the blank file's icon, as the import card has its file types. */
   blankHint?: string;
@@ -35,15 +37,15 @@ export function NewFileStrip({
   onImport: (file: File | undefined) => void;
   /** 16:9 tiles instead of 4:3, to line up with slide-shaped cards in `children`. */
   wide?: boolean;
-  /** More cards after the two, in the same row (WeldSlides' templates), each `w-44 shrink-0`. */
+  /** More cards after the two, in the same row (the templates), each `w-44 shrink-0`. */
   children?: ReactNode;
 }>) {
   const fileInput = useRef<HTMLInputElement>(null);
   const tile = `${TILE} ${wide ? 'aspect-video' : 'aspect-[4/3]'}`;
   return (
-    <section className="border-b bg-muted/40">
+    <section className="border-b bg-muted/40" aria-label={title}>
       <div className="flex w-full flex-col gap-3 px-4 py-6">
-        <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
+        {!titleHidden && <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>}
         {/* Fades at the edge where more templates are, with an arrow to them. */}
         <ScrollFade outerClassName="items-start" className="items-start gap-4 pb-1">
           <button type="button" onClick={onBlank} className="group flex w-44 shrink-0 flex-col items-stretch gap-1.5 text-left">

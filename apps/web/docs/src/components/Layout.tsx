@@ -2,12 +2,13 @@ import { useEffect, useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 
 import { DocLink } from '@/components/DocLink'
-import { API_REFERENCE_URL, APP_URL, Header } from '@/components/Header'
+import { Header } from '@/components/Header'
 import { Line } from '@/components/Line'
 import { Logo } from '@/components/Logo'
 import { Navigation } from '@/components/Navigation'
 import { SearchButton, SearchProvider } from '@/components/Search'
 import { groups, sectionHref } from '@/lib/navigation'
+import { API_REFERENCE_URL, APP_URL } from '@/lib/website'
 
 /** The side navigation: the search button, then the groups, scrolled to the current page. */
 function Sidebar() {
@@ -26,7 +27,7 @@ function Sidebar() {
 
   return (
     <div className="col-[1/6] border-r border-subtle-stroke max-xl:col-[1/7] max-lg:hidden">
-      <div className="sticky top-[68px] flex h-[calc(100dvh-68px)] flex-col pt-10">
+      <div className="sticky top-(--site-header-height) flex h-[calc(100dvh-var(--site-header-height))] flex-col pt-10">
         <div className="pr-6">
           <SearchButton variant="sidebar" />
         </div>

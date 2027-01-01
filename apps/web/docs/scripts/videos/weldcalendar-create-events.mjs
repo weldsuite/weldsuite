@@ -157,75 +157,65 @@ async function clickAway(d, page) {
   const card = await tabs.locator('xpath=ancestor::div[contains(@class,"fixed")][1]').boundingBox()
   const x = card.x + card.width - 30
   const y = card.y + 8
-  await page.mouse.move(x, y, { steps: 20 })
+  await d.glide({ x, y })
   await page.mouse.click(x, y)
   await d.pause(450)
 }
 
-const FAST = { durationMs: 450 }
-
 async function run(d, page) {
-  const day = dateAt(NEW_EVENT_DAY)
-  await d.pause(700)
-
-  await d.caption('Open WeldCalendar and click a day on the calendar', { holdMs: 600 })
-  await d.click(page.locator(`[data-date="${dayKey(day)}"]`), FAST)
+  await d.caption('Click a day in the calendar')
+  await d.click(page.locator(`[data-date="${dayKey(dateAt(NEW_EVENT_DAY))}"]`))
   const title = page.getByPlaceholder('Add a title')
   await title.waitFor({ state: 'visible' })
-  await d.pause(500)
 
-  await d.caption('Enter a title', { holdMs: 600 })
-  await d.type(title, EVENT.title, { ...FAST, delay: 35 })
+  await d.caption('Enter a title')
+  await d.type(title, EVENT.title)
 
-  await d.caption('Set the start and end time', { holdMs: 600 })
-  await d.click(page.getByText(/^\w+day, \w+ \d+/).first(), FAST)
+  await d.caption('Set the start and end time')
+  await d.click(page.getByText(/^\w+day, \w+ \d+/).first())
   const times = page.locator('input[type="time"]')
   await times.first().waitFor({ state: 'visible' })
+  await d.moveTo(times.first())
   await times.first().fill(EVENT.start)
-  await d.pause(500)
+  await d.moveTo(times.nth(1))
   await times.nth(1).fill(EVENT.end)
-  await d.pause(600)
 
-  await d.caption('Choose which calendar to save the event in', { holdMs: 600 })
-  await d.click(page.getByText('Alex Morgan', { exact: true }).last(), FAST)
-  await d.click(page.locator('button', { hasText: 'Team calendar' }), FAST)
-  await d.pause(600)
+  await d.caption('Choose a calendar')
+  await d.click(page.getByText('Alex Morgan', { exact: true }).last())
+  await d.click(page.locator('button', { hasText: 'Team calendar' }))
 
-  await d.caption('Add a location and a description', { holdMs: 600 })
-  await d.click(page.getByText('Add location'), FAST)
-  await d.type(page.getByPlaceholder('Add location'), EVENT.location, { ...FAST, delay: 35 })
-  await clickAway(d, page)
-  await d.click(page.getByText(/^Add a description/), FAST)
-  await page.keyboard.type(EVENT.description, { delay: 22 })
-  await d.pause(500)
+  await d.caption('Add a location')
+  await d.click(page.getByText('Add location'))
+  await d.type(page.getByPlaceholder('Add location'), EVENT.location)
   await clickAway(d, page)
 
-  await d.caption('Invite guests: search workspace members and contacts', { holdMs: 600 })
-  await d.click(page.getByText('Add participants'), FAST)
-  await d.type(page.getByPlaceholder(/Search team members/i), EVENT.guestSearch, { ...FAST, delay: 120 })
-  const guest = page.getByText(EVENT.guest, { exact: true })
-  await guest.waitFor({ state: 'visible' })
-  await d.pause(500)
-  await d.click(guest, FAST)
-  await d.pause(700)
+  await d.caption('Add a description')
+  await d.click(page.getByText(/^Add a description/))
+  await d.write(EVENT.description)
+  await clickAway(d, page)
 
-  await d.caption('Click Save', { holdMs: 600 })
-  await d.click(page.getByRole('button', { name: 'Save', exact: true }), FAST)
-  await page.getByText(EVENT.title, { exact: true }).first().waitFor({ state: 'visible' })
-  await d.pause(900)
+  await d.caption('Add your guests')
+  await d.click(page.getByText('Add participants'))
+  await d.type(page.getByPlaceholder(/Search team members/i), EVENT.guestSearch)
+  await d.click(page.getByText(EVENT.guest, { exact: true }))
 
-  await d.caption('Done! The event now appears on your calendar', { numbered: false })
-  await d.moveTo(page.getByText(EVENT.title, { exact: true }).first())
-  await d.pause(2000)
-  await d.hideCaption()
+  await d.caption('Click **Save**')
+  await d.click(page.getByRole('button', { name: 'Save', exact: true }))
+  const saved = page.getByText(EVENT.title, { exact: true }).first()
+  await saved.waitFor({ state: 'visible' })
+
+  await d.caption('The event is now in your calendar')
+  await d.moveTo(saved)
+  await d.pause(1200)
 }
 
 export default {
   name: 'weldcalendar-create-events',
+  app: 'weldcalendar',
   url: (env) => `${env.platformBase}/preview/weldcalendar`,
   readySelector: 'text=Team standup',
-  intro: { eyebrow: 'WeldCalendar', title: 'How to create an event', subtitle: 'Schedule a meeting and invite guests' },
-  outro: { eyebrow: 'WeldCalendar', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to create an event', subtitle: 'Schedule a meeting and invite guests' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@weldsuite/ui/components/dropdown-menu';
+import { SIDEBAR_ROW_HOVER, SidebarRowButton } from '@/components/layout/sidebar-row-highlight';
 import { getTranslations } from '@/lib/i18n';
 import { Link } from '@/lib/router';
 import { cn } from '@/lib/utils';
@@ -195,9 +196,10 @@ export function KnowledgeSpaceTree(props: Readonly<KnowledgeSpaceTreeProps>) {
 
     return (
       <SidebarMenuItem key={node.id}>
-        <div className="group/item relative flex items-center rounded-md transition-colors hover:bg-accent">
-          <SidebarMenuButton
+        <div className={cn('group/item relative flex items-center rounded-md', SIDEBAR_ROW_HOVER)}>
+          <SidebarRowButton
             asChild
+            row={`/weldknow/page/${node.id}`}
             isActive={isActive}
             className={ROW_BUTTON_ROOM_CLASS}
             style={{ paddingLeft: 8 + depth * INDENT_PX }}
@@ -206,7 +208,7 @@ export function KnowledgeSpaceTree(props: Readonly<KnowledgeSpaceTreeProps>) {
               <NodeIcon emoji={node.icon} fallback={FileText} />
               {/* Grey like every other sidebar item, but the active page reads
                   dark on its highlight instead of staying grey. */}
-              <span className={cn('truncate min-w-0', !isActive && 'text-muted-foreground')}>
+              <span className="truncate min-w-0 text-muted-foreground transition-colors duration-200 [[data-active=true]>&]:text-inherit">
                 {node.title || t.sidebar.untitled}
               </span>
               {/* Expand / collapse sits at the right end of the row */}
@@ -226,7 +228,7 @@ export function KnowledgeSpaceTree(props: Readonly<KnowledgeSpaceTreeProps>) {
                 </span>
               )}
             </Link>
-          </SidebarMenuButton>
+          </SidebarRowButton>
 
           <div className={ROW_ACTIONS_CLASS}>
             {canCreate && canWrite && (
@@ -309,7 +311,7 @@ export function KnowledgeSpaceTree(props: Readonly<KnowledgeSpaceTreeProps>) {
         const canAddPage = canCreate && space.canWrite;
         return (
           <SidebarMenuItem key={space.id}>
-            <div className="group/item relative flex items-center rounded-md transition-colors hover:bg-accent">
+            <div className={cn('group/item relative flex items-center rounded-md', SIDEBAR_ROW_HOVER)}>
               <SidebarMenuButton
                 className={ROW_BUTTON_ROOM_CLASS}
                 onClick={() => onToggleSpace(space.id)}

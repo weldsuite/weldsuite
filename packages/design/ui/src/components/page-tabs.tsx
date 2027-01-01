@@ -49,6 +49,12 @@ export interface PageTabsProps {
    *   collapse into the dropdown are plain menu items.
    */
   overflow?: 'scroll' | 'dropdown';
+  /**
+   * `header` makes the row 53px high, like the header rows above and beside
+   * it, with the labels in the middle. It sets the row's vertical padding, so
+   * pass only the horizontal one in `innerClassName`.
+   */
+  size?: 'default' | 'header';
 }
 
 const GAP_PX = 8; // matches `gap-2`
@@ -122,7 +128,7 @@ function TabButton({
     return (
       <LinkComponent
         href={tab.href}
-        className="group/tab relative pb-2 flex items-center flex-shrink-0 outline-none"
+        className="group/tab relative pb-2 group-data-[size=header]/page-tabs:pb-3 flex items-center flex-shrink-0 outline-none"
       >
         <TabInner tab={tab} isActive={isActive} isFirst={isFirst} />
       </LinkComponent>
@@ -134,7 +140,7 @@ function TabButton({
       role="tab"
       aria-selected={isActive}
       onClick={() => onTabChange?.(tab.id)}
-      className="group/tab relative pb-2 flex items-center flex-shrink-0 outline-none"
+      className="group/tab relative pb-2 group-data-[size=header]/page-tabs:pb-3 flex items-center flex-shrink-0 outline-none"
     >
       <TabInner tab={tab} isActive={isActive} isFirst={isFirst} />
     </button>
@@ -288,7 +294,7 @@ function OverflowTabs({
 
   return (
     <div className="relative w-full min-w-0">
-      <div ref={rowRef} className={cn('flex items-center w-full min-w-0', innerClassName)}>
+      <div ref={rowRef} className={cn('flex items-center w-full min-w-0 group-data-[size=header]/page-tabs:pt-3 group-data-[size=header]/page-tabs:pb-px', innerClassName)}>
         <div ref={listRef} role="tablist" data-glide className="flex items-center gap-2 min-w-0">
           {visibleIndices.map((tabIndex, pos) => {
             const tab = tabs[tabIndex];
@@ -315,7 +321,7 @@ function OverflowTabs({
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="group/tab relative pb-2 flex items-center flex-shrink-0"
+                  className="group/tab relative pb-2 group-data-[size=header]/page-tabs:pb-3 flex items-center flex-shrink-0"
                   aria-label={labels.moreTabs}
                 >
                   <span
@@ -444,12 +450,13 @@ export function PageTabs({
   innerClassName,
   children,
   overflow = 'scroll',
+  size = 'default',
 }: Readonly<PageTabsProps>) {
   // Dropdown overflow mode (Attio-style "+N more"). A custom tab wrapper
   // (context menu, drag handle, …) is applied to the tabs that stay visible.
   if (overflow === 'dropdown') {
     return (
-      <div className={cn('relative', className)}>
+      <div data-size={size} className={cn('group/page-tabs relative', className)}>
         <div className="absolute left-0 right-0 bottom-0 h-px bg-border pointer-events-none" />
         <OverflowTabs
           tabs={tabs}
@@ -466,13 +473,13 @@ export function PageTabs({
   }
 
   return (
-    <div className={cn('relative', className)}>
+    <div data-size={size} className={cn('group/page-tabs relative', className)}>
       {/* Bottom border line rendered as an absolute sibling so the active/hover
           underlines can overlap it without being clipped by the scroll container. */}
       <div className="absolute left-0 right-0 bottom-0 h-px bg-border pointer-events-none" />
       <div
         className={cn(
-          'flex items-center overflow-x-auto pb-px [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]',
+          'flex items-center overflow-x-auto pb-px group-data-[size=header]/page-tabs:pt-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]',
           innerClassName,
         )}
       >

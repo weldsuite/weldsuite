@@ -15,7 +15,7 @@
  *   - Sidebar: company chat (locked-open in fullscreen).
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Archive,
@@ -38,6 +38,7 @@ import {
   Unlink,
   User,
   Users,
+  Building2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from '@weldsuite/i18n/client';
@@ -51,6 +52,7 @@ import {
   useObjectPanelShell,
   useObjectPanelTabConfig,
   type ObjectPanelComponentProps,
+  type ObjectPanelExtraTab,
 } from '@/components/object-panel';
 import {
   DropdownMenu,
@@ -90,6 +92,7 @@ import { CustomFieldsSidebarSection } from '@/components/custom-fields/custom-fi
 import { useCustomerStatusOptions } from '@/hooks/queries/use-weldcrm-customer-statuses';
 import {
   companyKeys,
+  useAddCompanyToCrm,
   useCompany,
   useCompanyChannel,
   useCompanyPeople,
@@ -204,7 +207,15 @@ export function CompanyActions({
 }>) {
   const st = useTranslations();
   const compose = useComposeSafe();
+  const addToCrm = useAddCompanyToCrm();
   if (!company) return null;
+
+  const handleAddToCrm = () => {
+    addToCrm.mutate(company.id, {
+      onSuccess: () => toast.success(st('crm.personPanel.addedToCrm')),
+      onError: () => toast.error(st('crm.personPanel.addToCrmFailed')),
+    });
+  };
 
   const handleCompose = () => {
     if (!company.email) return;
@@ -219,6 +230,18 @@ export function CompanyActions({
   // fragment so the shell's own spacing applies between every header button.
   return (
     <>
+      {company.inCrm === false && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-7 gap-1.5 text-xs"
+          onClick={handleAddToCrm}
+          disabled={addToCrm.isPending}
+        >
+          <Building2 className="h-3.5 w-3.5" />
+          {st('crm.personPanel.addToCrm')}
+        </Button>
+      )}
       {company.email && (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -300,32 +323,30 @@ function CompanyPanelTabsBar({
   setActiveTab,
   peopleCount,
   isTabVisible,
+  extraTabs,
   tabList,
 }: Readonly<{
-  activeTab: CompanyTab['id'];
-  setActiveTab: (id: CompanyTab['id']) => void;
+  activeTab: string;
+  setActiveTab: (id: string) => void;
   peopleCount: number;
   isTabVisible: (id: string) => boolean;
+  extraTabs?: readonly ObjectPanelExtraTab[];
   tabList: CompanyTab[];
 }>) {
   const tabs = useMemo(
-    () =>
-      tabList.filter((t) => isTabVisible(t.id)).map((t) => ({
+    () => [
+      ...tabList.filter((t) => isTabVisible(t.id)).map((t) => ({
         id: t.id,
         label: t.label,
         icon: t.icon,
         count: t.id === 'people' ? peopleCount : undefined,
       })),
-    [isTabVisible, peopleCount, tabList],
+      ...(extraTabs ?? []).map((t) => ({ id: t.id, label: t.label, icon: t.icon })),
+    ],
+    [extraTabs, isTabVisible, peopleCount, tabList],
   );
 
-  return (
-    <ObjectPanelTabs
-      tabs={tabs}
-      activeTab={activeTab}
-      onChange={(id) => setActiveTab(id as CompanyTab['id'])}
-    />
-  );
+  return <ObjectPanelTabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />;
 }
 
 // ─── Details body ──────────────────────────────────────────────────────────
@@ -648,7 +669,12 @@ export function CompanyPeopleTab({
 
 // ─── Panel ─────────────────────────────────────────────────────────────────
 
-export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
+export interface CompanyPanelProps extends ObjectPanelComponentProps {
+  /** Tabs of the page that shows the company, after the company's own. */
+  extraTabs?: readonly ObjectPanelExtraTab[];
+}
+
+export function CompanyPanel({ extraTabs, ...props }: Readonly<CompanyPanelProps>) {
   const st = useTranslations();
   const { id, onClose, initialTab } = props;
   const companyQuery = useCompany(id);
@@ -711,13 +737,12 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
   }, [company, deleteMut, confirmCompanyDelete, onClose, st]);
 
   const panelTabs = useCompanyTabList();
-  const initial: CompanyTab['id'] = useMemo(() => {
-    if (initialTab && panelTabs.some((t) => t.id === initialTab)) {
-      return initialTab as CompanyTab['id'];
-    }
+  const initial = useMemo(() => {
+    if (initialTab && [...panelTabs, ...(extraTabs ?? [])].some((t) => t.id === initialTab)) return initialTab;
     return 'overview';
-  }, [initialTab, panelTabs]);
-  const [activeTab, setActiveTab] = useState<CompanyTab['id']>(initial);
+  }, [initialTab, extraTabs, panelTabs]);
+  const [activeTab, setActiveTab] = useState<string>(initial);
+  const isExtraTab = (extraTabs ?? []).some((t) => t.id === activeTab);
 
   // Tab visibility config — lifted here so the "Configure tabs" control can
   // live in the header's kebab (3-dots) menu while the tab strip stays a
@@ -747,10 +772,10 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
   });
 
   useEffect(() => {
-    if (isTabVisible(activeTab)) return;
+    if (isExtraTab || isTabVisible(activeTab)) return;
     const fallback = panelTabs.find((t) => isTabVisible(t.id));
     if (fallback && fallback.id !== activeTab) setActiveTab(fallback.id);
-  }, [activeTab, isTabVisible, panelTabs]);
+  }, [activeTab, isExtraTab, isTabVisible, panelTabs]);
 
   const chatSidebar = (
     <CompanyChat companyId={id} companyName={company?.displayName} />
@@ -803,6 +828,7 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
           setActiveTab={setActiveTab}
           peopleCount={employments.length}
           isTabVisible={isTabVisible}
+          extraTabs={extraTabs}
           tabList={panelTabs}
         />
       }
@@ -889,6 +915,7 @@ export function CompanyPanel(props: Readonly<ObjectPanelComponentProps>) {
       {company && activeTab === 'buyers' && (
         <CompanyBuyersTab companyId={company.id} companyName={company.displayName} />
       )}
+      {company && extraTabs?.map((tab) => activeTab === tab.id && <Fragment key={tab.id}>{tab.content}</Fragment>)}
       {companyDeleteDialog}
       {kvkRefresh.dialog}
     </EntityDetailView>

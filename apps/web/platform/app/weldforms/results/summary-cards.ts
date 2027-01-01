@@ -1,7 +1,7 @@
 /**
- * Summary tab: turns the API's per-field summary (`kind` decides the shape)
- * into what a card draws, with the percentages and scales worked out, so the
- * card components only lay it out.
+ * Turns the API's per-field summary (`kind` decides the shape) into what a
+ * question's chart draws, with the percentages worked out, so the components
+ * only lay it out.
  */
 
 import type { FormFieldSummary } from '@weldsuite/app-api-client/schemas/weldforms';
@@ -14,8 +14,6 @@ export interface BarModel {
   count: number;
   /** Share of the answers, 0..100, one decimal. */
   percent: number;
-  /** Bar width as a share of the container, 0..100 (the biggest bar fills it). */
-  width: number;
 }
 
 export interface CardBase {
@@ -32,16 +30,14 @@ export type SummaryCardModel =
       average: number | null;
       min: number | null;
       max: number | null;
-      bars: Array<{ value: number; count: number; height: number }>;
+      bars: Array<{ value: number; count: number }>;
     })
   | (CardBase & {
       kind: 'nps';
       /** -100..100 */
       score: number | null;
-      /** 0..100 position of the score on the gauge. */
-      gauge: number | null;
       segments: Array<{ id: 'detractors' | 'passives' | 'promoters'; count: number; percent: number }>;
-      bars: Array<{ value: number; count: number; height: number }>;
+      bars: Array<{ value: number; count: number }>;
     })
   | (CardBase & { kind: 'boolean'; yes: number; no: number; yesPercent: number; noPercent: number })
   | (CardBase & { kind: 'text'; latest: Field<'text'>['latest'] })
@@ -67,36 +63,18 @@ export function percentOf(count: number, total: number): number {
   return Math.round((count / total) * 1000) / 10;
 }
 
-function scale(count: number, max: number): number {
-  if (max <= 0) return 0;
-  return Math.round((count / max) * 1000) / 10;
-}
-
-function distributionBars(distribution: Array<{ value: number; count: number }>) {
-  const max = Math.max(0, ...distribution.map((d) => d.count));
-  return distribution.map((d) => ({ value: d.value, count: d.count, height: scale(d.count, max) }));
-}
-
 export function toSummaryCard(field: FormFieldSummary): SummaryCardModel {
   const base: CardBase = { blockId: field.blockId, type: field.type, title: field.title, answered: field.answered };
 
   switch (field.kind) {
-    case 'choice': {
-      const max = Math.max(0, ...field.choices.map((c) => c.count));
+    case 'choice':
       return {
         ...base,
         kind: 'choice',
-        bars: field.choices.map((c) => ({
-          id: c.id,
-          label: c.label,
-          count: c.count,
-          percent: c.percent,
-          width: scale(c.count, max),
-        })),
+        bars: field.choices.map(({ id, label, count, percent }) => ({ id, label, count, percent })),
         other: field.other,
         otherLatest: field.otherLatest,
       };
-    }
     case 'numeric':
       return {
         ...base,
@@ -104,7 +82,7 @@ export function toSummaryCard(field: FormFieldSummary): SummaryCardModel {
         average: field.average,
         min: field.min,
         max: field.max,
-        bars: distributionBars(field.distribution),
+        bars: field.distribution,
       };
     case 'nps': {
       const total = field.promoters + field.passives + field.detractors;
@@ -112,13 +90,12 @@ export function toSummaryCard(field: FormFieldSummary): SummaryCardModel {
         ...base,
         kind: 'nps',
         score: field.score,
-        gauge: field.score === null ? null : Math.min(100, Math.max(0, (field.score + 100) / 2)),
         segments: [
           { id: 'detractors', count: field.detractors, percent: percentOf(field.detractors, total) },
           { id: 'passives', count: field.passives, percent: percentOf(field.passives, total) },
           { id: 'promoters', count: field.promoters, percent: percentOf(field.promoters, total) },
         ],
-        bars: distributionBars(field.distribution),
+        bars: field.distribution,
       };
     }
     case 'boolean': {
@@ -182,7 +159,7 @@ export function npsTone(score: number | null): 'danger' | 'warning' | 'success' 
   return 'success';
 }
 
-/** Open-text fields the AI summary can run on (the ones whose card lists text answers). */
-export function isAiSummarisable(field: Pick<FormFieldSummary, 'kind'>): boolean {
-  return field.kind === 'text';
+/** The open questions the server summarises. An email address or a date is listed as text too, but has no themes. */
+export function isAiSummarisable({ type, answered }: Pick<CardBase, 'type' | 'answered'>): boolean {
+  return answered > 0 && (type === 'short_text' || type === 'long_text');
 }

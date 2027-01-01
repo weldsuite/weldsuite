@@ -2,9 +2,7 @@ import {
   CardGridSkeleton,
   DashboardPageSkeleton,
   FormSkeleton,
-  KpiGridSkeleton,
   ScreenSkeleton,
-  SectionCardSkeleton,
   SettingsSectionSkeleton,
   TableSkeleton,
   TabsSkeleton,
@@ -12,8 +10,8 @@ import {
 } from '@weldsuite/ui/components/screen-skeleton';
 import { AnalyticsOverviewSkeleton } from '@weldsuite/ui/components/analytics-overview';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
-import { cn } from '@/lib/utils';
 import { MatchedScreenSkeleton } from '@/components/route-pending-skeleton';
+import { cn } from '@/lib/utils';
 
 /*
  * WeldForms' screen skeletons: each is its route's `pendingComponent` and what
@@ -49,7 +47,7 @@ export function WeldformsFormShellSkeleton() {
           <Skeleton className="h-8 w-20" />
         </div>
       </div>
-      <TabsSkeleton count={7} className="px-3 pt-2 md:px-4" />
+      <TabsSkeleton count={7} size="header" className="px-3 md:px-4" />
       <div className="min-h-0 flex-1 overflow-hidden">
         <MatchedScreenSkeleton />
       </div>
@@ -57,25 +55,19 @@ export function WeldformsFormShellSkeleton() {
   );
 }
 
-/** The editor tab (`/weldforms/$formId/edit`): outline, live preview with its toolbar, and the properties panel. */
+/** The editor tab (`/weldforms/$formId/edit`): outline, live preview, and the properties panel. */
 export function WeldformsEditSkeleton() {
   return (
     <ScreenSkeleton className="h-full flex-row">
-      <div className="hidden w-72 shrink-0 space-y-2 border-r p-3 lg:block">
+      <div className="hidden w-80 shrink-0 space-y-2 border-r p-3 lg:block">
         <Skeleton className="h-8 w-full" />
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col bg-muted/30">
-        <div className="flex items-center justify-between gap-2 border-b bg-background px-3 py-1.5">
-          <Skeleton className="h-7 w-32" />
-          <Skeleton className="h-7 w-16" />
-        </div>
-        <div className="min-h-0 flex-1 p-3">
-          <Skeleton className="h-full w-full" />
-        </div>
+      <div className="min-w-0 flex-1">
+        <Skeleton className="h-full w-full rounded-none" />
       </div>
       <div className="hidden w-80 shrink-0 border-l p-4 lg:block">
         <FormSkeleton fields={4} actions={false} />
@@ -120,8 +112,25 @@ export function WeldformsDesignSkeleton() {
           <Skeleton className="aspect-square" />
         </div>
       </div>
-      <div className="hidden min-w-0 flex-1 bg-muted/30 p-3 lg:block">
-        <Skeleton className="h-full w-full" />
+      <div className="hidden min-w-0 flex-1 lg:block">
+        <Skeleton className="h-full w-full rounded-none" />
+      </div>
+    </ScreenSkeleton>
+  );
+}
+
+/** A tab split into sections (`SectionedTab`): the section list on the left, the open section beside it. */
+function SectionedTabSkeleton({ sections, children }: Readonly<{ sections: number; children: React.ReactNode }>) {
+  return (
+    <ScreenSkeleton className="h-full items-center overflow-hidden">
+      <div className="flex min-h-full w-full max-w-[1150px]">
+        <div className="hidden space-y-1 border-r pt-8 pb-6 md:block md:w-60 md:shrink-0 md:pl-8">
+          <Skeleton className="mb-4 h-3 w-16" />
+          {Array.from({ length: sections }, (_, i) => (
+            <Skeleton key={i} className="h-9 w-40" />
+          ))}
+        </div>
+        <div className="min-w-0 flex-1 space-y-8 p-4 md:p-6 md:pt-9 md:pl-8">{children}</div>
       </div>
     </ScreenSkeleton>
   );
@@ -130,41 +139,37 @@ export function WeldformsDesignSkeleton() {
 /** The settings tab (`/weldforms/$formId/settings`): the section list on the left, the section's settings in a column. */
 export function WeldformsSettingsSkeleton() {
   return (
-    <ScreenSkeleton className="h-full items-center overflow-hidden">
-      <div className="flex min-h-full w-full max-w-[1150px] self-start">
-        <div className="hidden space-y-1 border-r pt-8 pb-6 md:block md:w-60 md:shrink-0 md:pl-8">
-          <Skeleton className="mb-4 h-3 w-16" />
-          <Skeleton className="h-9 w-40" />
-          <Skeleton className="h-9 w-40" />
-          <Skeleton className="h-9 w-40" />
-          <Skeleton className="h-9 w-40" />
-        </div>
-        <div className="min-w-0 flex-1 space-y-8 p-4 md:p-6 md:pt-9">
-          <SettingsSectionSkeleton rows={3} />
-          <SettingsSectionSkeleton rows={2} />
-        </div>
-      </div>
-    </ScreenSkeleton>
+    <SectionedTabSkeleton sections={6}>
+      <SettingsSectionSkeleton rows={3} />
+      <SettingsSectionSkeleton rows={2} />
+    </SectionedTabSkeleton>
   );
 }
 
-/** The centred, scrolling column the share and results tabs sit in (`FormTabFrame`). */
-function TabFrameSkeleton({ wide = false, children }: Readonly<{ wide?: boolean; children: React.ReactNode }>) {
-  return (
-    <ScreenSkeleton className="h-full overflow-hidden">
-      <div className={cn('mx-auto w-full space-y-6 p-4 md:p-6', wide ? 'max-w-7xl' : 'max-w-5xl')}>{children}</div>
-    </ScreenSkeleton>
-  );
-}
-
-/** The share tab (`/weldforms/$formId/share`): a stack of cards (link, embed, QR, e-mail). */
+/** The share tab (`/weldforms/$formId/share`): the section list on the left, then the link and its QR code. */
 export function WeldformsShareSkeleton() {
   return (
-    <TabFrameSkeleton>
-      <SectionCardSkeleton description lines={2} />
-      <SectionCardSkeleton description lines={3} />
-      <SectionCardSkeleton description lines={2} />
-    </TabFrameSkeleton>
+    <SectionedTabSkeleton sections={4}>
+      <div className="space-y-2">
+        <Skeleton className="h-6 w-44" />
+        <Skeleton className="h-4 w-64 max-w-full" />
+      </div>
+      <div className="max-w-3xl space-y-2">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-9 w-full" />
+      </div>
+      <div className="flex max-w-3xl flex-col gap-6 border-t pt-8 sm:flex-row sm:items-center">
+        <Skeleton className="size-[146px] shrink-0 rounded-lg" />
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-4 w-64 max-w-full" />
+          <div className="flex gap-2 pt-2">
+            <Skeleton className="h-8 w-32" />
+            <Skeleton className="h-8 w-32" />
+          </div>
+        </div>
+      </div>
+    </SectionedTabSkeleton>
   );
 }
 
@@ -172,7 +177,7 @@ export function WeldformsShareSkeleton() {
 export function WeldformsIntegrationsSkeleton() {
   return (
     <ScreenSkeleton className="h-full items-center overflow-hidden">
-      <div className="flex min-h-full w-full max-w-[1150px] self-start">
+      <div className="flex min-h-full w-full max-w-[1150px]">
         <div className="hidden space-y-1 border-r py-6 md:block md:w-60 md:shrink-0 md:pl-8">
           <Skeleton className="mb-4 h-3 w-24" />
           <Skeleton className="h-9 w-40" />
@@ -188,38 +193,57 @@ export function WeldformsIntegrationsSkeleton() {
   );
 }
 
-/** The summary tab's content under the results tabs: stat tiles, then the per-question cards. */
+/** The numbers and charts of the results tab: the figures in a row, the wide chart, then the questions two by two. */
 export function WeldformsResultsBodySkeleton() {
   return (
-    <ScreenSkeleton inline className="space-y-6">
-      <KpiGridSkeleton count={3} className="lg:grid-cols-3" />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <SectionCardSkeleton lines={4} />
-        <SectionCardSkeleton lines={4} />
+    <ScreenSkeleton inline className="space-y-8">
+      <div className="flex flex-wrap gap-x-16 gap-y-4">
+        {['w-12', 'w-12', 'w-20', 'w-28', 'w-24'].map((width, index) => (
+          <div key={index} className="space-y-1">
+            <Skeleton className={`h-5 ${width}`} />
+            <Skeleton className="h-7 w-16" />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <ResultChartSkeleton className="md:col-span-2" />
+        <ResultChartSkeleton />
+        <ResultChartSkeleton />
       </div>
     </ScreenSkeleton>
   );
 }
 
-/** The responses table of the results tab, while it loads. */
+/** One chart straight on the page, as high as the real one. */
+function ResultChartSkeleton({ className }: Readonly<{ className?: string }>) {
+  return (
+    <div className={cn('flex h-[404px] flex-col gap-5 pb-6', className)}>
+      <div className="space-y-1.5">
+        <Skeleton className="h-5 w-48 max-w-full" />
+        <Skeleton className="h-4 w-24" />
+      </div>
+      <Skeleton className="min-h-0 w-full flex-1" />
+    </div>
+  );
+}
+
+/** The responses under the charts of the results tab, while they load. */
 export function WeldformsResponsesBodySkeleton() {
   return (
     <ScreenSkeleton inline>
-      <TableSkeleton columns={4} rows={8} avatar={false} className="flex-none rounded-md border" />
+      <TableSkeleton columns={4} rows={8} avatar={false} className="flex-none" />
     </ScreenSkeleton>
   );
 }
 
-/** The results tab (`/weldforms/$formId/results`): the Summary / Responses / Insights switch, then the summary. */
+/** The results tab (`/weldforms/$formId/results`): the numbers and the charts, straight on the page. */
 export function WeldformsResultsSkeleton() {
   return (
-    <TabFrameSkeleton wide>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Skeleton className="h-9 w-64" />
-        <Skeleton className="h-8 w-32" />
+    <ScreenSkeleton className="h-full overflow-hidden">
+      <div className="mx-auto w-full max-w-7xl px-3 py-6 md:px-4">
+        <WeldformsResultsBodySkeleton />
       </div>
-      <WeldformsResultsBodySkeleton />
-    </TabFrameSkeleton>
+    </ScreenSkeleton>
   );
 }
 

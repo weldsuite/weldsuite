@@ -2859,6 +2859,10 @@
           "weldbound:analytics:read",
           "weldhr:analytics:read",
           "weldinsights:dashboards:read",
+          "weldinsights:dashboards:create",
+          "weldinsights:dashboards:update",
+          "weldinsights:dashboards:delete",
+          "weldinsights:dashboards:manage",
           "weldpass:secrets:read"
         ],
         "role": "ADMIN",
@@ -3496,7 +3500,11 @@
       "weldreach:analytics:read",
       "weldbound:analytics:read",
       "weldhr:analytics:read",
-      "weldinsights:dashboards:read"
+      "weldinsights:dashboards:read",
+      "weldinsights:dashboards:create",
+      "weldinsights:dashboards:update",
+      "weldinsights:dashboards:delete",
+      "weldinsights:dashboards:manage"
     ],
     [
       "leads:read"

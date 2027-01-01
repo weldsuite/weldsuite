@@ -3,34 +3,45 @@ title: Read the results
 description: Summarise, browse, analyse, export and erase the responses to a WeldForms form.
 ---
 
-The **Results** tab has three views. {% .lead %}
+The **Results** tab shows everything about a form's responses on one page: the numbers, the charts and the responses themselves. {% .lead %}
 
 ---
 
-## Summary
+## The numbers and charts
 
-A chart for every question: bars for choices, the NPS split, the average and spread of ratings, statistics for numbers, and a word list for open text. An **AI summary** groups open answers into themes with counts, example quotes and sentiment, plus a summary of the whole form. Summaries are cached and regenerated on demand, and charged to your AI credits.
+At the top are the headline numbers: views, starts, responses, completion rate and average time, and the average score of a quiz.
 
-{% figure src="/images/help/weldforms-results-summary.png" alt="The Results summary with an AI summary and an NPS chart" caption="A chart for every question." /%}
+Under them are the charts:
 
-## Responses
+- **Activity**: views, starts and completions over time.
+- **Every question**: bars for choices, the NPS split, the average and spread of ratings, statistics for numbers, and the latest answers for open text.
+- **Drop-off**: how many people reached each question and how many left there. It works for every form, also when partial answers are not stored.
+- **Sources**: where responses came from, such as the link, an invitation, the QR code or your website.
 
-A table with one row per response.
+An **AI summary** groups open answers into themes with counts, an example quote and the sentiment, per question and for the whole form. Summaries are kept until you click **Regenerate**, and charged to your AI credits.
+
+{% figure src="/images/help/weldforms-results.png" alt="The Results tab with the headline numbers, the activity over time and a chart per question" caption="The numbers at the top, the charts under them." /%}
+
+### Choose the period and the version
+
+The controls at the right of the tabs set the period, and the version once a form has more than one. They apply to the whole page. Views, starts and drop-off are not kept per version, so those always count all versions.
+
+### Arrange the charts
+
+Click **Edit Layout** to drag the charts to another place, resize them, or take one off the page, and then **Save Layout**. The layout is yours: colleagues keep their own.
+
+## The responses
+
+Under the charts is a table with one row per response.
 
 - Pick columns, including those from earlier versions of the form.
-- Filter by answer, date, status and score, and search.
+- Filter by answer and status, sort, and search. The period at the top of the page applies too.
 - Open a response in the drawer to read it, see what each integration did with it, and retry a failed step.
 - **Delete** responses you no longer need.
 
 Unfinished responses appear only when the form collects **partial responses**, labelled as such; one untouched for 24 hours counts as abandoned.
 
 {% figure src="/images/help/weldforms-results-responses.png" alt="The responses table" caption="One row per response, with the columns you pick." /%}
-
-## Insights
-
-Views, starts, completion rate, average time, **drop-off per question**, and a breakdown by day and by source. Drop-off and time work for every form, also when partial answers are not stored.
-
-{% figure src="/images/help/weldforms-results-insights.png" alt="The Insights view with activity by day and drop-off" caption="Views, starts, completions and where people drop off." /%}
 
 ---
 

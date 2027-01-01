@@ -524,13 +524,17 @@ export function ExecutionDetailClient({ execution, initialLogs, workflow }: Read
     });
   }
 
-  // Stats: step rows when there are any, the run's own counters before they exist
+  // Stats: step rows when there are any, the run's own counters before they exist.
+  // Rows appear as steps start, so an unfinished run takes its total from the run;
+  // a completed run skipped the branch it didn't take, which is not work left over.
   const stepRows = execution.steps ?? [];
   const progress = getStepsProgress({ ...execution, status: liveStatus });
+  const isDoneStep = (status: string) =>
+    status === 'success' || status === 'completed' || (status === 'skipped' && liveStatus === 'completed');
   const successfulSteps = stepRows.length > 0
-    ? stepRows.filter((s) => s.status === 'success' || s.status === 'completed').length
+    ? stepRows.filter((s) => isDoneStep(s.status)).length
     : progress.completed;
-  const totalSteps = stepRows.length > 0 ? stepRows.length : progress.total;
+  const totalSteps = Math.max(stepRows.length, progress.total);
   // A retry starts over from the first step, so these will run again.
   const rerunStepNames = stepRows
     .filter((s) => s.status === 'success' || s.status === 'completed')

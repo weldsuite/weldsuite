@@ -12,7 +12,7 @@ Customers and suppliers are one list in WeldBooks. A contact can be both, and it
 1. Go to **Contacts** and click **New contact**.
 2. Choose the **Type**: **Company** (any business, sole traders included) or **Person** (a private individual).
 3. Choose the **Role**: **Customer**, **Supplier** or **Customer + supplier**.
-4. Find the company or person in WeldCRM, or fill in the details to add a new one. The contact is linked to that WeldCRM record, so name, e-mail, phone and tax details are kept in one place.
+4. Find the company or person in WeldCRM, or fill in the details of a new one. A contact you pick from WeldCRM is linked to that record, so name, e-mail, phone and tax details are kept in one place. A new contact stays in WeldBooks and does not appear in WeldCRM.
 5. Fill in what you need:
    - **Name on invoices**, if it differs from the company name, such as a trading name,
    - **Contact person**, whose e-mail is used when the company has none,
@@ -25,6 +25,10 @@ Customers and suppliers are one list in WeldBooks. A contact can be both, and it
 6. Click **Create contact**.
 
 WeldBooks checks the VAT number, the IBAN and the Chamber of Commerce number, and tells you when one is not valid.
+
+### Add a contact to WeldCRM
+
+A contact you make in WeldBooks is not in WeldCRM. To work with it there too, open the contact and click **Add to WeldCRM**. It then shows up under Companies or People, and the button changes to **Open in WeldCRM**.
 
 {% callout title="From WeldCRM" %}
 A company or person in [WeldCRM](/weldcrm) has a **Finance** tab. If it isn't in WeldBooks yet, click **Add to WeldBooks** there. Once it is, the tab shows its recent invoices, open quotes and figures.

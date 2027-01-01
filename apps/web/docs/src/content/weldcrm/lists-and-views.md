@@ -45,14 +45,16 @@ A list is a saved group of companies or people, such as Trade fair 2026 or Key a
 
 ### Create a list
 
-1. In the WeldCRM sidebar, click **Add list** next to **Lists**.
+1. In the WeldCRM sidebar, point at **Lists** and click the **+** next to it.
 2. Enter a **Name** and choose the **List type**: **Companies** or **People**.
-3. Pick a color and an icon, and click **Create list**.
+3. Pick a color and an icon, and click **Create list**. The new list opens.
+
+{% video src="/videos/help/weldcrm-lists-and-views.mp4" poster="/videos/help/weldcrm-lists-and-views.jpg" title="How to make a list of people" caption="Add a list from the sidebar, give it a name and a color, then click Add person and choose who goes in it." /%}
 
 ### Add records to a list
 
 - From **Companies** or **People**: select rows and click **Add to list**.
-- From the list itself: click **Add company** or **Add person**, search for records, tick them and click **Add**. If the record doesn't exist yet, you can create it from the search.
+- From the list itself: click **Add company** or **Add person**, search for records, click the ones you want and click **Add**. If the record doesn't exist yet, you can create it from the search.
 
 Removing a record from a list only takes it out of the list. The company or person stays in WeldCRM.
 

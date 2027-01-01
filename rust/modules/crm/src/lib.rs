@@ -190,6 +190,10 @@ where
             post(companies::archive).route_layer(need(keys::COMPANIES_UPDATE)),
         )
         .route(
+            "/companies/{id}/add-to-crm",
+            post(companies::add_to_crm).route_layer(need(keys::COMPANIES_UPDATE)),
+        )
+        .route(
             "/companies/{id}/unarchive",
             post(companies::unarchive).route_layer(need(keys::COMPANIES_UPDATE)),
         )

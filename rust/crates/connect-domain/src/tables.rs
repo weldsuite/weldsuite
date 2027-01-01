@@ -1756,6 +1756,12 @@ pub const COMPANIES: Table = Table {
             default_fn: false,
         },
         Column {
+            prop: "inCrm",
+            name: "in_crm",
+            kind: Kind::Bool,
+            default_fn: false,
+        },
+        Column {
             prop: "leadScore",
             name: "lead_score",
             kind: Kind::Number,

@@ -424,7 +424,7 @@ pub async fn checkout(
         return Err(ApiError::not_found("Plan", None).into());
     };
     refuse_other_audience(master, &workspace, &plan).await?;
-    let unit = unit_for(&plan, input.cycle)?;
+    let unit = crate::resale::unit_for(master, &workspace, &plan, input.cycle).await?;
     let seats = plan.terms().billed_seats(input.seats);
     refuse_too_few_seats(state, master, &workspace, &plan, seats).await?;
     crate::numbers::refuse_stranded_numbers(master, &workspace, &plan).await?;

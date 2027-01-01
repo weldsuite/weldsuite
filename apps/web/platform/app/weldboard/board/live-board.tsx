@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useCan } from '@weldsuite/permissions/react';
@@ -51,7 +51,7 @@ export interface LiveBoardProps {
   /** Breadcrumbs above the board, given its name (a project's pages set their own). */
   breadcrumbs?: (name: string) => { label: string; href?: string }[];
   /** Panels and controls the later parts of WeldBoard add (comments, versions, facilitation). */
-  extend?: (c: BoardController, ctx: { boardId: string; projectId: string | null; mode: BoardSessionMode; name: string; peers: BoardPeer[] }) => Partial<BoardEditorProps> & { menuExtra?: ReactNode };
+  extend?: (c: BoardController, ctx: { boardId: string; projectId: string | null; mode: BoardSessionMode; name: string; peers: BoardPeer[] }) => Partial<BoardEditorProps>;
 }
 
 /**

@@ -118,44 +118,38 @@ function mockRoutes(page, env) {
 }
 
 async function run(d, page) {
-  await d.pause(700)
-  await d.caption('Open WeldCRM and choose your pipeline in the sidebar')
+  await d.caption('Click your pipeline under **Deals**')
   await d.click(page.getByRole('link', { name: 'Sales', exact: true }).first())
   await page.getByText(MOVING_DEAL).first().waitFor({ state: 'visible' })
-  await d.pause(1500)
 
-  await d.caption('Each stage is a column, each deal is a card')
-  await d.moveTo(page.getByText('Lead', { exact: true }).first(), { durationMs: 900 })
-  await d.pause(700)
-  await d.moveTo(page.getByText('Qualified', { exact: true }).first(), { durationMs: 900 })
-  await d.pause(700)
+  await d.caption('Each column is a stage, and each card is a deal')
+  await d.moveTo(page.getByText('Lead', { exact: true }).first())
+  await d.moveTo(page.getByText('Qualified', { exact: true }).first())
 
-  await d.caption('Drag the deal card to the next stage column')
+  await d.caption('Drag a deal to its next stage')
   const card = page.getByText(MOVING_DEAL, { exact: true }).first()
-  const from = await card.boundingBox()
   const target = await page.getByText('CRM rollout', { exact: true }).first().boundingBox()
-  await d.moveTo(card, { durationMs: 900 })
+  await d.moveTo(card)
   await page.mouse.down()
   await d.pause(250)
-  // Small first move so the drag sensor activates, then glide to the column.
-  await page.mouse.move(from.x + 70, from.y + 20, { steps: 6 })
-  await page.mouse.move(target.x + 60, target.y + 40, { steps: 45 })
-  await d.pause(700)
+  // A small first move wakes the drag sensor.
+  await page.mouse.move(d.at.x + 8, d.at.y + 3, { steps: 4 })
+  await d.glide({ x: target.x + 60, y: target.y + 40 }, { durationMs: 1600 })
+  await d.pause(500)
   await page.mouse.up()
+  await d.pause(900)
+
+  await d.caption('The deal is now in **Qualified**, with a new win probability')
   await d.pause(1200)
-
-
-  await d.caption('Done! The deal is now in Qualified and its win probability updated', { numbered: false })
-  await d.pause(3000)
-  await d.hideCaption()
 }
 
 export default {
   name: 'weldcrm-sales-pipeline',
+  app: 'weldcrm',
   url: (env) => `${env.platformBase}/preview/weldcrm/people`,
   readySelector: 'body:has([href*="pip_sales"]):has-text("Priya Shah")',
-  intro: { eyebrow: 'WeldCRM', title: 'How to move a deal through your pipeline', subtitle: 'Open a pipeline and drag a deal to the next stage' },
-  outro: { eyebrow: 'WeldCRM', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to move a deal through your pipeline', subtitle: 'Open a pipeline and drag a deal to the next stage' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

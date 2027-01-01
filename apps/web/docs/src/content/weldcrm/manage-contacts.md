@@ -28,7 +28,7 @@ Each opens a table of records. Click a row to open the record in a side panel wi
 
 If someone with the same email address is already in WeldCRM, the dialog says so and offers **Open existing person** instead of making a duplicate.
 
-{% video src="/videos/help/weldcrm-manage-contacts.mp4" poster="/videos/help/weldcrm-manage-contacts.jpg" title="Add a contact in WeldCRM" caption="Create a person from the People list and open the new record." /%}
+{% video src="/videos/help/weldcrm-manage-contacts.mp4" poster="/videos/help/weldcrm-manage-contacts.jpg" title="How to add a person in WeldCRM" caption="Create a person from the People list and open the new record." /%}
 
 To link the person to a company, open their record, go to the **Companies** tab and click **Add company**.
 

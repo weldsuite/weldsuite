@@ -123,7 +123,8 @@ impl Viewer {
         };
         let mut which = Condition::all()
             .add(Co::DeletedAt.is_null())
-            .add(Co::ArchivedAt.is_null());
+            .add(Co::ArchivedAt.is_null())
+            .add(Co::InCrm.eq(true));
         if own {
             which = which.add(Co::OwnerId.eq(self.user_id.as_str()));
         }

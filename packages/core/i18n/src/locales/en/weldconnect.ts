@@ -1605,6 +1605,7 @@ export const weldconnect = {
       schedule_run_at_past: 'The one-time schedule\'s date and time is in the past. Choose a time in the future.',
       no_steps: 'Add at least one step before publishing.',
       unsupported_action: 'This workflow has an action that is not available yet. Remove or replace it.',
+      integration_not_connected: 'A step uses an app that is not connected. Connect it in Settings → Integrations, then publish again.',
       missing_field: 'A step is missing a required field.',
       orphan_step: 'A step sits under a branch that no longer exists. Move it or delete it.',
       empty_loop: 'A loop has no steps to repeat. Add steps under "For each item".',

@@ -6,16 +6,16 @@ import { daysAgo, fixtures, moduleShot } from './shot.mjs'
 const ENTITY_ID = 'le_acme_nl'
 
 /** An ISO date (`2026-12-15`) `d` days from today; negative is in the past. */
-const day = (d) => {
+export const day = (d) => {
   const date = new Date()
   date.setUTCDate(date.getUTCDate() + d)
   return date.toISOString().slice(0, 10)
 }
 
 /** `{ data, pagination }` of a page-numbered list. */
-const page = (rows) => ({ data: rows, pagination: { page: 1, pageSize: 50, totalCount: rows.length, totalPages: 1, hasMore: false } })
+export const page = (rows) => ({ data: rows, pagination: { page: 1, pageSize: 50, totalCount: rows.length, totalPages: 1, hasMore: false } })
 
-const entity = {
+export const entity = {
   id: ENTITY_ID,
   name: 'Acme Studio B.V.',
   legalName: 'Acme Studio B.V.',
@@ -81,7 +81,7 @@ const myAccess = {
 }
 
 /** Every WeldBooks screen: the entity, its country and the to-process counts behind the sidebar badges. */
-const shellRoutes = [
+export const shellRoutes = [
   ['GET /api/accounting-entities', () => ({ data: [entity] })],
   ['GET /api/accounting-entities/jurisdictions', () => ({ data: [jurisdictionNL] })],
   [/^GET \/api\/legal-entities$/, () => ({ data: [entity] })],
@@ -203,7 +203,7 @@ const invoice = (n, contactName, issued, due, total, status, { balanceDue, ...ex
   ...extra,
 })
 
-const invoices = [
+export const invoices = [
   invoice(136, 'Van Dijk Architecten', -44, -14, 2541, 'overdue', {
     reminderLevel: 2,
     emailHistory: [{ type: 'sent', at: daysAgo(44) }, ...views(43, 30), { type: 'reminder', at: daysAgo(7), level: 2 }],

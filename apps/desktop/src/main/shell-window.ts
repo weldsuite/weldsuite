@@ -1,15 +1,16 @@
-import { BrowserWindow, Menu, WebContentsView, clipboard, dialog, nativeImage, screen, shell, type WebContents } from 'electron';
+import { BrowserWindow, Menu, WebContentsView, clipboard, dialog, screen, shell, type WebContents } from 'electron';
 import type { Area, PanelSection, TitlebarBrowser, TitlebarState, TitlebarTheme } from '../shared/shell-state';
 import { reservedCommand, type ShellCommand } from '../shared/shortcuts';
 import { TITLEBAR_HEIGHT, windowAreas, type Areas } from './areas';
 import { classifyWindowOpen, isAppPage, isExternalUrl, isServerPage, mailLinkPage } from './links';
+import { MenuLayer } from './menu-layer';
 import { pageMenu, tabListMenu, tabMenu } from './menus';
 import type { Navigation } from './origins';
 import type { ShellString } from './strings';
 import type { TabGroup, TabGroups } from './tab-groups';
 import { readMessageId, readRatio, type Bounds, type SavedTab, type SavedWindow, type TabSource } from './tab-session';
 import { TabList, tabLabel, type ClosedTabs } from './tabs';
-import { addressParts, addressWarning, browserReason, parseWebUrl, typedAddress, type BrowserReason, type LinksOpen } from './web-pages';
+import { addressParts, addressWarning, browserReason, parseWebUrl, searchAddress, typedAddress, type BrowserReason, type LinksOpen } from './web-pages';
 import { createWebView, WebState } from './web-view';
 
 /** How long a page gets to answer that it may close before it's closed anyway. */
@@ -103,8 +104,8 @@ export interface ShellHost {
   assignGroup(tab: Tab, group: string | null): void;
   closeGroup(id: string): void;
   findTab(id: number): Tab | null;
-  preload(name: 'index' | 'titlebar'): string;
-  shellPageUrl(page: 'titlebar' | 'offline', query?: Record<string, string>): string;
+  preload(name: 'index' | 'titlebar' | 'menu'): string;
+  shellPageUrl(page: 'titlebar' | 'offline' | 'menu', query?: Record<string, string>): string;
   isOfflinePage(url: string): boolean;
   /** Where a top-level navigation or redirect of a page goes (origins.ts). */
   decideNavigation(url: string): Navigation;
@@ -142,6 +143,8 @@ let nextTabId = 1;
 export class ShellWindow {
   readonly browserWindow: BrowserWindow;
   readonly tabs = new TabList<Tab>();
+  /** The menus of the title bar, drawn over the whole window. */
+  readonly menu: MenuLayer;
   private stateQueued = false;
   private closeConfirmed = false;
   /** An app page and a website next to each other, whichever of the two is active. */
@@ -177,6 +180,15 @@ export class ShellWindow {
     });
     const win = this.browserWindow;
     if (!isMac) win.setMenuBarVisibility(false);
+    this.menu = new MenuLayer(win, {
+      preload: host.preload('menu'),
+      url: host.shellPageUrl('menu'),
+      theme: () => host.theme(),
+      watchKeys: (contents) => this.watchKeys(contents, () => this),
+      toggled: (open) => {
+        if (!this.destroyed) this.titlebar.send('weldsuite:titlebar:menu-open', open);
+      },
+    });
     win.once('ready-to-show', () => {
       this.layout();
       if (opts.maximized) win.maximize();
@@ -212,11 +224,15 @@ export class ShellWindow {
   private watchWindow(): void {
     const win = this.browserWindow;
     const relayout = () => {
+      this.menu.hide();
       this.layout();
       this.host.changed();
     };
     win.on('resize', relayout);
-    win.on('move', () => this.host.changed());
+    win.on('move', () => {
+      this.menu.hide();
+      this.host.changed();
+    });
     win.on('maximize', relayout);
     win.on('unmaximize', relayout);
     win.on('enter-full-screen', () => {
@@ -229,10 +245,14 @@ export class ShellWindow {
     });
     win.on('focus', () => {
       this.host.focused(this);
-      this.activeContents?.focus();
+      if (this.menu.open) this.menu.focus();
+      else this.activeContents?.focus();
       this.refresh();
     });
-    win.on('blur', () => this.refresh());
+    win.on('blur', () => {
+      this.menu.hide();
+      this.refresh();
+    });
     // A mouse's own back and forward buttons (Windows).
     win.on('app-command', (event, command) => {
       if (command === 'browser-backward') this.goBack();
@@ -260,6 +280,7 @@ export class ShellWindow {
       }
       if (this.panel.view) contentsOf(this.panel.view)?.close();
       this.panel.view = null;
+      this.menu.drop();
       this.host.closed(this);
     });
   }
@@ -284,6 +305,8 @@ export class ShellWindow {
     contents.setWindowOpenHandler(() => ({ action: 'deny' }));
     contents.on('will-navigate', (event) => event.preventDefault());
     contents.on('did-finish-load', () => this.refresh());
+    // The pointer is at the tabs: a menu may be next.
+    contents.once('input-event', () => void this.menu.prepare());
     this.watchKeys(contents, () => this);
     if (process.env.NODE_ENV === 'development') {
       contents.on('did-fail-load', (_event, code, description, url) => {
@@ -437,7 +460,6 @@ export class ShellWindow {
         openInBrowser: text('openInBrowser'),
         divider: text('divider'),
         tryAgain: text('tryAgain'),
-        save: text('save'),
         customer: text('customer'),
         agent: text('agent'),
         passwords: text('logins'),
@@ -842,7 +864,10 @@ export class ShellWindow {
     const contents = view.webContents;
     contents.setWindowOpenHandler((details) => this.handleWindowOpen(details, null));
     const stay = (event: Electron.Event<{ url: string; isMainFrame: boolean }>) => {
-      if (event.isMainFrame && !isAppPage(event.url, this.host.appUrl())) event.preventDefault();
+      if (!event.isMainFrame || isAppPage(event.url, this.host.appUrl())) return;
+      event.preventDefault();
+      // A mail address or phone number of the record it shows.
+      if (isExternalUrl(event.url) && !parseWebUrl(event.url)) void shell.openExternal(event.url);
     };
     contents.on('will-navigate', stay);
     contents.on('will-redirect', stay);
@@ -925,10 +950,10 @@ export class ShellWindow {
     if ((await this.confirmAddress(url)) && !this.destroyed) this.openLink(url, opts);
   }
 
-  /** What someone typed in the address field. False when it isn't an address. */
+  /** What someone typed in the address field: an address, or something to look up. False when it's neither. */
   goTo(text: string): boolean {
     const tab = this.webTab;
-    const url = typedAddress(text);
+    const url = typedAddress(text) ?? searchAddress(text);
     if (!tab || !url) return false;
     if (isAppPage(url, this.host.appUrl())) {
       this.open({ url }, { beside: true });
@@ -1208,10 +1233,10 @@ export class ShellWindow {
 
   // ----------------------------------------------------------------- menus
 
-  showTabMenu(id: number): void {
+  showTabMenu(id: number, at: Electron.Point, keyboard: boolean): void {
     const tab = this.tabs.get(id);
     if (!tab) return;
-    const template = tabMenu(
+    const menu = tabMenu(
       {
         pinned: tab.pinned,
         only: this.tabs.size === 1,
@@ -1242,17 +1267,18 @@ export class ShellWindow {
       },
       this.host.text,
     );
-    Menu.buildFromTemplate(template).popup({ window: this.browserWindow });
+    void this.menu.show(menu, { name: tab.title, at, keyboard });
   }
 
-  showTabList(at: Electron.Point): void {
+  showTabList(at: Electron.Point, keyboard: boolean): void {
     const tabs = this.tabs.all.map((tab) => ({
       id: tab.id,
       title: tab.title,
       active: tab.id === this.tabs.activeId,
-      icon: tab.icon ? nativeImage.createFromDataURL(tab.icon).resize({ width: 16, height: 16 }) : undefined,
+      icon: tab.icon,
+      web: tab.kind === 'web',
     }));
-    Menu.buildFromTemplate(tabListMenu(tabs, (id) => this.activate(id))).popup({ window: this.browserWindow, ...at });
+    void this.menu.show(tabListMenu(tabs, (id) => this.activate(id)), { name: this.host.text('allTabs'), at, keyboard });
   }
 
   // ------------------------------------------------------------ navigation

@@ -46,3 +46,13 @@ export const WithIcon: Story = {
     icon: Link2,
   },
 };
+
+/** Nothing to copy yet, as a form's link before it is published. */
+export const Disabled: Story = {
+  args: {
+    value: '',
+    label: 'Copy link',
+    showLabel: true,
+    disabled: true,
+  },
+};

@@ -598,6 +598,7 @@ async fn find_or_create_company(
         .one(&orm(db))
         .await?;
     if let Some(id) = existing {
+        weldsuite_crm_domain::companies::ensure_in_crm(db, &id, Some(owner_id)).await?;
         return Ok((id, false));
     }
     let mut input = Map::new();

@@ -18,6 +18,7 @@
   --unread: #dc2626;
   --rail-width: 0px;
   --mac-tab: #ffffff;
+  --tab-line: rgb(10 10 10 / 0.18);
 }
 
 :root[data-theme='dark'] {
@@ -30,6 +31,7 @@
   --hover: rgb(255 255 255 / 0.08);
   --hover-strong: rgb(255 255 255 / 0.14);
   --mac-tab: #48494d;
+  --tab-line: rgb(255 255 255 / 0.2);
 }
 
 html,
@@ -104,7 +106,8 @@ svg {
   opacity: 0.65;
 }
 
-.titlebar :is(button, .tab) {
+.titlebar :is(button, .tab),
+.menu-open .titlebar {
   -webkit-app-region: no-drag;
 }
 
@@ -118,8 +121,8 @@ svg {
 }
 
 .home svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   stroke: none;
 }
 
@@ -171,6 +174,7 @@ svg {
 }
 
 #new-tab {
+  position: relative;
   margin-left: 4px;
 }
 
@@ -212,7 +216,7 @@ svg {
   color: var(--muted);
 }
 
-.tab:hover {
+.tab:is(:hover, .has-menu) {
   background: var(--hover);
 }
 
@@ -230,6 +234,12 @@ svg {
   flex: none;
   width: 40px;
   min-width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* No room for a word: the icon alone, like on a pinned tab. */
+.tab.tiny {
   padding: 0;
   justify-content: center;
 }
@@ -287,11 +297,12 @@ svg {
   height: 8px;
   border-radius: 50%;
   background: var(--unread);
-  box-shadow: 0 0 0 2px var(--chrome);
 }
 
-.tab.unread[aria-selected='true'] .icon::after {
-  box-shadow: 0 0 0 2px var(--page);
+/* The gap around the dot is cut out of the icon, so it has the colour of
+   whatever the tab shows behind it: hovered, active or neither. */
+.tab.unread .icon :is(img, svg) {
+  mask: radial-gradient(circle at 16px 1px, transparent 5.75px, #000 6.25px);
 }
 
 .label {
@@ -303,7 +314,7 @@ svg {
   white-space: nowrap;
 }
 
-.tab.pinned :is(.label, .close) {
+.tab:is(.pinned, .tiny) :is(.label, .close) {
   display: none;
 }
 
@@ -326,13 +337,36 @@ svg {
   background: var(--hover-strong);
 }
 
-/* On a tab in the background the button only takes room while it's hovered. */
+/* On a tab in the background the button only takes room while it's hovered,
+   and only where there is room: never next to an icon that stands alone. */
 .tab:not([aria-selected='true']) .close {
   display: none;
 }
 
-.tab:not([aria-selected='true'], .narrow):hover .close {
+.tab:not([aria-selected='true'], .narrow, .pinned):hover .close {
   display: inline-flex;
+}
+
+/* A thin line between two tabs, and between the last one and the new-tab
+   button, as in Chrome. Next to one with a background of its own (active,
+   hovered, on screen beside the active one) that edge does the job. `:where`
+   keeps it below the marker of a drag, which takes its place. */
+:where(.tab:not([aria-selected='true'], .beside, :hover)) + .tab:where(:not([aria-selected='true'], .beside, :hover))::before,
+.tabs:where(:has(> .tab:last-child:not([aria-selected='true'], .beside, :hover))) + .button:where(:not(:hover))::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 7px);
+  bottom: calc(50% - 7px);
+  /* The middle of the 4px between them. */
+  left: -2.5px;
+  width: 1px;
+  background: var(--tab-line);
+  pointer-events: none;
+}
+
+/* The strip has a pixel of padding there. */
+[data-platform='darwin'] #new-tab::before {
+  left: -3.5px;
 }
 
 /* Dragging a tab along the strip: a line shows where it lands. */
@@ -448,7 +482,6 @@ svg {
   padding: 0 8px;
   background: var(--page);
   border-bottom: 1px solid var(--line);
-  container-type: inline-size;
 }
 
 .browser[hidden],
@@ -469,15 +502,27 @@ svg {
   min-width: 0;
   height: 28px;
   margin: 0 6px;
-  padding: 0 10px;
+  padding: 0 2px 0 10px;
   display: flex;
   align-items: center;
   gap: 8px;
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--hover);
 }
 
-.address:focus-within {
+/* In the field, its corners follow the field's. */
+.address .button {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+}
+
+.address .button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.address:has(input:focus) {
   background: none;
   outline: 2px solid var(--accent);
   outline-offset: -1px;
@@ -492,6 +537,7 @@ svg {
   flex: 1;
   min-width: 0;
   height: 100%;
+  font-size: 13px;
 }
 
 .field input {
@@ -507,7 +553,13 @@ svg {
   user-select: text;
 }
 
-/* While nobody types, whose site it is stands out from the rest. */
+/* Emptied, before the first letter. */
+.field input::placeholder {
+  color: var(--muted);
+}
+
+/* While nobody types, whose site it is stands out from the rest: by its colour
+   alone, as in Chrome. */
 .shown {
   position: absolute;
   inset: 0;
@@ -520,7 +572,7 @@ svg {
 }
 
 .shown strong {
-  font-weight: 600;
+  font-weight: 400;
   color: var(--text);
 }
 
@@ -566,37 +618,6 @@ svg {
   line-height: 31px;
   background: color-mix(in srgb, var(--accent) 12%, var(--page));
   border-bottom: 1px solid var(--line);
-}
-
-.action {
-  flex: none;
-  height: 28px;
-  padding: 0 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 6px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.action:hover {
-  background: var(--hover);
-}
-
-.action:active {
-  background: var(--hover-strong);
-}
-
-/* Without room for the words the icons do; the names stay for assistive tech. */
-@container (max-width: 1000px) {
-  .action span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 }
 
 .progress {

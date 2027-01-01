@@ -303,6 +303,7 @@ async fn import_one(
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
+        service::ensure_in_crm(db, &id, Some(&caller.user_id)).await?;
         return Ok(
             match service::update_company(db, &id, &input, None, Some(statuses)).await? {
                 None => Some("Matched company no longer exists".to_owned()),
@@ -739,9 +740,11 @@ pub(crate) async fn navigation(
     )
 }
 
-/// The companies the caller sees: live, within the owner scope.
+/// The companies the caller sees: live, in WeldCRM, within the owner scope.
 fn visible(scope: Option<&String>) -> Condition {
-    let mut filters = Condition::all().add(companies::Column::DeletedAt.is_null());
+    let mut filters = Condition::all()
+        .add(companies::Column::DeletedAt.is_null())
+        .add(companies::Column::InCrm.eq(true));
     if let Some(scope) = scope {
         filters = filters.add(companies::Column::OwnerId.eq(scope.as_str()));
     }

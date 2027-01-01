@@ -1,6 +1,5 @@
 import { ScreenSkeleton } from '@weldsuite/ui/components/screen-skeleton';
 import { Skeleton } from '@weldsuite/ui/components/skeleton';
-import { OfficeHomeSkeleton } from '@/app/welddocs/skeletons';
 
 /*
  * WeldSheets' screen skeletons. Route-tree code: skeleton imports only (see
@@ -8,9 +7,7 @@ import { OfficeHomeSkeleton } from '@/app/welddocs/skeletons';
  */
 
 /** WeldSheets home (`/weldsheets`): the strip to start a spreadsheet, then the spreadsheet list. */
-export function WeldSheetsHomeSkeleton() {
-  return <OfficeHomeSkeleton />;
-}
+export { OfficeHomeSkeleton as WeldSheetsHomeSkeleton } from '@/components/office-home/skeletons';
 
 const COLUMNS = 8;
 const ROWS = 24;

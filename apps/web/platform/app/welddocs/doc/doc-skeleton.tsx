@@ -9,9 +9,9 @@ const TOOL_WIDTHS = ['w-6', 'w-6', 'w-6', 'w-12', 'w-20', 'w-20', 'w-6', 'w-8', 
 /** The page's placeholder lines, as a share of the text column. */
 const LINE_WIDTHS = ['45%', '100%', '96%', '100%', '72%', '0', '100%', '92%', '64%'];
 
-/** A WeldDocs path that opens one document (`…/welddocs/<id>`), not the list. */
+/** A WeldDocs path that opens one document (`…/welddocs/<id>`), not the list or another page. */
 export function isDocPath(pathname: string): boolean {
-  return /\/welddocs\/[^/]+\/?$/.test(pathname);
+  return /\/welddocs\/(?!(?:shared|templates)\/?$)[^/]+\/?$/.test(pathname);
 }
 
 /**

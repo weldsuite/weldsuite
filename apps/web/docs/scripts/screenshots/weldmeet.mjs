@@ -13,7 +13,7 @@ const at = (d, h, m) => {
 }
 const plusMinutes = (iso, m) => new Date(new Date(iso).getTime() + m * 60_000).toISOString()
 
-const people = {
+export const people = {
   alex: { userId: 'user_alex', name: 'Alex Morgan', email: 'alex@acme.example' },
   priya: { userId: 'user_priya', name: 'Priya Desai', email: 'priya@acme.example' },
   lucas: { userId: 'user_lucas', name: 'Lucas Bernard', email: 'lucas@acme.example' },
@@ -27,7 +27,7 @@ const people = {
 
 const attendee = (p, role = 'attendee', status = 'accepted') => ({ ...p, avatar: undefined, role, status })
 
-const meeting = (n, title, organizer, guests, start, minutes, extra = {}) => ({
+export const meeting = (n, title, organizer, guests, start, minutes, extra = {}) => ({
   id: `mtg_${n}`,
   title,
   organizerId: organizer.userId,

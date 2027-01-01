@@ -78,7 +78,7 @@ import { ResourceUsage } from "@/components/resource-usage"
 import { CalendarLogoIcon } from "@/components/calendar-logo-icon"
 import { BetaBadge } from "@/components/layout/beta-badge"
 import { CountBadge } from "@weldsuite/ui/components/count-badge"
-import { GlideIndicator } from "@weldsuite/ui/components/glide-indicator"
+import { SIDEBAR_ROW_BUTTON, SIDEBAR_ROW_HOVER, SidebarRowMark, useSidebarRow, useSidebarRowSettling } from "@/components/layout/sidebar-row-highlight"
 import type { MenuPermission } from "@/components/layout/menu-permission"
 import { useI18n } from "@/lib/i18n/provider"
 import type { TranslationsType } from "@/lib/i18n/types"
@@ -868,29 +868,25 @@ export function ColoredItemDropdown({ item }: Readonly<{ item: MenuItemProps }>)
 function SidebarItemContent({ item, isActive, pathname, hasContextMenu }: Readonly<{ item: MenuItemProps; isActive: boolean; pathname: string; hasContextMenu: boolean }>) {
   const { t } = useI18n();
   const moreActionsLabel = useMoreActionsLabel();
+  const { isLit, handlers } = useSidebarRow(item.href, isActive);
   const Icon = item.icon;
   return (
     <div
       className={cn(
-        "group/item relative flex items-center justify-between rounded-md transition-colors hover:bg-accent",
+        "group/item relative flex items-center justify-between rounded-md",
+        SIDEBAR_ROW_HOVER,
         item.inCall && isActive && "bg-green-400/[0.03] hover:bg-green-400/[0.05] dark:bg-green-400/[0.04] dark:hover:bg-green-400/[0.06]",
         item.activeCall && !(item.inCall && isActive) && "bg-[linear-gradient(155deg,transparent_30%,rgb(74_222_128/0.04)_55%,rgb(74_222_128/0.10)_80%,rgb(74_222_128/0.18)_100%)] hover:bg-[linear-gradient(155deg,transparent_25%,rgb(74_222_128/0.06)_55%,rgb(74_222_128/0.14)_80%,rgb(74_222_128/0.22)_100%)]"
       )}
     >
-      {isActive && !item.inCall && (
-        <GlideIndicator
-          // Each module has its own menu: the mark doesn't travel between two of them.
-          scope={pathname?.split('/')[1]}
-          className="absolute inset-0 -z-10 rounded-md bg-sidebar-accent"
-        />
-      )}
+      {isLit && !item.inCall && <SidebarRowMark />}
       <SidebarMenuButton
         asChild
-        isActive={isActive}
+        isActive={isLit}
+        {...handlers}
         className={cn(
-          "flex-1 hover:bg-transparent",
-          // The active fill is the gliding mark behind the row.
-          isActive && !item.inCall && "data-[active=true]:bg-transparent",
+          "flex-1",
+          SIDEBAR_ROW_BUTTON,
           // On the open page of the call you're in, green replaces the grey active fill.
           item.inCall && isActive && "data-[active=true]:bg-green-400/[0.04] data-[active=true]:text-green-700 dark:data-[active=true]:bg-green-400/[0.05] dark:data-[active=true]:text-[color-mix(in_oklab,var(--color-green-400),var(--color-green-500))]",
           // Discord-style: shrink the title's available width while
@@ -899,11 +895,8 @@ function SidebarItemContent({ item, isActive, pathname, hasContextMenu }: Readon
           // being covered. `pr-7` ≈ button (24px) + right offset.
           // `:has` keeps the padding while the dropdown is open
           // even after the cursor leaves the row.
-          // SidebarMenuButton's base style includes `padding` in its
-          // `transition-property` list — we override to exclude it so
-          // the truncate snap is instant, not animated.
           item.actions && item.actions.length > 0 && !item.activeCall &&
-            "transition-[width,height] group-hover/item:pr-7 group-has-[[data-state=open]]/item:pr-7",
+            "group-hover/item:pr-7 group-has-[[data-state=open]]/item:pr-7",
         )}
       >
         <Link href={item.href} aria-current={isActive ? 'page' : undefined} onClick={() => {
@@ -1469,6 +1462,8 @@ export function AppSidebarLayout({
     if (!draggedItem?.id) return;
     fromGroup.onCrossGroupDrop(draggedItem.id, fromGroup.groupKey, toGroup.groupKey);
   }, [menuItems]);
+
+  useSidebarRowSettling()
 
   // Get actions only - this hook is stable and won't cause re-renders
   const mobileNavActions = useMobileNavActions()

@@ -60,6 +60,12 @@ async function mockRoutes(page, env) {
       for (const el of document.querySelectorAll('span.select-none')) {
         if (/^[\w.:-]+\/\/$/.test(el.textContent ?? '')) el.textContent = 'book.example.com/acme/'
       }
+      // Nor is there a signed-in user whose name and initials it can show.
+      for (const el of document.querySelectorAll('p, span, div')) {
+        if (el.childElementCount) continue
+        if (el.textContent === 'User') el.textContent = 'Alex Morgan'
+        if (el.textContent === 'U') el.textContent = 'AM'
+      }
     }
     new MutationObserver(relabel).observe(document, { childList: true, subtree: true })
   })
@@ -97,8 +103,6 @@ async function mockRoutes(page, env) {
   ])
 }
 
-const FAST = { durationMs: 450 }
-
 /** Scroll the week grid so the working day (8 AM) is at the top. */
 async function showWorkingHours(page) {
   await page.evaluate(() => {
@@ -113,76 +117,61 @@ async function showWorkingHours(page) {
 }
 
 async function run(d, page) {
-  await d.pause(700)
-
-  await d.caption('In the sidebar, click Add booking page', { holdMs: 600 })
-  await d.click(page.getByRole('button', { name: 'Add booking page', exact: true }), FAST)
+  await d.caption('Click **Add booking page** in the sidebar')
+  await d.click(page.getByRole('button', { name: 'Add booking page', exact: true }))
   const title = page.getByPlaceholder('Add title')
   await title.waitFor({ state: 'visible' })
   await showWorkingHours(page)
-  await d.pause(600)
 
-  await d.caption('Give the page a title', { holdMs: 600 })
+  await d.caption('Enter a title')
   await title.fill('')
-  await d.type(title, PAGE.title, { delay: 45 })
+  await d.type(title, PAGE.title)
 
-  await d.caption('Choose how long each appointment lasts', { holdMs: 600 })
-  await d.click(page.getByRole('combobox').filter({ hasText: '2 hours' }), FAST)
-  await d.click(page.getByRole('option', { name: '30 minutes' }), FAST)
-  await d.pause(600)
+  await d.caption('Choose how long each appointment lasts')
+  await d.click(page.getByRole('combobox').filter({ hasText: '2 hours' }))
+  await d.click(page.getByRole('option', { name: '30 minutes' }))
 
-  await d.caption('Define your availability: which days and hours can be booked', { holdMs: 600 })
-  const fridayEnd = page.locator("xpath=//span[normalize-space()='Fri']/parent::div//input[@type='time']").nth(1)
-  await d.moveTo(fridayEnd, FAST)
-  await fridayEnd.fill(PAGE.fridayEnd)
-  await d.pause(1200)
-
-  await d.caption('Add buffer time between meetings', { holdMs: 600 })
-  await d.click(page.getByText('Booked appointment settings'), FAST)
-  const bufferAfter = page.locator("xpath=//label[normalize-space()='Buffer after']/following::input[1]")
-  await d.click(bufferAfter, FAST)
-  await bufferAfter.fill(PAGE.bufferAfter)
-  await d.pause(1300)
-
-  await d.caption('Click Continue', { holdMs: 600 })
-  await d.click(page.getByRole('button', { name: 'Continue', exact: true }), FAST)
-  const slug = page.getByPlaceholder('my-booking-page')
-  await slug.waitFor({ state: 'visible' })
+  await d.caption('Set the days and hours people can book')
+  await d.moveTo(page.getByText('Fri', { exact: true }).last())
   await d.pause(900)
 
-  await d.caption('Check the booking link people will use', { holdMs: 600 })
-  await d.moveTo(slug, FAST)
-  await d.pause(1400)
+  await d.caption('Add a buffer between appointments')
+  await d.click(page.getByText('Booked appointment settings'))
+  const buffer = page.locator("xpath=//label[normalize-space()='Buffer after']/following::input[1]")
+  await d.click(buffer)
+  await page.keyboard.press('ControlOrMeta+a')
+  await d.write(PAGE.bufferAfter)
 
-  await d.caption('Add a description for your guests', { holdMs: 600 })
-  await d.click(page.getByPlaceholder('Add description'), FAST)
-  await page.keyboard.type(PAGE.description, { delay: 20 })
-  await d.pause(800)
+  await d.caption('Click **Continue**')
+  await d.click(page.getByRole('button', { name: 'Continue', exact: true }))
+  const slug = page.getByPlaceholder('my-booking-page')
+  await slug.waitFor({ state: 'visible' })
 
-  await d.caption('Click Create', { holdMs: 600 })
-  await d.click(page.getByRole('button', { name: 'Create', exact: true }), FAST)
+  await d.caption('Check the link people will use')
+  await d.moveTo(slug)
+
+  await d.caption('Add a description for your guests')
+  await d.type(page.getByPlaceholder('Add description'), PAGE.description)
+
+  await d.caption('Click **Create**')
+  await d.click(page.getByRole('button', { name: 'Create', exact: true }))
   await page.getByText('Booking page saved').first().waitFor({ state: 'visible' })
   await showWorkingHours(page)
-  await d.pause(1400)
 
-  await d.caption('Copy the public link from the sidebar and share it', { holdMs: 600 })
-  const row = page.locator('[data-sidebar="menu-item"]', { hasText: PAGE.title })
-  await d.moveTo(row.locator('[data-sidebar="menu-button"]'), FAST)
-  await d.click(row.locator('button').nth(1), FAST)
+  await d.caption('Copy the link and send it to your guests')
+  await d.moveTo(page.locator('[data-sidebar="menu-button"]', { hasText: PAGE.title }))
+  await d.click(page.getByRole('button', { name: `Copy booking link for ${PAGE.title}` }))
   await page.getByText('Booking link copied').first().waitFor({ state: 'visible' })
-  await d.pause(2200)
-
-  await d.caption('Done! Share the link so guests can book a time', { numbered: false })
-  await d.pause(2200)
-  await d.hideCaption()
+  await d.pause(1200)
 }
 
 export default {
   name: 'weldcalendar-booking-pages',
+  app: 'weldcalendar',
   url: (env) => `${env.platformBase}/preview/weldcalendar`,
   readySelector: 'text=Add booking page',
-  intro: { eyebrow: 'WeldCalendar', title: 'How to create a booking page', subtitle: 'Let people book time with you from a public link' },
-  outro: { eyebrow: 'WeldCalendar', title: "That's it!", subtitle: 'More guides at help.weldsuite.eu' },
+  intro: { title: 'How to create a booking page', subtitle: 'Let people book time with you from a public link' },
+  outro: { title: "That's it", subtitle: 'More guides at help.weldsuite.eu' },
   mockRoutes,
   run,
 }

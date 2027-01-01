@@ -1724,7 +1724,7 @@ export const settings = {
         descriptions: {
           attio: 'Importeer bedrijven en contactpersonen uit Attio CRM. Realtime synchronisatie via webhooks.',
           salesforce: 'Tweerichtingssynchronisatie met Salesforce CRM. Contactpersonen, leads, kansen en meer.',
-          hubspot: 'Synchroniseer contactpersonen, bedrijven, deals en activiteiten met HubSpot CRM.',
+          hubspot: 'Haal bedrijven, contactpersonen en deals uit HubSpot naar WeldCRM.',
           discord: 'Ontvang en beantwoord Discord-berichten. Eigen botnaam en avatar per server.',
           slack: 'Beantwoord supportgesprekken vanuit Slack en plaats berichten in Slack vanuit workflows.',
           mcpServers: 'Koppel externe toolservers (MCP) om AI-agents toegang te geven tot eigen tools en API\'s.',
@@ -2603,6 +2603,16 @@ export const settings = {
         connectedSince: 'Gekoppeld op {date}',
         actionsHeading: 'Acties',
         triggersHeading: 'Triggers',
+        triggerNames: {
+          'slack.message': 'Nieuw bericht',
+          'slack.slash_command': 'Slash-opdracht',
+          'google_sheets.new_row': 'Nieuwe rij',
+          'gmail.new_email': 'Nieuwe e-mail',
+          'google_calendar.new_event': 'Nieuwe afspraak',
+          'airtable.new_record': 'Nieuw record',
+          'github.issue': 'Issuegebeurtenis',
+          'github.pull_request': 'Pullrequestgebeurtenis',
+        },
         useInWorkflows: 'Gebruiken in workflows',
         apiKeyDialog: {
           title: '{provider} koppelen',

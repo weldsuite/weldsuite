@@ -10082,6 +10082,7 @@ dependencies = [
  "weldsuite-host",
  "weldsuite-hr",
  "weldsuite-i18n",
+ "weldsuite-insights",
  "weldsuite-integrations",
  "weldsuite-kit",
  "weldsuite-know",
@@ -11256,6 +11257,7 @@ dependencies = [
  "tracing",
  "unicode-normalization",
  "weldsuite-auth",
+ "weldsuite-books-domain",
  "weldsuite-catalogs",
  "weldsuite-core-domain",
  "weldsuite-db",
@@ -12047,6 +12049,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "weldsuite-insights"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "http",
+ "sea-orm",
+ "serde_json",
+ "time",
+ "tokio",
+ "tracing",
+ "weldsuite-analytics",
+ "weldsuite-auth",
+ "weldsuite-catalogs",
+ "weldsuite-db",
+ "weldsuite-events",
+ "weldsuite-insights-domain",
+ "weldsuite-kit",
+ "weldsuite-permissions",
+ "weldsuite-schema",
+ "weldsuite-testkit",
+]
+
+[[package]]
 name = "weldsuite-insights-domain"
 version = "0.0.0"
 dependencies = [
@@ -12099,11 +12124,13 @@ dependencies = [
  "sqlx",
  "time",
  "tokio",
+ "tower",
  "tracing",
  "weldsuite-books-domain",
  "weldsuite-catalogs",
  "weldsuite-connect-domain",
  "weldsuite-core-domain",
+ "weldsuite-crm-domain",
  "weldsuite-db",
  "weldsuite-events",
  "weldsuite-kit",

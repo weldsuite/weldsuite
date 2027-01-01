@@ -4,10 +4,10 @@
 import { daysAgo, hoursAgo, moduleShot } from './shot.mjs'
 
 const FRAME = '[data-video-frame]'
-const home = 'text=Start a new board'
+const home = 'section[aria-label="Start a new board"]'
 
 /** Boards the list shows: name, last updated, created. */
-const boards = [
+export const boards = [
   ['Sprint 24 retrospective', hoursAgo(2), daysAgo(3)],
   ['Website relaunch: user flow', hoursAgo(26), daysAgo(18)],
   ['Spring campaign brainstorm', daysAgo(2), daysAgo(9)],
@@ -52,11 +52,6 @@ export async function seedLocalFiles(page, dbName, idPrefix, rows) {
   await page.waitForSelector(`text=${rows[0][0]}`, { timeout: 60_000 })
 }
 
-/** Hides a preview-only note (such as "This preview keeps boards in your browser."), which the module itself lacks. */
-export async function hidePreviewNote(page, text) {
-  await page.getByText(text).evaluate((el) => (el.style.visibility = 'hidden')).catch(() => {})
-}
-
 /** Starts a board from a template on the home page and waits for the editor. */
 async function startBoard(page, template) {
   await page.getByRole('button', { name: template, exact: true }).first().click()
@@ -69,7 +64,7 @@ async function startBoard(page, template) {
 async function typeAt(page, x, y, text, { replace = false } = {}) {
   await page.mouse.dblclick(x, y)
   await page.waitForTimeout(300)
-  if (replace) await page.keyboard.press('Control+A')
+  if (replace) await page.keyboard.press('ControlOrMeta+A')
   await page.keyboard.type(text)
   await page.keyboard.press('Escape')
   await page.waitForTimeout(200)
@@ -92,7 +87,6 @@ export default [
     selector: FRAME,
     steps: async (page) => {
       await seedLocalFiles(page, 'weldboard:preview', 'brd_', boards)
-      await hidePreviewNote(page, 'This preview keeps boards in your browser.')
       await page.mouse.move(1300, 900)
     },
   }),
@@ -102,7 +96,7 @@ export default [
       await startBoard(page, 'Brainstorm')
       // Rename the board in the header.
       await page.getByRole('heading', { name: 'Brainstorm' }).or(page.getByText('Brainstorm', { exact: true }).last()).first().click()
-      await page.keyboard.press('Control+A')
+      await page.keyboard.press('ControlOrMeta+A')
       await page.keyboard.type('Spring campaign brainstorm')
       await page.keyboard.press('Enter')
       await typeAt(page, 878, 557, 'Spring campaign', { replace: true })

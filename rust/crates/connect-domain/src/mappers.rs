@@ -1360,6 +1360,7 @@ fn map_party(record: &Value, external_id: &str, provider: &str) -> Option<Mapped
             ("primaryAddress", address.clone()),
             ("source", json!(provider)),
             ("status", json!("active")),
+            ("inCrm", json!(false)),
             ("ownerId", Value::Null),
         ])
     } else {

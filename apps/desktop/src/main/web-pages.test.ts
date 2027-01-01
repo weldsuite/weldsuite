@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addressParts, addressWarning, browserReason, fileNameFor, parseWebUrl, readLinksOpen, typedAddress } from './web-pages';
+import { addressParts, addressWarning, browserReason, fileNameFor, parseWebUrl, readLinksOpen, searchAddress, typedAddress } from './web-pages';
 
 const SERVER = 'https://app.weldsuite.eu';
 
@@ -57,8 +57,22 @@ describe('typedAddress', () => {
     expect(typedAddress('acme.com:8080')).toBe('https://acme.com:8080/');
   });
 
-  it('is null for words and other schemes', () => {
-    for (const text of ['', 'two words', 'word', 'javascript:alert(1)', 'file:///etc/passwd', 'mailto:a@example.com']) expect(typedAddress(text)).toBeNull();
+  it('is null for words, numbers, e-mail addresses and other schemes', () => {
+    for (const text of ['', 'two words', 'word', '3.14', '1.000,50', 'jo@example.com', 'javascript:alert(1)', 'file:///etc/passwd', 'mailto:a@example.com']) expect(typedAddress(text)).toBeNull();
+  });
+});
+
+describe('searchAddress', () => {
+  it('looks up in Google what is not an address', () => {
+    expect(searchAddress(' weather amsterdam ')).toBe('https://www.google.com/search?q=weather+amsterdam');
+    expect(searchAddress('c++ & "café"?')).toBe('https://www.google.com/search?q=c%2B%2B+%26+%22caf%C3%A9%22%3F');
+    expect(searchAddress('site:example.com')).toBe('https://www.google.com/search?q=site%3Aexample.com');
+  });
+
+  it('sends nothing for an empty field or an address of another kind', () => {
+    for (const text of ['', '  ', 'file:///Users/jo/salaries.pdf', 'javascript:alert(1)', 'mailto:jo@example.com', 'https://exa mple']) {
+      expect(searchAddress(text)).toBeNull();
+    }
   });
 });
 

@@ -24,6 +24,8 @@
 //!   (`GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`);
 //!   [`MICROSOFT_CALENDAR_SYNC_FEATURE`], without the Microsoft app
 //!   (`MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`);
+//!   [`HUBSPOT_SYNC_FEATURE`], without the `HubSpot` app
+//!   (`HUBSPOT_CLIENT_ID`, `HUBSPOT_CLIENT_SECRET`);
 //!   [`CALL_RECORDING_FEATURE`], without the call engine's recorder
 //!   (`LIVEKIT_EGRESS_ENABLED`) and the private bucket,
 //!   [`CALL_INBOUND_FEATURE`], without the inbound trunk, the call worker and
@@ -124,14 +126,14 @@ pub(crate) const UNAVAILABLE_FEATURES: &[&str] = &[
     // choice to offer (onboarding's `region` only lands in the metadata).
     "data-regions",
     // Third-party integrations not offered here yet: the CRM sync (Attio,
-    // HubSpot, Salesforce), Slack, Discord and GitHub. The platform hides
+    // Salesforce), Slack, Discord and GitHub. The platform hides
     // their pages under Settings › Integrations. The core integrations' store
     // and accounting connectors (WooCommerce, Shopify, Moneybird, Picqer)
     // don't depend on this: `/api/connectors`, their webhooks
     // (`weldsuite_integrations::connectors`) and the `connector-catchup` and
     // `moneybird-push` cron jobs run here, so their pages stay. Google
-    // Calendar's sync has a feature of its own,
-    // [`GOOGLE_CALENDAR_SYNC_FEATURE`].
+    // Calendar's sync and HubSpot have features of their own,
+    // [`GOOGLE_CALENDAR_SYNC_FEATURE`] and [`HUBSPOT_SYNC_FEATURE`].
     "integration-sync",
     // WeldCall's live call translation (`/api/desk/phone/calls/:id/translation`)
     // ran on `@weldsuite/ai`; starting, changing and stopping one answer 503.
@@ -258,13 +260,18 @@ fn books_peppol_configured(lookup: &impl Fn(&str) -> Option<String>) -> bool {
 /// install's Microsoft app (`MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`).
 pub(crate) const MICROSOFT_CALENDAR_SYNC_FEATURE: &str = "microsoft-calendar-sync";
 
+/// `HubSpot`'s companies, contacts and deals in `WeldCRM`, whose changes come
+/// in on `/webhook/hubspot`. It needs the install's `HubSpot` app
+/// (`HUBSPOT_CLIENT_ID`, `HUBSPOT_CLIENT_SECRET`).
+pub(crate) const HUBSPOT_SYNC_FEATURE: &str = "hubspot-sync";
+
 /// Mailboxes connected at Outlook (ADR MAIL-022): with the Microsoft app and
 /// `NATS_MAIL_INBOUND_SUBJECT`, the queue their mail is read through.
 pub(crate) const OUTLOOK_MAIL_FEATURE: &str = "outlook-mail";
 
-/// Whether the environment holds the OAuth client a calendar sync signs in
-/// with ([`GOOGLE_CALENDAR_SYNC_FEATURE`],
-/// [`MICROSOFT_CALENDAR_SYNC_FEATURE`]): both halves, not blank.
+/// Whether the environment holds the OAuth client a sync signs in with
+/// ([`GOOGLE_CALENDAR_SYNC_FEATURE`], [`MICROSOFT_CALENDAR_SYNC_FEATURE`],
+/// [`HUBSPOT_SYNC_FEATURE`]): both halves, not blank.
 fn oauth_client_configured(lookup: &impl Fn(&str) -> Option<String>, prefix: &str) -> bool {
     ["CLIENT_ID", "CLIENT_SECRET"].iter().all(|name| {
         lookup(&format!("{prefix}_{name}")).is_some_and(|value| !value.trim().is_empty())
@@ -492,6 +499,8 @@ pub(crate) struct EditionConfig {
     /// The Microsoft app is set (`MICROSOFT_CLIENT_*`):
     /// [`MICROSOFT_CALENDAR_SYNC_FEATURE`].
     pub(crate) microsoft_calendar_sync: bool,
+    /// The `HubSpot` app is set (`HUBSPOT_CLIENT_*`): [`HUBSPOT_SYNC_FEATURE`].
+    pub(crate) hubspot_sync: bool,
     /// Mailboxes can be connected at Outlook: [`OUTLOOK_MAIL_FEATURE`].
     pub(crate) outlook_mail: bool,
     /// Calls on carrier numbers can be recorded: [`CALL_RECORDING_FEATURE`].
@@ -584,6 +593,7 @@ impl Default for EditionConfig {
             google_calendar_sync: false,
             books_peppol: false,
             microsoft_calendar_sync: false,
+            hubspot_sync: false,
             outlook_mail: false,
             call_recording: false,
             call_inbound: false,
@@ -675,6 +685,7 @@ impl EditionConfig {
             books_peppol: books_peppol_configured(lookup),
             google_calendar_sync: oauth_client_configured(lookup, "GOOGLE_CALENDAR"),
             microsoft_calendar_sync: oauth_client_configured(lookup, "MICROSOFT"),
+            hubspot_sync: oauth_client_configured(lookup, "HUBSPOT"),
             outlook_mail: oauth_client_configured(lookup, "MICROSOFT")
                 && lookup("NATS_MAIL_INBOUND_SUBJECT").is_some_and(|v| !v.trim().is_empty()),
             call_recording: weldsuite_video_rooms::records_calls(lookup)
@@ -816,6 +827,9 @@ impl EditionConfig {
         }
         if !self.microsoft_calendar_sync {
             features.push(MICROSOFT_CALENDAR_SYNC_FEATURE);
+        }
+        if !self.hubspot_sync {
+            features.push(HUBSPOT_SYNC_FEATURE);
         }
         if !self.outlook_mail {
             features.push(OUTLOOK_MAIL_FEATURE);
@@ -977,7 +991,7 @@ mod tests {
                 .as_array()
                 .map(Vec::len)
                 .unwrap_or_default(),
-            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 26
+            UNAVAILABLE_FEATURES.len() + AI_FEATURES.len() + 27
         );
         // Self-hosted: the operator decides about services outside the EU.
         assert!(
@@ -1218,6 +1232,7 @@ mod tests {
             // No Google OAuth client, and no Microsoft app.
             GOOGLE_CALENDAR_SYNC_FEATURE,
             MICROSOFT_CALENDAR_SYNC_FEATURE,
+            HUBSPOT_SYNC_FEATURE,
             OUTLOOK_MAIL_FEATURE,
         ]);
         assert_eq!(body["unavailableFeatures"], json!(lacks));
@@ -1675,6 +1690,15 @@ mod tests {
     }
 
     #[test]
+    fn hubspot_sync_follows_its_app() {
+        let app = [("HUBSPOT_CLIENT_ID", "id"), ("HUBSPOT_CLIENT_SECRET", "s")];
+        let (off, _) = read(&app[..1]);
+        assert!(off.unavailable_features().contains(&HUBSPOT_SYNC_FEATURE));
+        let (on, _) = read(&app);
+        assert!(!on.unavailable_features().contains(&HUBSPOT_SYNC_FEATURE));
+    }
+
+    #[test]
     fn outlook_calendar_sync_follows_the_microsoft_app() {
         let (off, _) = read(&[("MICROSOFT_CLIENT_ID", "id")]);
         assert!(
@@ -1875,6 +1899,7 @@ mod tests {
             &GOOGLE_CALENDAR_SYNC_FEATURE,
             &BOOKS_PEPPOL_FEATURE,
             &MICROSOFT_CALENDAR_SYNC_FEATURE,
+            &HUBSPOT_SYNC_FEATURE,
             &OUTLOOK_MAIL_FEATURE,
             &CALL_RECORDING_FEATURE,
             &CALL_INBOUND_FEATURE,

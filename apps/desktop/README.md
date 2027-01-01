@@ -82,6 +82,11 @@ zoom, back and forward go to the page first, so WeldSheets keeps its own
 Ctrl+R (`src/shared/shortcuts.ts`). macOS has them in its menu bar
 (`src/main/menus.ts`).
 
+A tab's menu and the list of all tabs have WeldSuite's own look: a see-through
+page over the window draws them (`src/renderer/menu`, `src/main/menu-layer.ts`),
+in the style of `@weldsuite/ui`'s context menu. The menu inside a page (copy,
+spelling) is the system's.
+
 The title bar's colours come from the page (`--shell-chrome`,
 `src/main/theme.ts`), so it follows the theme picked in WeldSuite. The page
 tells the shell about its tab through `tabs.update` on the bridge: the app and
@@ -104,6 +109,9 @@ Electron, so they're tested on their own:
 - An address that looks like another one (mixed alphabets, a name before `@`, a
   bare IP address) shows a warning before it opens and in the address bar.
 - Only `http:` and `https:` open at all.
+- What someone types in the address field and isn't an address (`typedAddress`)
+  is looked up in Google (`searchAddress`). File paths, scripts and e-mail links
+  aren't sent.
 
 A website never gets the bridge: `src/main/web-view.ts` makes its view without a
 preload, sandboxed, in a session of its own (`persist:web`,

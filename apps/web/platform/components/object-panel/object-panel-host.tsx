@@ -24,8 +24,15 @@ import { usePathname } from '@/lib/router';
  * it also gets previous / next arrows and the J / K shortcuts.
  *
  * Renders nothing while the stack is empty.
+ *
+ * `page`: for a page that shows a record of its own and puts the stack in its
+ * place (the desktop app's panel next to a website). The first panel then has
+ * a back chevron too, to that record; closing closes the page's panel; and
+ * expanding opens the record elsewhere, as the page has no room to grow.
  */
-export function ObjectPanelHost() {
+export function ObjectPanelHost({
+  page,
+}: Readonly<{ page?: { onClose: () => void; onExpand: (record: ObjectPanelRef) => void } }>) {
   const { stack, close, closeAll, setMode, replaceTop } = useObjectPanel();
 
   // Close the entire panel stack whenever the user navigates to a different
@@ -90,11 +97,11 @@ export function ObjectPanelHost() {
           isOpen
           // The close button dismisses the panel entirely; the back chevron
           // (only when it was opened from another panel) steps back one level.
-          onClose={closeAll}
-          onBack={depth > 0 ? close : undefined}
+          onClose={page?.onClose ?? closeAll}
+          onBack={depth > 0 || page ? close : undefined}
           initialTab={handle.initialTab}
           mode={handle.mode}
-          onModeChange={(next) => setMode(depth, next)}
+          onModeChange={(next) => (page ? page.onExpand(handle) : setMode(depth, next))}
           navigation={navigation}
         />
       </ObjectPanelActiveTabContext.Provider>

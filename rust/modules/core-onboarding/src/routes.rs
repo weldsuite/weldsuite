@@ -983,13 +983,15 @@ struct FailedInvite {
 
 /// `invitationRedirectUrl`: the platform's `/invite?org_id=…`
 /// (`PUBLIC_APP_URL`, else by `ENVIRONMENT`).
-fn invitation_redirect_url(caller: &OnboardingCaller, org_id: &str) -> String {
-    let configured = caller
-        .setting("PUBLIC_APP_URL")
+pub(crate) fn invitation_redirect_url(
+    setting: impl Fn(&str) -> Option<String>,
+    org_id: &str,
+) -> String {
+    let configured = setting("PUBLIC_APP_URL")
         .map(|url| url.trim().trim_end_matches('/').to_owned())
         .filter(|url| !url.is_empty());
     let base = configured.unwrap_or_else(|| {
-        match caller.setting("ENVIRONMENT").as_deref() {
+        match setting("ENVIRONMENT").as_deref() {
             Some("test") => "https://app.test.weldsuite.eu",
             Some("production") => "https://app.weldsuite.eu",
             _ => "http://localhost:3000",
@@ -1234,7 +1236,7 @@ async fn invitations(
         }
     }
     let identity = caller.identity(&state);
-    let redirect = invitation_redirect_url(&caller, &sender.org);
+    let redirect = invitation_redirect_url(|name| caller.setting(name), &sender.org);
     let (sent, failed) = send_invitations(
         rules.as_ref(),
         identity.as_ref(),

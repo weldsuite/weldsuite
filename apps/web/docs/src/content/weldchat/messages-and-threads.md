@@ -70,6 +70,8 @@ A thread keeps a side conversation under one message, so the channel stays reada
 2. Write your reply in the **Thread** panel on the right.
 3. Click **Close thread** when you're done.
 
+{% video src="/videos/help/weldchat-messages-and-threads.mp4" poster="/videos/help/weldchat-messages-and-threads.jpg" title="How to use threads and polls" caption="Point at a message, click Reply in thread and write your reply. Then click Create poll to let your team vote." /%}
+
 Click the thread's title to rename it. When a few messages go back and forth quickly, WeldChat may suggest "Looks like a conversation. Continue it in a thread?" with a **Create thread** button. All threads of a channel are listed on the **Threads** tab of the channel panel.
 
 Hover a message and click **Reply** to quote it in the channel instead of starting a thread.

@@ -266,6 +266,19 @@ export const common = {
     resolveFailed: 'Impossible de traiter la demande. Veuillez réessayer.',
     loadMore: 'Charger plus',
   },
+  /** The Filter button of the documents, spreadsheets and presentations lists. */
+  officeFiles: {
+    owner: 'Propriétaire',
+    ownerMe: 'Moi',
+    ownerOthers: 'Autres',
+    sharedEmptyTitle: 'Rien n’est encore partagé avec vous',
+    sharedEmptyDescription: 'Ce que d’autres partagent avec vous s’affiche ici.',
+    folderEmptyTitle: 'Rien dans ce dossier pour le moment',
+    folderEmptyDescription: 'Créez-en un ici, ou déplacez-en un depuis son menu dans la liste.',
+    folderNotFound: 'Ce dossier est introuvable.',
+    searchTemplates: 'Rechercher des modèles',
+    noTemplates: 'Aucun modèle trouvé',
+  },
   inviteMember: {
     guardian: {
       ageLabel: 'Âge de {name}',
@@ -1700,6 +1713,12 @@ export const common = {
         actions: {
           create_spreadsheet: 'créer une feuille de calcul',
           write_spreadsheet_range: 'modifier des cellules d’une feuille de calcul',
+          create_board: 'créer un tableau blanc',
+          add_to_board: 'ajouter des éléments à un tableau blanc',
+          update_board: 'modifier un tableau blanc',
+          create_presentation: 'créer une présentation',
+          add_slides: 'ajouter des diapositives à une présentation',
+          update_presentation: 'renommer une présentation',
           create_task: 'créer une tâche',
           create_person: 'ajouter une personne',
           create_ticket: 'créer un ticket',
@@ -1718,6 +1737,7 @@ export const common = {
           description: 'Description',
           range: 'Cellules',
           tab: 'Onglet',
+          content: 'Contenu',
           values: 'Valeurs',
         },
       },
