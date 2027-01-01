@@ -22,6 +22,8 @@ use crate::{StaffError, StaffResult};
 pub const ROLES: [&str; 4] = ["owner", "admin", "billing", "viewer"];
 
 /// One change. `partner` is its id or its name; addresses are in lower case.
+/// A new owner or member is named by address, or by account id where more than
+/// one account has the address.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PartnerChange {
     Add {
@@ -97,37 +99,48 @@ async fn find(db: &OrmConn<'_>, reference: &str) -> StaffResult<partners::Model>
     }
 }
 
-/// The account that signs in with `email`: the portal knows people by it.
-async fn person(db: &OrmConn<'_>, email: &str) -> StaffResult<String> {
-    let mut found: Vec<String> = users::Entity::find()
+/// The id and address of the account `account` names, by address or by id: the
+/// portal knows people by it.
+async fn person(db: &OrmConn<'_>, account: &str) -> StaffResult<(String, String)> {
+    let named = if account.contains('@') {
+        Expr::expr(Func::lower(Expr::col(users::Column::Email))).eq(account)
+    } else {
+        users::Column::Id.eq(account)
+    };
+    let mut found: Vec<(String, String)> = users::Entity::find()
         .select_only()
         .column(users::Column::Id)
-        .filter(Expr::expr(Func::lower(Expr::col(users::Column::Email))).eq(email))
+        .column(users::Column::Email)
+        .filter(named)
+        .order_by_asc(users::Column::Id)
         .limit(2)
         .into_tuple()
         .all(db)
         .await?;
     match (found.pop(), found.is_empty()) {
-        (Some(id), true) => Ok(id),
-        (Some(_), false) => Err(refused(format!("More than one account has {email}."))),
+        (Some((id, email)), true) => Ok((id, email.to_lowercase())),
+        (Some(_), false) => Err(refused(format!(
+            "More than one account has {account}. Use the account's id."
+        ))),
         (None, _) => Err(refused(format!(
-            "{email} has no WeldSuite account yet. Ask them to sign up first."
+            "{account} has no WeldSuite account yet. Ask them to sign up first."
         ))),
     }
 }
 
+/// Adds the person and answers their address.
 async fn add_member(
     db: &OrmConn<'_>,
     partner_id: &str,
-    email: &str,
+    account: &str,
     role: &str,
     actor: &str,
-) -> StaffResult<()> {
+) -> StaffResult<String> {
     use partner_members::Column;
-    let user_id = person(db, email).await?;
+    let (user_id, email) = person(db, account).await?;
     let member = partner_members::Entity::find()
         .filter(Column::PartnerId.eq(partner_id))
-        .filter(Column::Email.eq(email).or(Column::UserId.eq(&user_id)))
+        .filter(Column::Email.eq(&email).or(Column::UserId.eq(&user_id)))
         .one(db)
         .await?;
     if member.is_some() {
@@ -137,7 +150,7 @@ async fn add_member(
         id: Set(generate_id("ptm")),
         partner_id: Set(partner_id.to_owned()),
         user_id: Set(Some(user_id)),
-        email: Set(email.to_owned()),
+        email: Set(email.clone()),
         role: Set(role.to_owned()),
         invited_by: Set(Some(actor.to_owned())),
         accepted_at: Set(Some(OffsetDateTime::now_utc())),
@@ -145,7 +158,7 @@ async fn add_member(
     })
     .exec_without_returning(db)
     .await?;
-    Ok(())
+    Ok(email)
 }
 
 async fn remove_member(db: &OrmConn<'_>, partner_id: &str, email: &str) -> StaffResult<()> {
@@ -268,17 +281,18 @@ async fn apply(
             if taken > 0 {
                 return Err(refused(format!("There is a partner called {name}.")));
             }
+            let (_, owner_email) = person(db, owner).await?;
             let id = generate_id("ptr");
             partners::Entity::insert(partners::ActiveModel {
                 id: Set(id.clone()),
                 name: Set(name.clone()),
                 country: Set(country.clone()),
-                billing_email: Set(billing_email.clone().unwrap_or_else(|| owner.clone())),
+                billing_email: Set(billing_email.clone().unwrap_or(owner_email)),
                 ..Default::default()
             })
             .exec_without_returning(db)
             .await?;
-            add_member(db, &id, owner, "owner", actor).await?;
+            let owner = add_member(db, &id, owner, "owner", actor).await?;
             let done = format!("{name} ({id}) is a partner, with {owner} as its owner.");
             Ok((id, done))
         }
@@ -288,7 +302,7 @@ async fn apply(
             role,
         } => {
             let partner = find(db, partner).await?;
-            add_member(db, &partner.id, email, role, actor).await?;
+            let email = add_member(db, &partner.id, email, role, actor).await?;
             let done = format!("{email} is {role} of {}.", partner.name);
             Ok((partner.id, done))
         }

@@ -27,7 +27,7 @@ async fn staff_run_a_partner() {
         "delete from partner_members where partner_id in (select id from partners where name = 'Admin Partner IT')",
         "delete from partner_statements where id = 'pst_admptr'",
         "delete from partners where name = 'Admin Partner IT'",
-        "insert into users (id, email) values ('user_admptr_1', 'Owner@admptr.test'), ('user_admptr_2', 'help@admptr.test') on conflict do nothing",
+        "insert into users (id, email) values ('user_admptr_1', 'Owner@admptr.test'), ('user_admptr_2', 'help@admptr.test'), ('user_admptr_3', 'two@admptr.test'), ('user_admptr_4', 'Two@admptr.test') on conflict do nothing",
         "insert into admin_users (id, email, role) values ('adm_admptr', 'staff@admptr.test', 'admin') on conflict do nothing",
     ] {
         sqlx::query(statement)
@@ -84,6 +84,24 @@ async fn staff_run_a_partner() {
     };
     run(help.clone(), false).await.expect("member");
     assert!(run(help, false).await.is_err(), "twice");
+    // An address with two accounts: the account's id says which.
+    let two = |account: &str| PartnerChange::AddMember {
+        partner: name.clone(),
+        email: account.to_owned(),
+        role: "viewer".to_owned(),
+    };
+    let error = run(two("two@admptr.test"), false)
+        .await
+        .expect_err("two accounts");
+    assert!(error.contains("account's id"), "{error}");
+    let (_, done) = run(two("user_admptr_4"), false)
+        .await
+        .map(|c| (c.partner_id, c.done))
+        .expect("by id");
+    assert!(done.contains("two@admptr.test is viewer"), "{done}");
+    run(remove("two@admptr.test"), false)
+        .await
+        .expect("removed");
     assert!(run(remove("owner@admptr.test"), false).await.is_err());
     run(remove("help@admptr.test"), false)
         .await
@@ -149,5 +167,5 @@ async fn staff_run_a_partner() {
     .fetch_one(&master)
     .await
     .expect("audit");
-    assert_eq!(audited, 6);
+    assert_eq!(audited, 8);
 }
