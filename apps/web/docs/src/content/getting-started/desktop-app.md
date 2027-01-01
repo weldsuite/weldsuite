@@ -28,7 +28,7 @@ Drag a tab to move it, or drop it outside the window to give it a window of its 
 
 Click a link to a website, for example in an email. It opens in a new tab, with its address at the top. The buttons next to the address open a panel beside the website, show the website next to the page you came from, or open it in your own browser with **Open in browser**.
 
-{% screenshot shows="the desktop app with a website in a tab, its address bar with the Save, Customer, Ask WeldAgent and Passwords buttons, and the panel open on Save to WeldSuite" /%}
+{% screenshot shows="the desktop app with a website in a tab, its address bar, and the panel open on Customer with a company and its tabs" /%}
 
 - Sign-in, payment and video meeting pages always open in your own browser.
 - When an address looks suspicious, for example because it uses letters that resemble a name you know, the app warns you before it opens.
@@ -52,7 +52,7 @@ When you opened the website from an email or a page in WeldSuite, a link to it i
 
 ## See the customer behind a website
 
-Click **Customer** to see the company with this website in WeldCRM, with its people, deals, conversations and emails.
+Click **Customer** to open the company with this website next to the page, with the [same tabs as in WeldCRM](/weldcrm/record-pages). With WeldDesk installed, a **Conversations** tab lists the conversations with the company and the people who work there. If several companies have this website, choose one first.
 
 If the company isn't in WeldCRM yet, click **Add to WeldCRM**. **Fill in with WeldAgent** fills in the details it finds on the page. Check them before you add the company.
 

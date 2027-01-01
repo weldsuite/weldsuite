@@ -60,7 +60,7 @@
         },
         {
           "id": "see-the-customer-behind-a-website",
-          "text": "Click **Customer** to see the company with this website in WeldCRM, with its people, deals, conversations and emails.\n\nIf the company isn't in WeldCRM yet, click **Add to WeldCRM**. **Fill in with WeldAgent** fills in the details it finds on the page. Check them before you add the company.",
+          "text": "Click **Customer** to open the company with this website next to the page, with the [same tabs as in WeldCRM](/weldcrm/record-pages). With WeldDesk installed, a **Conversations** tab lists the conversations with the company and the people who work there. If several companies have this website, choose one first.\n\nIf the company isn't in WeldCRM yet, click **Add to WeldCRM**. **Fill in with WeldAgent** fills in the details it finds on the page. Check them before you add the company.",
           "title": "See the customer behind a website"
         },
         {
