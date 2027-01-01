@@ -749,7 +749,7 @@ export const GanttCreateMarkerTrigger: FC<GanttCreateMarkerTriggerProps> = ({
           <PlusIcon className="text-muted-foreground" size={12} />
         </button>
         <div className="whitespace-nowrap rounded-full border border-border/50 bg-background/90 px-2 py-1 text-foreground text-xs backdrop-blur-lg">
-          {formatDate(date, 'MMM dd, yyyy', { locale: gantt.locale })}
+          {formatDate(date, 'PP', { locale: gantt.locale })}
         </div>
       </div>
     </div>
@@ -804,7 +804,7 @@ export const GanttFeatureDragHelper: FC<GanttFeatureDragHelperProps> = ({
             isPressed && 'block'
           )}
         >
-          {format(date, 'MMM dd, yyyy', { locale: gantt.locale })}
+          {format(date, 'PP', { locale: gantt.locale })}
         </div>
       )}
     </div>
@@ -1345,7 +1345,7 @@ export const GanttMarker: FC<
           >
             {label}
             <span className="max-h-[0] overflow-hidden opacity-80 transition-all group-hover:max-h-[2rem] group-focus-visible:max-h-[2rem]">
-              {formatDate(date, 'MMM dd, yyyy', { locale: gantt.locale })}
+              {formatDate(date, 'PP', { locale: gantt.locale })}
             </span>
           </button>
         </ContextMenuTrigger>
@@ -1697,7 +1697,7 @@ export const GanttToday: FC<GanttTodayProps> = ({ className }) => {
       >
         {label}
         <span className="max-h-[0] overflow-hidden opacity-80 transition-all group-hover:max-h-[2rem]">
-          {formatDate(date, 'MMM dd, yyyy', { locale: gantt.locale })}
+          {formatDate(date, 'PP', { locale: gantt.locale })}
         </span>
       </div>
       <div className="h-full w-px" style={{ backgroundColor: '#2563eb' }} />

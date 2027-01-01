@@ -334,9 +334,9 @@ mod tests {
         let nl = status_report(EmailLocale::from_tag("nl"), &brand, &report()).expect("renders");
         assert_eq!(
             nl.subject,
-            "Statusrapport: Customer Portal Relaunch, Week 45, 2026 (In gevaar)"
+            "Statusrapport: Customer Portal Relaunch, Week 45, 2026 (Loopt risico)"
         );
-        assert!(nl.text.contains("Algemene status: In gevaar"));
+        assert!(nl.text.contains("Algemene status: Loopt risico"));
         assert!(
             nl.text
                 .contains("Goedendag Noor, hierbij het laatste statusrapport.")
@@ -348,7 +348,7 @@ mod tests {
         let brand = EmailBrand::weldsuite("WeldFlow");
         for (overall, en, nl) in [
             (Overall::Green, "(On track)", "(Op schema)"),
-            (Overall::Amber, "(At risk)", "(In gevaar)"),
+            (Overall::Amber, "(At risk)", "(Loopt risico)"),
             (Overall::Red, "(Off track)", "(Achter op schema)"),
         ] {
             let props = FlowStatusReport {

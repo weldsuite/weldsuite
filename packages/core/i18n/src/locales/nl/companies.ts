@@ -6,7 +6,7 @@ export const companies = {
   name: 'Naam',
   tradingName: 'Handelsnaam',
   displayName: 'Weergavenaam',
-  vatNumber: 'BTW-nummer',
+  vatNumber: 'Btw-nummer',
   registrationNumber: 'KvK-nummer',
   industry: 'Branche',
   employeeCount: 'Aantal medewerkers',

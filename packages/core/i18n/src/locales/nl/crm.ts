@@ -4,16 +4,16 @@ export const crm = {
 
     dashboard: {
       title: 'Dashboard',
-      crmDashboard: 'CRM Dashboard',
-      overview: 'Verkoop Overzicht',
-      totalLeads: 'Totaal Leads',
-      activeDeals: 'Actieve Deals',
-      wonDeals: 'Gewonnen Deals',
-      lostDeals: 'Verloren Deals',
+      crmDashboard: 'CRM-dashboard',
+      overview: 'Verkoopoverzicht',
+      totalLeads: 'Totaal leads',
+      activeDeals: 'Actieve deals',
+      wonDeals: 'Gewonnen deals',
+      lostDeals: 'Verloren deals',
       conversionRate: 'Conversieratio',
-      averageDealSize: 'Gemiddelde Deal Grootte',
+      averageDealSize: 'Gemiddelde dealgrootte',
       salesPipeline: 'Verkooppijplijn',
-      recentActivities: 'Recente Activiteiten',
+      recentActivities: 'Recente activiteiten',
       // Action items
       leadsToFollowUp: '{count} leads om op te volgen',
       contactsToEngage: '{count} contacten om te benaderen',
@@ -57,7 +57,7 @@ export const crm = {
       },
       firstName: 'Voornaam',
       lastName: 'Achternaam',
-      fullName: 'Volledige Naam',
+      fullName: 'Volledige naam',
       email: 'E-mail',
       phone: 'Telefoon',
       mobile: 'Mobiel',
@@ -76,36 +76,36 @@ export const crm = {
         partner: 'Partner'
       },
       actions: {
-        newContact: 'Nieuw Contact',
-        editContact: 'Contact Bewerken',
-        deleteContact: 'Contact Verwijderen',
-        mergeContacts: 'Contacten Samenvoegen',
-        sendEmail: 'E-mail Versturen',
-        scheduleCall: 'Gesprek Plannen',
-        addNote: 'Notitie Toevoegen',
-        viewHistory: 'Historie Bekijken'
+        newContact: 'Nieuw contact',
+        editContact: 'Contact bewerken',
+        deleteContact: 'Contact verwijderen',
+        mergeContacts: 'Contacten samenvoegen',
+        sendEmail: 'E-mail versturen',
+        scheduleCall: 'Gesprek plannen',
+        addNote: 'Notitie toevoegen',
+        viewHistory: 'Historie bekijken'
       },
       messages: {
-        contactCreated: 'Contact succesvol aangemaakt',
-        contactUpdated: 'Contact succesvol bijgewerkt',
-        contactDeleted: 'Contact succesvol verwijderd',
-        emailSent: 'E-mail succesvol verzonden'
+        contactCreated: 'Contact aangemaakt',
+        contactUpdated: 'Contact bijgewerkt',
+        contactDeleted: 'Contact verwijderd',
+        emailSent: 'E-mail verzonden'
       }
     },
 
     customers: {
       title: 'Klanten',
-      createNewCustomer: 'Nieuwe Klant Aanmaken',
-      newCustomer: 'Nieuwe Klant',
+      createNewCustomer: 'Nieuwe klant aanmaken',
+      newCustomer: 'Nieuwe klant',
       backToCustomers: 'Terug naar klanten',
-      customerSummary: 'Klant Samenvatting',
+      customerSummary: 'Klantsamenvatting',
 
       // Form sections
       sections: {
         basicInformation: 'Basisinformatie',
         companyDetails: 'Bedrijfsgegevens',
         address: 'Adres',
-        additionalInformation: 'Aanvullende Informatie',
+        additionalInformation: 'Aanvullende informatie',
       },
 
       // Basic Information
@@ -168,7 +168,7 @@ export const crm = {
       tagsSummary: '{count} tags',
 
       // Buttons
-      createCustomerButton: 'Klant Aanmaken',
+      createCustomerButton: 'Klant aanmaken',
 
       // Validation messages
       validation: {
@@ -179,7 +179,7 @@ export const crm = {
 
       // Success/error messages
       messages: {
-        customerCreatedSuccess: 'Klant succesvol aangemaakt!',
+        customerCreatedSuccess: 'Klant aangemaakt',
         customerCreatedDescription: '{name} is toegevoegd aan je CRM.',
         failedToCreate: 'Kan klant niet aanmaken',
         createError: 'Er is een fout opgetreden bij het aanmaken van de klant',
@@ -366,7 +366,7 @@ export const crm = {
       title: 'Kansen',
       opportunity: 'Kans',
       notFound: 'Kans niet gevonden',
-      opportunityName: 'Kans Naam',
+      opportunityName: 'Naam van de kans',
       form: {
         opportunityType: 'Type kans',
         opportunityTypePlaceholder: 'bijv. Nieuwe klant, Verlenging, Uitbreiding',
@@ -393,7 +393,7 @@ export const crm = {
         priority: 'Prioriteit',
         selectPriority: 'Selecteer prioriteit',
         noPriority: 'Geen prioriteit',
-        description: 'Omschrijving',
+        description: 'Beschrijving',
         descriptionPlaceholder: 'Beschrijf de kans...',
         expectedCloseDate: 'Verwachte sluitingsdatum',
         expectedCloseDateDescription: 'Wanneer je verwacht deze kans te sluiten',
@@ -426,12 +426,12 @@ export const crm = {
         high: 'Hoog',
       },
       source: 'Bron',
-      leadScore: 'Lead Score',
+      leadScore: 'Leadscore',
       actions: {
-        convertToContact: 'Omzetten Naar Contact',
-        convertToDeal: 'Omzetten Naar Deal',
-        assignOwner: 'Eigenaar Toewijzen',
-        qualify: 'Lead Kwalificeren',
+        convertToContact: 'Omzetten naar contact',
+        convertToDeal: 'Omzetten naar deal',
+        assignOwner: 'Eigenaar toewijzen',
+        qualify: 'Lead kwalificeren',
         disqualify: 'Lead Diskwalificeren'
       },
       subtitle: 'Volg en beheer je verkoopkansen',
@@ -563,13 +563,13 @@ export const crm = {
       noActivitiesFound: 'Geen activiteiten gevonden',
       adjustSearchTerms: 'Pas je zoekopdracht aan',
       createFirstActivity: 'Maak je eerste activiteit aan om te beginnen',
-      activityType: 'Activiteit Type',
+      activityType: 'Activiteittype',
       subject: 'Onderwerp',
-      description: 'Omschrijving',
+      description: 'Beschrijving',
       dueDate: 'Vervaldatum',
       completed: 'Voltooid',
-      relatedTo: 'Gerelateerd Aan',
-      assignedTo: 'Toegewezen Aan',
+      relatedTo: 'Gerelateerd aan',
+      assignedTo: 'Toegewezen aan',
       priority: 'Prioriteit',
       types: {
         call: 'Gesprek',
@@ -605,7 +605,7 @@ export const crm = {
         noContact: 'Geen contact',
         noOpportunity: 'Geen kans',
         noLead: 'Geen lead',
-        activityTypeRequired: 'Activiteit Type *',
+        activityTypeRequired: 'Activiteittype *',
         selectType: 'Selecteer type',
         selectPriority: 'Selecteer prioriteit',
         selectStatus: 'Selecteer status',
@@ -642,15 +642,15 @@ export const crm = {
         h2: '2 uur',
       },
       actions: {
-        newActivity: 'Nieuwe Activiteit',
-        editActivity: 'Activiteit Bewerken',
-        deleteActivity: 'Activiteit Verwijderen',
-        completeActivity: 'Activiteit Voltooien',
-        reschedule: 'Opnieuw Plannen'
+        newActivity: 'Nieuwe activiteit',
+        editActivity: 'Activiteit bewerken',
+        deleteActivity: 'Activiteit verwijderen',
+        completeActivity: 'Activiteit voltooien',
+        reschedule: 'Opnieuw plannen'
       },
       messages: {
-        activityCreated: 'Activiteit succesvol aangemaakt',
-        activityCompleted: 'Activiteit succesvol voltooid',
+        activityCreated: 'Activiteit aangemaakt',
+        activityCompleted: 'Activiteit voltooid',
         activityRescheduled: 'Activiteit opnieuw gepland'
       }
     },
@@ -670,7 +670,7 @@ export const crm = {
       },
       status: {
         backlog: 'Backlog',
-        todo: 'Te Doen',
+        todo: 'Te doen',
         inProgress: 'Bezig',
         inReview: 'In beoordeling',
         testing: 'Testen',
@@ -689,7 +689,7 @@ export const crm = {
           dueDate: 'Vervaldatum',
           status: 'Status',
           priority: 'Prioriteit',
-          assignee: 'Toegewezene',
+          assignee: 'Toegewezen aan',
           company: 'Record',
           none: 'Geen',
         },
@@ -702,18 +702,18 @@ export const crm = {
         overdue: 'Achterstallig',
         today: 'Vandaag',
         tomorrow: 'Morgen',
-        thisWeek: 'Deze Week',
+        thisWeek: 'Deze week',
         upcoming: 'Aankomend',
-        noDueDate: 'Geen Vervaldatum',
+        noDueDate: 'Geen vervaldatum',
       },
       columns: {
         task: 'Taak',
-        description: 'Omschrijving',
+        description: 'Beschrijving',
         company: 'Record',
         status: 'Status',
         priority: 'Prioriteit',
         due: 'Vervaldatum',
-        assignee: 'Toegewezene',
+        assignee: 'Toegewezen aan',
       },
       emptyState: {
         title: 'Mijn taken',
@@ -735,7 +735,7 @@ export const crm = {
     calls: {
       title: 'Gesprekken',
       call: 'Gesprek',
-      callType: 'Gesprek Type',
+      callType: 'Gesprekstype',
       direction: 'Richting',
       duration: 'Duur',
       outcome: 'Resultaat',
@@ -752,23 +752,23 @@ export const crm = {
         outbound: 'Uitgaand'
       },
       outcomes: {
-        noAnswer: 'Geen Antwoord',
+        noAnswer: 'Geen antwoord',
         leftMessage: 'Bericht Achtergelaten',
         completed: 'Voltooid',
-        scheduled: 'Follow-up Gepland',
-        notInterested: 'Niet Geïnteresseerd'
+        scheduled: 'Follow-up gepland',
+        notInterested: 'Niet geïnteresseerd'
       },
       actions: {
-        logCall: 'Gesprek Registreren',
-        scheduleCall: 'Gesprek Plannen',
-        makeCall: 'Gesprek Starten'
+        logCall: 'Gesprek registreren',
+        scheduleCall: 'Gesprek plannen',
+        makeCall: 'Gesprek starten'
       },
 
       sessionNotFound: 'Sessie niet gevonden',
 
       // Upload Call Dialog
       uploadDialog: {
-        title: 'Gespreksopname Uploaden',
+        title: 'Gespreksopname uploaden',
         description: 'Upload een audio- of video-opname van een gesprek. Maximale bestandsgrootte: 2GB.',
         dragAndDrop: 'Sleep je opname hierheen of klik om te bladeren',
         supportedFormats: 'Ondersteunt: MP3, WAV, M4A, OGG, MP4, WebM, MOV, AVI',
@@ -777,7 +777,7 @@ export const crm = {
         descriptionLabel: 'Beschrijving (optioneel)',
         descriptionPlaceholder: 'Voeg notities toe over dit gesprek...',
         cancelButton: 'Annuleren',
-        uploadButton: 'Opname Uploaden',
+        uploadButton: 'Opname uploaden',
         uploadingButton: 'Uploaden...',
         errors: {
           invalidFileType: 'Ongeldig bestandstype. Upload een audio- of videobestand.',
@@ -787,7 +787,7 @@ export const crm = {
           uploadFailed: 'Opname uploaden mislukt',
         },
         success: {
-          uploaded: 'Gespreksopname succesvol geüpload!',
+          uploaded: 'Gespreksopname geüpload',
         },
       },
       breadcrumbCRM: 'WeldCRM',
@@ -798,7 +798,7 @@ export const crm = {
     notes: {
       title: 'Notities',
       note: 'Notitie',
-      noteContent: 'Notitie Inhoud',
+      noteContent: 'Inhoud van de notitie',
       pinned: 'Vastgepind',
       newNoteButton: 'Nieuwe notitie',
       noContent: 'Geen inhoud',
@@ -838,18 +838,18 @@ export const crm = {
       },
       messages: {
         pleaseEnterNote: 'Voer een notitie in',
-        addedSuccess: 'Notitie succesvol toegevoegd',
-        updatedSuccess: 'Notitie succesvol bijgewerkt',
-        deletedSuccess: 'Notitie succesvol verwijderd',
+        addedSuccess: 'Notitie toegevoegd',
+        updatedSuccess: 'Notitie bijgewerkt',
+        deletedSuccess: 'Notitie verwijderd',
         failedToSave: 'Notitie opslaan mislukt',
         failedToUpdate: 'Notitie bijwerken mislukt',
         failedToDelete: 'Notitie verwijderen mislukt',
       },
       actions: {
         newNote: 'Nieuwe notitie',
-        editNote: 'Notitie Bewerken',
-        deleteNote: 'Notitie Verwijderen',
-        pinNote: 'Notitie Vastpinnen'
+        editNote: 'Notitie bewerken',
+        deleteNote: 'Notitie verwijderen',
+        pinNote: 'Notitie vastpinnen'
       }
     },
 
@@ -870,8 +870,8 @@ export const crm = {
         editSequence: 'Reeks bewerken',
         pauseSequence: 'Reeks pauzeren',
         resumeSequence: 'Reeks hervatten',
-        enrollContact: 'Contact Inschrijven',
-        viewAnalytics: 'Analytics Bekijken'
+        enrollContact: 'Contact inschrijven',
+        viewAnalytics: 'Analytics bekijken'
       },
       breadcrumbCRM: 'WeldCRM',
       breadcrumbSequences: 'Reeksen',
@@ -924,27 +924,27 @@ export const crm = {
 
     pipeline: {
       title: 'Verkooppijplijn',
-      pipelineName: 'Pijplijn Naam',
+      pipelineName: 'Naam van de pijplijn',
       stages: 'Fases',
-      totalValue: 'Totale Pijplijn Waarde',
-      weightedValue: 'Gewogen Waarde',
-      expectedRevenue: 'Verwachte Omzet',
+      totalValue: 'Totale pijplijnwaarde',
+      weightedValue: 'Gewogen waarde',
+      expectedRevenue: 'Verwachte omzet',
       dealNotFound: 'Deal niet gevonden',
       loading: 'Pijplijn laden…',
       actions: {
-        customize: 'Pijplijn Aanpassen',
-        addStage: 'Fase Toevoegen',
-        reorderStages: 'Fases Herschikken'
+        customize: 'Pijplijn aanpassen',
+        addStage: 'Fase toevoegen',
+        reorderStages: 'Fases herschikken'
       }
     },
 
     reports: {
       title: 'Rapporten',
-      salesReport: 'Verkoop Rapport',
-      activityReport: 'Activiteit Rapport',
-      pipelineReport: 'Pijplijn Rapport',
-      conversionReport: 'Conversie Rapport',
-      forecastReport: 'Prognose Rapport',
+      salesReport: 'Verkooprapport',
+      activityReport: 'Activiteitenrapport',
+      pipelineReport: 'Pijplijnrapport',
+      conversionReport: 'Conversierapport',
+      forecastReport: 'Prognoserapport',
       leaderboard: 'Verkoop Ranglijst',
       notFound: 'Rapport niet gevonden',
     },
@@ -1019,9 +1019,9 @@ export const crm = {
       renameFailed: 'Hernoemen mislukt',
       pipelineColorUpdateFailed: 'Kleur van pijplijn bijwerken mislukt',
       pipelineIconUpdateFailed: 'Pictogram van pijplijn bijwerken mislukt',
-      pipelineImported: 'Pijplijn succesvol geïmporteerd',
+      pipelineImported: 'Pijplijn geïmporteerd',
       pipelineImportFailed: 'Pijplijn importeren mislukt',
-      pipelineExported: 'Pijplijn succesvol geëxporteerd',
+      pipelineExported: 'Pijplijn geëxporteerd',
       pipelineExportFailed: 'Pijplijn exporteren mislukt',
       pipelineNotFound: 'Pijplijn niet gevonden',
       invalidPipelineFile: 'Ongeldig pijplijn bestandsformaat',
@@ -1110,7 +1110,7 @@ export const crm = {
         view: 'Bekijken',
       },
       deal: 'Deal',
-      dealName: 'Deal naam',
+      dealName: 'Dealnaam',
       dealValue: 'Deal waarde',
       expectedCloseDate: 'Verwachte sluitingsdatum',
       actualCloseDate: 'Werkelijke sluitingsdatum',
@@ -1157,7 +1157,7 @@ export const crm = {
       },
       detailsModal: {
         addingToStage: 'Toevoegen aan {stageName}',
-        dealNameLabel: 'Deal naam',
+        dealNameLabel: 'Dealnaam',
         dealNamePlaceholder: 'bijv. Q4 Enterprise Deal',
         valueLabel: 'Waarde *',
         valuePlaceholder: '50.000',
@@ -1202,10 +1202,10 @@ export const crm = {
         scheduleActivity: 'Activiteit plannen',
       },
       messages: {
-        dealCreated: 'Deal succesvol aangemaakt',
-        dealUpdated: 'Deal succesvol bijgewerkt',
+        dealCreated: 'Deal aangemaakt',
+        dealUpdated: 'Deal bijgewerkt',
         dealMoved: 'Deal verplaatst naar {stage}',
-        dealClosed: 'Deal succesvol gesloten',
+        dealClosed: 'Deal gesloten',
         dealLost: 'Deal gemarkeerd als verloren',
       },
     },
@@ -1249,7 +1249,7 @@ export const crm = {
     },
 
     analytics: {
-      title: 'CRM Analyse',
+      title: 'CRM-analyse',
       subtitle: 'Maak en beheer analyserapporten voor leads, kansen en activiteiten',
       newReport: 'Nieuw rapport',
       noReportsYet: 'Nog geen rapporten',
@@ -1263,11 +1263,11 @@ export const crm = {
       chartCountPlural: '{count} grafieken',
       updated: 'Bijgewerkt op {date}',
       titleRequired: 'Titel is verplicht',
-      reportCreated: 'Rapport succesvol aangemaakt',
+      reportCreated: 'Rapport aangemaakt',
       reportCreateFailed: 'Aanmaken van rapport mislukt',
-      reportUpdated: 'Rapport succesvol bijgewerkt',
+      reportUpdated: 'Rapport bijgewerkt',
       reportUpdateFailed: 'Bijwerken van rapport mislukt',
-      reportDeleted: 'Rapport succesvol verwijderd',
+      reportDeleted: 'Rapport verwijderd',
       reportDeleteFailed: 'Verwijderen van rapport mislukt',
       createReportTitle: 'Nieuw rapport aanmaken',
       createReportDescription: 'Maak een nieuw analyserapport aan om CRM-statistieken bij te houden.',
@@ -1289,7 +1289,7 @@ export const crm = {
 
     organisations: {
       title: 'Organisaties',
-      addedSuccessfully: 'Organisatie succesvol toegevoegd',
+      addedSuccessfully: 'Organisatie toegevoegd',
       statusActive: 'Actief',
       statusLead: 'Lead',
       statusLeads: 'Leads',
@@ -1370,7 +1370,7 @@ export const crm = {
       dealDuplicateFailed: 'Dupliceren van deal mislukt',
       dealDeleted: 'Deal verwijderd',
       dealDeleteFailed: 'Verwijderen van deal mislukt',
-      dealExported: 'Deal succesvol geëxporteerd',
+      dealExported: 'Deal geëxporteerd',
       dealExportFailed: 'Exporteren van deal mislukt',
     },
 
@@ -1408,10 +1408,10 @@ export const crm = {
       deleteTitle: 'Deal verwijderen',
       deleteDescription: 'Weet je zeker dat je "{name}" wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
       deleteConfirmLabel: 'Verwijderen',
-      dealUpdated: 'Deal succesvol bijgewerkt',
-      dealCreated: 'Deal succesvol aangemaakt',
+      dealUpdated: 'Deal bijgewerkt',
+      dealCreated: 'Deal aangemaakt',
       dealSaveFailed: 'Opslaan van deal mislukt',
-      dealDeleted: 'Deal succesvol verwijderd',
+      dealDeleted: 'Deal verwijderd',
       dealDeleteFailed: 'Verwijderen van deal mislukt',
       stageFailed: 'Bijwerken van fase mislukt',
       statusFailed: 'Bijwerken van status mislukt',
@@ -1455,8 +1455,8 @@ export const crm = {
       b2cMessage: 'Dit is een individuele klant (B2C). Contacten zijn alleen beschikbaar voor zakelijke klanten (B2B).',
       noContacts: 'Nog geen contacten toegevoegd',
       validationRequired: 'Voornaam en achternaam zijn verplicht',
-      contactUpdated: 'Contact succesvol bijgewerkt',
-      contactAdded: 'Contact succesvol toegevoegd',
+      contactUpdated: 'Contact bijgewerkt',
+      contactAdded: 'Contact toegevoegd',
       saveFailed: 'Opslaan van contact mislukt',
       dialogEditTitle: 'Contact bewerken',
       dialogAddTitle: 'Contact toevoegen',
@@ -1526,7 +1526,7 @@ export const crm = {
       fieldNotes: 'Notities',
       cardRecentActivities: 'Recente activiteiten',
       activitiesCount: '{count} activiteiten',
-      cardLeadScore: 'Lead-score',
+      cardLeadScore: 'Leadscore',
       scoreOutOf: 'van de 100',
       noScoreAssigned: 'Geen score toegewezen',
       cardClassification: 'Classificatie',
@@ -1534,9 +1534,9 @@ export const crm = {
       fieldRating: 'Beoordeling',
       fieldSource: 'Bron',
       fieldCreated: 'Aangemaakt',
-      deletedSuccess: 'Lead succesvol verwijderd',
+      deletedSuccess: 'Lead verwijderd',
       deleteFailed: 'Verwijderen van lead mislukt',
-      convertedSuccess: 'Lead succesvol geconverteerd',
+      convertedSuccess: 'Lead geconverteerd',
       convertFailed: 'Converteren van lead mislukt',
     },
 
@@ -1620,7 +1620,7 @@ export const crm = {
       cardStatus: 'Status',
       fieldCurrentStatus: 'Huidige status',
       fieldType: 'Type',
-      deletedSuccess: 'Activiteit succesvol verwijderd',
+      deletedSuccess: 'Activiteit verwijderd',
       deleteFailed: 'Verwijderen van activiteit mislukt',
       completedSuccess: 'Activiteit gemarkeerd als afgerond',
       completeFailed: 'Afronden van activiteit mislukt',
@@ -1642,7 +1642,7 @@ export const crm = {
       deleteDescription: 'Weet je zeker dat je "{name}" wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.',
       deleteConfirmLabel: 'Verwijderen',
       downloadFailed: 'Downloaden van document mislukt',
-      deletedSuccess: 'Document succesvol verwijderd',
+      deletedSuccess: 'Document verwijderd',
       deleteFailed: 'Verwijderen van document mislukt',
     },
 
@@ -1662,7 +1662,7 @@ export const crm = {
       fileInvalidType: 'Ongeldig bestandstype. Upload een document, spreadsheet, afbeelding of archief.',
       fileRejected: 'Bestand kon niet worden geaccepteerd.',
       noFileSelected: 'Selecteer een bestand om te uploaden',
-      uploadedSuccess: 'Document succesvol geüpload',
+      uploadedSuccess: 'Document geüpload',
       uploadFailed: 'Uploaden van document mislukt',
     },
 
@@ -1699,8 +1699,8 @@ export const crm = {
       sectionCompanyDetails: 'Bedrijfsgegevens',
       sectionBillingAddress: 'Factuuradres',
       sectionClassification: 'Classificatie',
-      sectionSalesPreferences: 'Verkoop & Voorkeuren',
-      sectionMarketingFinancial: 'Marketing & Financiën',
+      sectionSalesPreferences: 'Verkoop en voorkeuren',
+      sectionMarketingFinancial: 'Marketing & financiën',
       sectionDatesScoring: 'Datums & Scoring',
       sectionAdditionalInfo: 'Aanvullende informatie',
       sectionCustomFields: 'Aangepaste velden',
@@ -1725,14 +1725,14 @@ export const crm = {
     },
 
     settings: {
-      title: 'CRM Instellingen',
-      general: 'Algemene Instellingen',
-      pipelines: 'Pijplijn Instellingen',
-      customFields: 'Aangepaste Velden',
+      title: 'CRM-instellingen',
+      general: 'Algemene instellingen',
+      pipelines: 'Pijplijninstellingen',
+      customFields: 'Aangepaste velden',
       tags: 'Tags',
-      sources: 'Lead Bronnen',
+      sources: 'Leadbronnen',
       integrations: 'Integraties',
-      automation: 'Automatisering Regels',
+      automation: 'Automatiseringsregels',
 
       autoAdd: {
         tab: 'Automatisch toevoegen',
@@ -1863,19 +1863,19 @@ export const crm = {
       addMoreDetails: 'Meer details toevoegen',
       createAndAddAnother: 'Aanmaken en nog een toevoegen',
       createButton: 'Aanmaken',
-      createdSuccess: 'Contact succesvol aangemaakt',
+      createdSuccess: 'Contact aangemaakt',
       createFailed: 'Aanmaken van contact mislukt',
     },
 
     contactsGrid: {
       updateFailed: 'Bijwerken van contact mislukt',
       deleteFailed: 'Verwijderen van contact mislukt',
-      bulkDeleteSuccess: '{count} contact succesvol verwijderd',
-      bulkDeleteSuccessPlural: '{count} contacten succesvol verwijderd',
+      bulkDeleteSuccess: '{count} contact verwijderd',
+      bulkDeleteSuccessPlural: '{count} contacten verwijderd',
       bulkDeletePartial: '{succeeded} verwijderd, verwijderen van {failed} contact mislukt',
       bulkDeletePartialPlural: '{succeeded} verwijderd, verwijderen van {failed} contacten mislukt',
       noEmailsFound: 'Geen e-mailadressen gevonden voor geselecteerde contacten',
-      exportSuccess: 'Contacten succesvol geëxporteerd',
+      exportSuccess: 'Contacten geëxporteerd',
       exportNoData: 'Geen gegevens om te exporteren',
       exportFailed: 'Exporteren van contacten mislukt',
       enrichmentEnabled: '"{name}" verrijking ingeschakeld',
@@ -1961,7 +1961,7 @@ export const crm = {
       fieldActualClose: 'Werkelijke sluiting',
       fieldCreated: 'Aangemaakt',
       cardCustomer: 'Klant',
-      deletedSuccess: 'Kans succesvol verwijderd',
+      deletedSuccess: 'Kans verwijderd',
       deleteFailed: 'Verwijderen van kans mislukt',
     },
 
@@ -2093,7 +2093,7 @@ export const crm = {
       recordId: 'Record-ID',
       website: 'Domeinen',
       companyName: 'Naam',
-      description: 'Omschrijving',
+      description: 'Beschrijving',
       team: 'Team',
       team_email: 'E-mailadressen van het team',
       team_phone: 'Telefoonnummers van het team',
@@ -2119,7 +2119,7 @@ export const crm = {
       deals_status: 'Dealstatussen',
       deals_value: 'Dealwaarden',
       deals_closeDate: 'Sluitingsdata van deals',
-      workspaces: 'Gekoppelde workspaces',
+      workspaces: 'Gekoppelde werkruimtes',
       createdAt: 'Aangemaakt op',
       createdBy: 'Aangemaakt door',
       location_city: 'Plaats',
@@ -2178,7 +2178,7 @@ export const crm = {
       // De teksten van de importwizard staan in common.import (components/import).
       tip1: 'Koppel elke kolom aan een veld of sla deze over.',
       tip2: 'Bestaande rijen worden gematcht op Partijcode, daarna E-mail, en bijgewerkt.',
-      tip3: 'Download de sjabloon voor de exacte kolomnamen.',
+      tip3: 'Download het sjabloon voor de exacte kolomnamen.',
 
       exportEmpty: 'Niets om te exporteren',
       exportSuccess: '{n} {entity} geëxporteerd',
@@ -2357,7 +2357,7 @@ export const crm = {
       selectAtLeastOne: 'Selecteer minimaal één contact om te importeren',
       noResultFound: 'Geen contacten gevonden bij dit domein',
       searchFailed: 'Domeinzoekopdracht mislukt',
-      insufficientCredits: 'Onvoldoende tegoeden (nodig: {required}, beschikbaar: {available})',
+      insufficientCredits: 'Onvoldoende credits (nodig: {required}, beschikbaar: {available})',
       searchStartFailed: 'Domeinzoekopdracht starten mislukt',
     },
 
@@ -2573,7 +2573,7 @@ export const crm = {
       repeatFallback: 'Herhalen',
       close: 'Sluiten',
       dueDateFallback: 'Vervaldatum',
-      assigneesFallback: 'Toegewezenen',
+      assigneesFallback: 'Toegewezen aan',
       unassigned: 'Niet toegewezen',
       customMinutes: 'Aangepast (minuten)',
       custom: 'Aangepast',
@@ -2584,7 +2584,7 @@ export const crm = {
       searchRecords: 'Records zoeken...',
       searchingRecords: 'Zoeken…',
       noRecordsFound: 'Geen records gevonden.',
-      assigneeCount: '{count} toegewezenen',
+      assigneeCount: '{count} personen',
       save: 'Opslaan',
       createTask: 'Taak aanmaken',
       none: 'Geen',

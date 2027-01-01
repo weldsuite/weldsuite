@@ -7,7 +7,7 @@
  * `{count}` wordt ingevuld.
  */
 export const flowAgileBacklog = {
-  switchLabel: 'Weergaven van Taken',
+  switchLabel: 'Weergaven van taken',
   /** Waar dit scherm niet beschikbaar is (Global-editie, of een project met een takenlijst). */
   unavailable: 'De backlog hoort bij de werkwijzen Scrum, Kanban en Hybride.',
 

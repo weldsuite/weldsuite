@@ -10,7 +10,7 @@ export const vendors = {
     state: 'Provincie',
     postalCode: 'Postcode',
     country: 'Land',
-    taxId: 'BTW-nummer',
+    taxId: 'Btw-nummer',
     website: 'Website',
     paymentTerms: 'Betalingsvoorwaarden',
     accountNumber: 'Rekeningnummer',
@@ -23,9 +23,9 @@ export const vendors = {
       viewHistory: 'Historie bekijken'
     },
     messages: {
-      vendorCreated: 'Leverancier succesvol aangemaakt',
-      vendorUpdated: 'Leverancier succesvol bijgewerkt',
-      vendorDeleted: 'Leverancier succesvol verwijderd',
+      vendorCreated: 'Leverancier aangemaakt',
+      vendorUpdated: 'Leverancier bijgewerkt',
+      vendorDeleted: 'Leverancier verwijderd',
       cannotDeleteWithBills: 'Kan leverancier met bestaande rekeningen niet verwijderen'
     }
   };

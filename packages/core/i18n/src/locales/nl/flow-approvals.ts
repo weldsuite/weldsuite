@@ -209,7 +209,7 @@ export const flowApprovals = {
       createTitle: 'Nieuw wijzigingsverzoek',
       editTitle: '{code} bewerken',
       title: 'Titel',
-      description: 'Omschrijving',
+      description: 'Beschrijving',
       costDelta: 'Kostenwijziging ({currency})',
       costHint: 'Negatief als de wijziging geld bespaart.',
       hoursDelta: 'Wijziging begrote uren',

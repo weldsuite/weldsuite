@@ -161,7 +161,7 @@ export const host = {
       description:
         'Prijzen van betaalde abonnementen zijn standaard op aanvraag. Stel prijzen in voor een land en mensen in dat land zien ze op de prijspagina van de website en in het platform.',
       howItWorks:
-        'Bezoekers en workspaces in een land uit deze lijst zien de prijzen van dat land, in die valuta. Elk ander land, en elk abonnement dat leeg blijft, toont "Op aanvraag". Free is altijd gratis.',
+        'Bezoekers en werkruimtes in een land uit deze lijst zien de prijzen van dat land, in die valuta. Elk ander land, en elk abonnement dat leeg blijft, toont "Op aanvraag". Free is altijd gratis.',
       cacheNote:
         'Het platform en de website bewaren deze prijzen ongeveer vijf minuten in de cache, dus een wijziging kan zo lang duren voordat die zichtbaar is.',
       checkoutNote:
@@ -220,7 +220,7 @@ export const host = {
       cardDescription: 'Credits per vergaderminuut voor transcripties en samenvattingen',
       title: 'WeldMeet AI-prijzen',
       description:
-        'Credits die per vergaderminuut worden gerekend wanneer een workspace een vergadering laat transcriberen of samenvatten. De kosten worden afgeboekt van het vooruitbetaalde creditsaldo zodra het resultaat binnen is.',
+        'Credits die per vergaderminuut worden gerekend wanneer een werkruimte een vergadering laat transcriberen of samenvatten. De kosten worden afgeboekt van het vooruitbetaalde creditsaldo zodra het resultaat binnen is.',
       effectiveHeading: 'Geldende tarieven',
       sourceCustom: 'Hier opgeslagen eigen tarieven',
       sourceDefault: 'Standaardwaarden (nog niets opgeslagen)',
@@ -622,7 +622,7 @@ export const host = {
       expiredDescription: 'Je domein is op {date} verlopen.',
       expiredRenewDescription: 'Je domein is op {date} verlopen. Verleng het nu om het niet te verliezen.',
       copiedToClipboard: 'Gekopieerd naar klembord',
-      settingsSaved: 'Instellingen succesvol opgeslagen',
+      settingsSaved: 'Instellingen opgeslagen',
       settingsError: 'Instellingen opslaan mislukt',
       externalAdded: 'Extern domein toegevoegd',
       failedToSaveSettings: 'Instellingen opslaan mislukt',
@@ -809,11 +809,11 @@ export const host = {
 
     // Messages
     messages: {
-      domainAdded: 'Domein succesvol toegevoegd',
-      sslInstalled: 'SSL-certificaat succesvol geïnstalleerd',
-      dnsUpdated: 'DNS-records succesvol bijgewerkt',
-      domainRenewed: 'Domein succesvol vernieuwd',
-      settingsSaved: 'Instellingen succesvol opgeslagen',
+      domainAdded: 'Domein toegevoegd',
+      sslInstalled: 'SSL-certificaat geïnstalleerd',
+      dnsUpdated: 'DNS-records bijgewerkt',
+      domainRenewed: 'Domein vernieuwd',
+      settingsSaved: 'Instellingen opgeslagen',
     },
 
     // Common/shared within host

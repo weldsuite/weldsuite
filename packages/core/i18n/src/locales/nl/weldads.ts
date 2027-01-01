@@ -1,7 +1,7 @@
 export const weldads = {
   module: {
     appTitle: 'WeldAds',
-    notInstalled: 'WeldAds is niet geïnstalleerd in deze workspace.',
+    notInstalled: 'WeldAds is niet geïnstalleerd in deze werkruimte.',
     overviewTitle: 'Overzicht',
     overviewDescription: 'Je advertentieaccounts en campagnes in één oogopslag.',
     campaignsTitle: 'Campagnes',

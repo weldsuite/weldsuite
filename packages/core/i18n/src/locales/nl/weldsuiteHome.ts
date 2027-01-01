@@ -128,7 +128,7 @@ export const weldsuiteHome = {
       'low-stock': 'Producten onder hun minimumvoorraad verschijnen hier.',
       'pick-lists': 'Nieuwe picklijsten verschijnen hier.',
       'lead-lists': 'Sla leads op in een lijst om die hier te zien.',
-      dates: 'Facturen die vervallen, btw-aangiftes en ondertekenverzoeken die bijna verlopen, zie je hier.',
+      dates: 'Facturen die vervallen, btw-aangiften en ondertekenverzoeken die bijna verlopen, zie je hier.',
     },
   },
   groups: {
@@ -220,8 +220,8 @@ export const weldsuiteHome = {
     'weldbound-campaigns': { title: 'E-mailcampagnes', description: 'De nieuwste WeldBound-campagnes met hun status en openratio.' },
     'weldreach-campaigns': { title: 'Outreachcampagnes', description: 'Lopende WeldReach-campagnes met hoeveel er zijn verstuurd en beantwoord.' },
     'weldpanel-top-pages': { title: "Toppagina's", description: "De meest bezochte pagina's van de afgelopen 7 dagen." },
-    'weldagent-agents': { title: 'Agents', description: 'De agents van je workspace met hun status en laatste run.' },
-    'weldsuite-dates': { title: 'Belangrijke datums', description: 'Facturen die vervallen, btw-aangiftes en ondertekenverzoeken die in de komende 30 dagen verlopen, de eerste bovenaan.' },
+    'weldagent-agents': { title: 'Agents', description: 'De agents van je werkruimte met hun status en laatste run.' },
+    'weldsuite-dates': { title: 'Belangrijke datums', description: 'Facturen die vervallen, btw-aangiften en ondertekenverzoeken die in de komende 30 dagen verlopen, de eerste bovenaan.' },
   },
   fields: {
     maxRows: 'Max. rijen',
@@ -635,7 +635,7 @@ export const weldsuiteHome = {
       deskDiscord: [
         { message: 'CORS-fouten bij de widget — iemand anders?', when: '6 min' },
         { message: 'Bulkbewerking voor tickets zou top zijn!', when: '21 min' },
-        { message: 'Webhook-ondertekeningssleutel succesvol vernieuwd.', when: '1 u' },
+        { message: 'Webhook-ondertekeningssleutel vernieuwd.', when: '1 u' },
         { message: 'Waar vind ik de rate-limit-headers van de API?', when: '3 u' },
         { message: 'Deployment ziet er bij ons goed uit.', when: 'Gisteren' },
       ],

@@ -234,7 +234,7 @@ export const serverStrings = {
       Code: "Code",
       Name: "Naam",
       Cash: "Kas",
-      Accrual: "Transactiebasis",
+      Accrual: "Factuurstelsel",
       operating: "operationele",
       investing: "investerings",
       financing: "financierings",

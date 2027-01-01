@@ -42,9 +42,9 @@ export const accounts = {
       deactivateAccount: 'Rekening deactiveren'
     },
     messages: {
-      accountCreated: 'Rekening succesvol aangemaakt',
-      accountUpdated: 'Rekening succesvol bijgewerkt',
-      accountDeleted: 'Rekening succesvol verwijderd',
+      accountCreated: 'Rekening aangemaakt',
+      accountUpdated: 'Rekening bijgewerkt',
+      accountDeleted: 'Rekening verwijderd',
       cannotDeleteUsedAccount: 'Kan rekening die gebruikt is in transacties niet verwijderen',
       accountCodeExists: 'Rekeningcode bestaat al. Gebruik een andere code.'
     },
@@ -54,11 +54,11 @@ export const accounts = {
         content: 'Activa: Middelen die eigendom zijn van het bedrijf (kas, voorraad, apparatuur). Passiva: Schulden van het bedrijf (leningen, crediteuren). Eigen Vermogen: Aandeel van de eigenaar in het bedrijf. Opbrengsten: Inkomsten uit bedrijfsactiviteiten. Kosten: Uitgaven voor het runnen van het bedrijf.'
       },
       normalBalance: {
-        title: 'Normaal Saldo',
+        title: 'Normaal saldo',
         content: 'Elk rekeningtype heeft een normale saldo-kant. Activa en Kosten hebben normaal een debetsaldo, terwijl Passiva, Eigen Vermogen en Opbrengsten normaal een creditsaldo hebben.'
       },
       accountCode: {
-        title: 'Rekeningcode Formaat',
+        title: 'Opmaak rekeningcode',
         content: 'Gebruik een systematisch nummeringsschema: 1000-1999 voor Activa, 2000-2999 voor Passiva, 3000-3999 voor Eigen Vermogen, 4000-4999 voor Opbrengsten, 5000-9999 voor Kosten.'
       }
     }

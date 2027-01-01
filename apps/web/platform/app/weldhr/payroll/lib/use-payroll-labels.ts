@@ -8,6 +8,7 @@
 
 import { useMemo } from 'react';
 import { useTranslations } from '@weldsuite/i18n/client';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { useI18n } from '@/lib/i18n/provider';
 import { componentDef } from '@weldsuite/payroll-domain/components';
 import { payslipLineLabel } from '@weldsuite/payroll-domain/labels';
@@ -40,7 +41,7 @@ function issueParams(issue: HrPayrollIssue, currency?: string): Record<string, s
 export function usePayrollLabels() {
   const { t: tree, language } = useI18n();
   const t = useTranslations();
-  const lang: LabelLanguage = language === 'nl' ? 'nl' : 'en';
+  const lang: LabelLanguage = baseLanguage(language) === 'nl' ? 'nl' : 'en';
 
   return useMemo(() => {
     const issues = tree.weldhr.payroll.issues as unknown as Dictionary;

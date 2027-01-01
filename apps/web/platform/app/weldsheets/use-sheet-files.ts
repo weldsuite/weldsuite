@@ -12,6 +12,7 @@ import { sheetFileLocaleSchema, type SheetFileLocale, type SheetImportWarning } 
 import { useIsAppInstalled } from '@/hooks/use-is-app-installed';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage, type Language } from '@/lib/i18n/locales';
 import { importFailure } from './files';
 import { sheetsQueryKey } from './store/use-sheet-store';
 
@@ -20,7 +21,7 @@ type FileStrings = I18n['t']['weldsheets']['files'];
 
 /** The language a file is read in: the reader's own. */
 export function fileLocale(language: string): SheetFileLocale {
-  return sheetFileLocaleSchema.safeParse(language).data ?? 'en';
+  return sheetFileLocaleSchema.safeParse(baseLanguage(language as Language)).data ?? 'en';
 }
 
 /** "Imported X", saying what the file had that the spreadsheet does not. */

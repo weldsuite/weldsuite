@@ -8,14 +8,14 @@ export const weldbooksUsSalesTaxCenter = {
   nav: {
     title: 'Onderdelen van sales tax',
     overview: 'Overzicht',
-    returns: 'Aangiftes',
+    returns: 'Aangiften',
     reports: 'Rapporten',
     certificates: 'Certificaatrapporten',
     nexus: 'Nexus',
   },
   usOnly: {
     title: 'Sales tax is niet beschikbaar voor deze entiteit',
-    description: 'Het Sales Tax Center is voor Amerikaanse entiteiten. Schakel over naar een Amerikaanse entiteit om sales tax-aangiftes voor te bereiden.',
+    description: 'Het Sales Tax Center is voor Amerikaanse entiteiten. Schakel over naar een Amerikaanse entiteit om sales tax-aangiften voor te bereiden.',
     back: 'Terug naar het dashboard',
   },
   common: {
@@ -61,7 +61,7 @@ export const weldbooksUsSalesTaxCenter = {
     annual: 'Jaarlijks',
   },
   bases: {
-    accrual: 'Accrual',
+    accrual: 'Factuurstelsel',
     cash: 'Kas',
   },
   basisLabel: 'Basis: {basis}',
@@ -109,18 +109,18 @@ export const weldbooksUsSalesTaxCenter = {
   // -- Overview --------------------------------------------------------------
   overview: {
     title: 'Sales Tax Center',
-    subtitle: 'Aangiftes, uiterste data en wat je verschuldigd bent, per staatsinstantie.',
-    allReturns: 'Alle aangiftes',
+    subtitle: 'Aangiften, uiterste data en wat je verschuldigd bent, per staatsinstantie.',
+    allReturns: 'Alle aangiften',
     nexusMonitor: 'Nexusmonitor',
     estimatedTaxDue: 'Geschatte te betalen belasting',
     estimatedTaxDueHint: 'Belasting over de open periode van elke instantie die nog niet op een aangifte staat',
     overduePeriods: 'Achterstallige periodes',
     overduePeriodsHint: 'Periodes na de uiterste datum zonder ingediende aangifte',
     dueSoon: 'Binnen 14 dagen aan te geven',
-    dueSoonHint: 'Aangiftes die je binnenkort moet indienen',
+    dueSoonHint: 'Aangiften die je binnenkort moet indienen',
     overdueBanner: {
       one: '{count} periode is achterstallig. Dien de aangifte zo snel mogelijk in: er kunnen boetes en rente gelden.',
-      other: '{count} periodes zijn achterstallig. Dien de aangiftes zo snel mogelijk in: er kunnen boetes en rente gelden.',
+      other: '{count} periodes zijn achterstallig. Dien de aangiften zo snel mogelijk in: er kunnen boetes en rente gelden.',
     },
     nextPeriod: 'Volgende periode',
     periodRange: '{start} tot {end}',
@@ -144,7 +144,7 @@ export const weldbooksUsSalesTaxCenter = {
     openFailed: 'De aangifte kon niet worden geopend',
     emptyTitle: 'Nog geen geregistreerde instanties',
     emptyDescription:
-      'Registreer je bij een staatsinstantie om hier haar sales tax-aangiftes voor te bereiden. De nexusmonitor laat zien waar je je mogelijk moet registreren.',
+      'Registreer je bij een staatsinstantie om hier haar sales tax-aangiften voor te bereiden. De nexusmonitor laat zien waar je je mogelijk moet registreren.',
     setUpAgencies: 'Instanties instellen',
     checkNexus: 'Nexus controleren',
     agencyList: 'Instanties',
@@ -153,7 +153,7 @@ export const weldbooksUsSalesTaxCenter = {
   // -- Returns list ----------------------------------------------------------
   periodsPage: {
     searchPlaceholder: 'Aangiften zoeken...',
-    title: 'Aangiftes',
+    title: 'Aangiften',
     subtitle: 'Elke aangifteperiode van elke instantie, met uiterste datum en aangifte.',
     agencyFilter: 'Instantie',
     allAgencies: 'Alle instanties',
@@ -181,7 +181,7 @@ export const weldbooksUsSalesTaxCenter = {
 
   // -- One return ------------------------------------------------------------
   returnPage: {
-    back: 'Alle aangiftes',
+    back: 'Alle aangiften',
     title: 'Aangifte {agency}',
     periodRange: '{start} tot {end}',
     amendedReturn: 'Gecorrigeerde aangifte',
@@ -431,7 +431,7 @@ export const weldbooksUsSalesTaxCenter = {
       truncated: 'Meer documenten staan niet in de lijst.',
       skippedTitle: 'Niet gecontroleerd',
       skippedReasons: {
-        cash_basis: 'Een aangifte op kasbasis telt verkopen mee zodra ze zijn betaald, dus ze komt niet overeen met de opbrengst van de periode.',
+        cash_basis: 'Een aangifte volgens het kasstelsel telt verkopen mee zodra ze zijn betaald, dus ze komt niet overeen met de opbrengst van de periode.',
         already_filed: 'De aangifte is al ingediend.',
         no_payable_account: 'De instantie heeft geen eigen rekening Te betalen.',
       },
@@ -449,7 +449,7 @@ export const weldbooksUsSalesTaxCenter = {
       asOf: 'Per {date}',
       glBalance: 'Saldo rekening Te betalen',
       collected: 'Geïnd en aangegroeid',
-      paid: 'Betaald via aangiftes',
+      paid: 'Betaald via aangiften',
       filedUnpaid: 'Ingediend, nog niet betaald',
       unfiled: 'Nog niet op een aangifte',
       expected: 'Verwacht saldo',
@@ -510,7 +510,7 @@ export const weldbooksUsSalesTaxCenter = {
       description: 'Boekt een journaalpost die de rekening Te betalen van {agency} afwikkelt en betaalt vanaf de bankrekening die je kiest.',
       bankAccount: 'Bankrekening',
       bankPlaceholder: 'Kies een bankrekening',
-      noBankAccounts: 'Nog geen bankrekeningen. Voeg er eerst een toe onder Bankieren.',
+      noBankAccounts: 'Nog geen bankrekeningen. Voeg er eerst een toe onder Bank.',
       notLinked: 'niet gekoppeld aan een grootboekrekening',
       amount: 'Betaald bedrag',
       totalDue: 'Totaal te betalen: {amount}',
@@ -577,7 +577,7 @@ export const weldbooksUsSalesTaxCenter = {
       carryAll: 'Alle open doorschuiven',
       carried: '{count} regels doorgeschoven ({tax} belasting)',
       carryFailed: 'De regels konden niet worden doorgeschoven',
-      recalculateNote: 'Deze latere aangiftes zijn open. Bereken ze opnieuw om de regels mee te nemen:',
+      recalculateNote: 'Deze latere aangiften zijn open. Bereken ze opnieuw om de regels mee te nemen:',
       amend: 'Aangifte corrigeren',
       amendConfirm: {
         title: 'Deze aangifte corrigeren?',
@@ -590,7 +590,7 @@ export const weldbooksUsSalesTaxCenter = {
       alreadyAmended: 'Deze aangifte is gecorrigeerd. Open de correctie om verder te gaan.',
       latePaymentsTitle: 'Betalingen ontvangen na indiening',
       latePaymentsDescription:
-        'Kasbasis: betalingen met een datum in de periode die zijn vastgelegd nadat de aangifte was ingediend. Een gecorrigeerde aangifte neemt ze mee. Ze kunnen niet worden doorgeschoven.',
+        'Kasstelsel: betalingen met een datum in de periode die zijn vastgelegd nadat de aangifte was ingediend. Een gecorrigeerde aangifte neemt ze mee. Ze kunnen niet worden doorgeschoven.',
       invoice: 'Factuur',
       customer: 'Klant',
       amount: 'Bedrag',

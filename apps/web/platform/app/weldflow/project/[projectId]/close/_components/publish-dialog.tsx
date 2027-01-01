@@ -9,6 +9,7 @@ import type { PublishLessonsResult } from '@weldsuite/app-api-client/domains/pro
 import { LESSON_PAGE_LOCALES } from '@weldsuite/app-api-client/schemas/project-closing';
 import { Link } from '@/lib/router';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { useKnowledgeSpaces } from '@/hooks/queries/use-knowledge-queries';
 import { usePublishLessons } from '@/hooks/queries/use-project-closing-queries';
 import { apiMessage } from '../_lib/api-error';
@@ -84,7 +85,7 @@ export function PublishDialog({ open, onClose }: Readonly<{ open: boolean; onClo
       return;
     }
     try {
-      const res = await publish.mutateAsync({ projectId, spaceId, locale: LESSON_PAGE_LOCALES.find((l) => l === language) ?? 'en' });
+      const res = await publish.mutateAsync({ projectId, spaceId, locale: LESSON_PAGE_LOCALES.find((l) => l === baseLanguage(language)) ?? 'en' });
       setResult(res.data);
     } catch (error) {
       toast.error(apiMessage(error, copy.failed));

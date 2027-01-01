@@ -75,7 +75,7 @@ export const weldobjects = {
     slugLabel: 'Identificatie',
     slugHelp:
       'Wordt gebruikt in URL’s en de API (/objects/{slug}). Dit kan later niet worden gewijzigd.',
-    descriptionLabel: 'Omschrijving',
+    descriptionLabel: 'Beschrijving',
     submit: 'Object aanmaken',
     creating: 'Aanmaken…',
   },

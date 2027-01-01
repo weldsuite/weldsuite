@@ -90,6 +90,8 @@ export function TriggersClient({ triggerTypes, entityEvents }: Readonly<Triggers
   });
 
   // Group triggers by category
+  const categoryName = (category: string) =>
+    (t.weldconnect.triggersClient.categories as Record<string, string>)[category] ?? category.replaceAll('_', ' ');
   const categories = Array.from(new Set(triggerTypes.map((t) => t.category)));
   const triggersByCategory = categories.reduce(
     (acc, category) => {
@@ -212,8 +214,8 @@ export function TriggersClient({ triggerTypes, entityEvents }: Readonly<Triggers
                 <div key={category} className="space-y-4">
                   <div className="flex items-center gap-2">
                     <Icon className="h-5 w-5" />
-                    <h3 className="text-lg font-semibold capitalize">
-                      {t.weldconnect.triggersClient.categoryHeading.replace('{category}', category.replace('_', ' '))}
+                    <h3 className="text-lg font-semibold">
+                      {t.weldconnect.triggersClient.categoryHeading.replace('{category}', categoryName(category))}
                     </h3>
                     <Badge variant="secondary">{triggers.length}</Badge>
                   </div>
@@ -237,7 +239,7 @@ export function TriggersClient({ triggerTypes, entityEvents }: Readonly<Triggers
                                     variant="outline"
                                     className={`text-xs mt-1 ${getCategoryColor(trigger.category)}`}
                                   >
-                                    {trigger.category.replace('_', ' ')}
+                                    {categoryName(trigger.category)}
                                   </Badge>
                                 </div>
                               </div>
@@ -290,7 +292,7 @@ export function TriggersClient({ triggerTypes, entityEvents }: Readonly<Triggers
                   <div key={entityType} className="space-y-4">
                     <div className="flex items-center gap-2">
                       <EntityIcon className="h-5 w-5" />
-                      <h3 className="text-lg font-semibold capitalize">
+                      <h3 className="text-lg font-semibold">
                         {label ?? t.weldconnect.triggersClient.entityEventsHeading.replace('{entityType}', entityType)}
                       </h3>
                       <Badge variant="secondary">{events.length}</Badge>

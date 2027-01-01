@@ -579,7 +579,7 @@ export const weldformsResults = {
       description: 'Maak een taak voor elk antwoord.',
       actionPerson: 'taken aanmaken',
       project: 'Project',
-      personalTask: 'Een persoonlijke taak van de toegewezene',
+      personalTask: 'Een persoonlijke taak van de toegewezen persoon',
       taskTitle: 'Titel van de taak',
       taskDescription: 'Beschrijving van de taak',
       assignee: 'Toegewezen aan',

@@ -152,7 +152,7 @@ export const weldpanelObserve = {
       didNot: 'Deed dit event niet',
       eventPlaceholder: 'Kies een event',
       frustration: 'Frustratie',
-      frustrationTypes: { rage: 'Rage clicks', dead: 'Dode klikken', quickback: 'Snelle terugkeer', excessive_scroll: 'Overmatig scrollen' },
+      frustrationTypes: { rage: 'Frustratieklikken', dead: 'Klikken zonder effect', quickback: 'Snelle terugkeer', excessive_scroll: 'Overmatig scrollen' },
       errors: 'Heeft fouten',
       favorites: 'Alleen favorieten',
       add: 'Toevoegen',
@@ -161,8 +161,8 @@ export const weldpanelObserve = {
       apply: 'Klaar',
     },
     signals: {
-      rage: 'Rage clicks',
-      dead: 'Dode klikken',
+      rage: 'Frustratieklikken',
+      dead: 'Klikken zonder effect',
       quickback: 'Snelle terugkeer',
       scroll: 'Overmatig scrollen',
       errors: 'Fouten',
@@ -424,7 +424,7 @@ export const weldpanelObserve = {
     title: 'Frustratie',
     description: 'Rage clicks, dode klikken, snelle terugkeer, overmatig scrollen en fouten, en de opnames erachter.',
     noneBefore: 'Geen in de periode ervoor',
-    types: { rage: 'Rage clicks', dead: 'Dode klikken', quickback: 'Snelle terugkeer', excessive_scroll: 'Overmatig scrollen', errors: 'Fouten' },
+    types: { rage: 'Frustratieklikken', dead: 'Klikken zonder effect', quickback: 'Snelle terugkeer', excessive_scroll: 'Overmatig scrollen', errors: 'Fouten' },
     typeHelp: {
       rage: 'Drie of meer snelle klikken op dezelfde plek.',
       dead: 'Een klik die niets op de pagina veranderde.',

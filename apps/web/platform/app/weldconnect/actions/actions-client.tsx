@@ -195,6 +195,9 @@ export function ActionsClient({ initialActions, categories }: Readonly<ActionsCl
     ...categories,
   ];
 
+  const categoryName = (category: string) =>
+    (t.weldconnect.actions.actionCategories as Record<string, string>)[category.toLowerCase()] ?? category;
+
   const getCategoryColor = (category: string) => {
     const cat = category.toLowerCase();
     switch (cat) {
@@ -418,7 +421,7 @@ export function ActionsClient({ initialActions, categories }: Readonly<ActionsCl
                                 variant="outline"
                                 className={`text-xs mt-1 ${getCategoryColor(action.category)}`}
                               >
-                                {action.category}
+                                {categoryName(action.category)}
                               </Badge>
                             </div>
                           </div>
@@ -507,7 +510,7 @@ export function ActionsClient({ initialActions, categories }: Readonly<ActionsCl
                           <label className="text-sm text-muted-foreground">{t.weldconnect.actions.categoryLabel}</label>
                           <p className="text-sm mt-1">
                             <Badge className={getCategoryColor(selectedAction.category)}>
-                              {selectedAction.category}
+                              {categoryName(selectedAction.category)}
                             </Badge>
                           </p>
                         </div>

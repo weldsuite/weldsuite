@@ -22,7 +22,7 @@ export const weldbooksQuestions = {
     bill: 'Inkoopfacturen',
     bank_transaction: 'Bankregels',
     accounting_document: 'Documenten',
-    vat_return: 'Aangiftes',
+    vat_return: 'Aangiften',
     accounting_contact: 'Contacten',
   },
   status: {

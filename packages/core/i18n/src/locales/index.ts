@@ -14,12 +14,16 @@ import { localeConfig, type Language } from './config';
 // - `catalogLoaders`: a translation memory, one entry per distinct English
 //   string (every other language). `pnpm i18n:translate` fills them.
 //
+// A regional variant (nl-BE) is a module with only the words that differ, over
+// the language it builds on.
+//
 // A language may have both (pt): the module wins, the catalog fills the rest.
 const bundleLoaders = {
   nl: () => import('./nl').then((m) => m.nl),
   fr: () => import('./fr').then((m) => m.fr),
   es: () => import('./es').then((m) => m.es),
   pt: () => import('./pt').then((m) => m.pt),
+  'nl-BE': () => Promise.all([import('./nl'), import('./nl-BE')]).then(([base, own]) => withEnglishFallback(own.nlBE, base.nl)),
 } as const;
 
 type CatalogModule = { default: string };
@@ -64,14 +68,19 @@ const catalogLoaders = {
 } as const satisfies Record<string, () => Promise<CatalogModule>>;
 
 export {
+  baseLanguage,
   defaultLanguage,
   handKeptLanguages,
+  interfaceLanguages,
+  interfacePickerLanguages,
   languageNames,
   languages,
   localeConfig,
   pickerLanguages,
+  regionalVariants,
   resolveLanguage,
   stableLanguages,
+  type BaseLanguage,
   type Language,
 } from './config';
 

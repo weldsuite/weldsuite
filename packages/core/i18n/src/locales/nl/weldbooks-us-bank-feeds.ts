@@ -304,7 +304,7 @@ export const weldbooksUsBankFeeds = {
     detail: 'Gemeld: {detail}',
     limitReached: 'De bankkoppelingen in je abonnement zijn allemaal in gebruik.',
     billingAdminRequired:
-      'Alleen beheerders van de workspace kunnen een bankkoppeling toevoegen die bovenop het abonnement wordt gefactureerd. Vraag een beheerder om deze bank te koppelen.',
+      'Alleen beheerders van de werkruimte kunnen een bankkoppeling toevoegen die bovenop het abonnement wordt gefactureerd. Vraag een beheerder om deze bank te koppelen.',
     paymentMethodRequired: 'Voeg eerst een betaalmethode toe in je factuurinstellingen voordat je een betaalde bankkoppeling toevoegt.',
     paymentFailed: 'De betaling voor de extra bankkoppeling is niet gelukt. Controleer je betaalmethode en probeer het opnieuw.',
     billingUnavailable: 'De facturering kon nu niet worden gecontroleerd. Probeer het over een paar minuten opnieuw.',

@@ -115,7 +115,7 @@ export const blockEditor = {
     fontDefault: 'Standaard',
     searchFonts: 'Lettertypen zoeken...',
     noFontsMatch: 'Geen lettertypen gevonden.',
-    back: '← Terug',
+    back: '← terug',
     customColor: 'Eigen kleur',
     colors: {
       default: 'Standaard',

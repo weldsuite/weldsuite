@@ -164,7 +164,7 @@ export const weldhrPayroll = {
         onPayroll: 'Medewerkers in loon',
         notReady: 'Niet gereed voor de volgende run',
         openRuns: 'Lopende runs',
-        filingsDue: 'Aangiftes te doen',
+        filingsDue: 'Aangiften te doen',
       },
       setup: {
         title: 'Maak je klaar voor de eerste loonrun',
@@ -201,7 +201,7 @@ export const weldhrPayroll = {
         open: 'Run openen',
       },
       filingsDue: {
-        title: 'Aangiftes te doen',
+        title: 'Aangiften te doen',
         empty: 'De komende 45 dagen is niets verschuldigd.',
         due: 'uiterlijk {date}',
       },
@@ -282,8 +282,8 @@ export const weldhrPayroll = {
       },
       approveConfirm: {
         title: 'Deze loonrun goedkeuren?',
-        description: 'Bij goedkeuring worden de loonstroken van {count} medewerkers definitief (netto {net}) en worden het betaalbestand en de aangiftes voorbereid. Dit kan niet ongedaan worden gemaakt.',
-        descriptionOne: 'Bij goedkeuring wordt de loonstrook van 1 medewerker definitief (netto {net}) en worden het betaalbestand en de aangiftes voorbereid. Dit kan niet ongedaan worden gemaakt.',
+        description: 'Bij goedkeuring worden de loonstroken van {count} medewerkers definitief (netto {net}) en worden het betaalbestand en de aangiften voorbereid. Dit kan niet ongedaan worden gemaakt.',
+        descriptionOne: 'Bij goedkeuring wordt de loonstrook van 1 medewerker definitief (netto {net}) en worden het betaalbestand en de aangiften voorbereid. Dit kan niet ongedaan worden gemaakt.',
       },
       downloadSepa: 'SEPA-bestand downloaden',
       downloadNacha: 'NACHA-bestand downloaden',
@@ -476,9 +476,9 @@ export const weldhrPayroll = {
     // Aangiftes
     // ---------------------------------------------------------------------
     filings: {
-      title: 'Aangiftes',
-      usNote: 'Bij Amerikaanse aangiftes bereidt WeldSuite de cijfers en documenten voor; je dient ze zelf in en betaalt zelf.',
-      allKinds: 'Alle aangiftes',
+      title: 'Aangiften',
+      usNote: 'Bij Amerikaanse aangiften bereidt WeldSuite de cijfers en documenten voor; je dient ze zelf in en betaalt zelf.',
+      allKinds: 'Alle aangiften',
       paymentReference: 'Betalingskenmerk',
       version: 'Versie {version}',
       file: 'Bestand',
@@ -531,8 +531,8 @@ export const weldhrPayroll = {
         filedOn: 'Ingediend op',
       },
       empty: {
-        title: 'Nog geen aangiftes',
-        description: 'Aangiftes verschijnen zodra loonruns zijn goedgekeurd.',
+        title: 'Nog geen aangiften',
+        description: 'Aangiften verschijnen zodra loonruns zijn goedgekeurd.',
       },
     },
 
@@ -550,7 +550,7 @@ export const weldhrPayroll = {
         empty: 'Nog geen werkgevers. Voeg de juridische entiteit toe die je salarissen betaalt.',
         createTitle: 'Werkgever toevoegen',
         editTitle: 'Werkgever bewerken',
-        dialogDescription: 'De juridische entiteit die de salarissen betaalt en de aangiftes doet.',
+        dialogDescription: 'De juridische entiteit die de salarissen betaalt en de aangiften doet.',
         created: 'Werkgever toegevoegd.',
         updated: 'Werkgever opgeslagen.',
         saveFailed: 'Kon de werkgever niet opslaan.',
@@ -628,7 +628,7 @@ export const weldhrPayroll = {
         depositSemiweekly: 'Tweemaal per week',
         workweekStart: 'Werkweek begint op',
         workweekDefault: 'Zondag',
-        usDescription: 'Gegevens voor de federale aangiftes en de werkweek voor overuren.',
+        usDescription: 'Gegevens voor de federale aangiften en de werkweek voor overuren.',
         usStatesDescription: 'Voeg elke staat toe waar je medewerkers hebt, met de rekeningnummers en het werkloosheidspercentage (SUI) per jaar.',
         noStates: 'Nog geen staten toegevoegd.',
         addState: 'Staat toevoegen',
@@ -714,7 +714,7 @@ export const weldhrPayroll = {
       notOnPayroll: {
         title: 'Nog niet in loon',
         description: 'Kies een werkgever en een betaalschema om deze medewerker via WeldSuite te gaan betalen.',
-        noPermission: 'Deze medewerker is nog niet in loon. Vraag iemand die de salarisverwerking mag voorbereiden dit in te stellen.',
+        noPermission: 'Deze medewerker zit nog niet in de salarisadministratie. Vraag iemand die de salarisverwerking mag voorbereiden dit in te stellen.',
         cta: 'In loon zetten',
       },
       profile: {

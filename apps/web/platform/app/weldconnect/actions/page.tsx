@@ -2,6 +2,7 @@
 import { ConnectActionsSkeleton } from '@/app/weldconnect/skeletons';
 import { useActionTypes, type ActionType } from '@/hooks/queries/use-automation-queries';
 import { ActionsClient } from './actions-client';
+import { localizeActionTypes } from '../lib/localize-catalog';
 import { useI18n } from '@/lib/i18n/provider';
 
 export default function ActionsPage() {
@@ -12,7 +13,7 @@ export default function ActionsPage() {
     return <ConnectActionsSkeleton />;
   }
 
-  const actions = actionTypesResult?.data ?? [];
+  const actions = localizeActionTypes(actionTypesResult?.data ?? [], t.weldconnect.addNodePanel.actions);
 
   // Derive categories from action types
   const categoryCounts = actions.reduce(

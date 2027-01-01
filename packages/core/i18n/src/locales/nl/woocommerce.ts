@@ -1,41 +1,41 @@
 export const woocommerce = {
-    title: 'WooCommerce Integratie',
-    description: 'Verbind en synchroniseer je WooCommerce winkels',
+    title: 'WooCommerce-integratie',
+    description: 'Verbind en synchroniseer je WooCommerce-winkels',
 
     dashboard: {
       title: 'Dashboard',
-      woocommerceDashboard: 'WooCommerce Dashboard',
+      woocommerceDashboard: 'WooCommerce-dashboard',
       overview: 'Winkeloverzicht',
       connections: 'Verbindingen',
-      totalConnections: 'Totaal Verbindingen',
-      activeStores: 'Actieve Winkels',
-      syncedProducts: 'Gesynchroniseerde Producten',
-      syncedOrders: 'Gesynchroniseerde Bestellingen',
-      syncedCustomers: 'Gesynchroniseerde Klanten',
-      lastSync: 'Laatste Synchronisatie',
+      totalConnections: 'Totaal verbindingen',
+      activeStores: 'Actieve winkels',
+      syncedProducts: 'Gesynchroniseerde producten',
+      syncedOrders: 'Gesynchroniseerde bestellingen',
+      syncedCustomers: 'Gesynchroniseerde klanten',
+      lastSync: 'Laatste synchronisatie',
       connectionHealth: 'Verbindingsstatus',
-      recentActivity: 'Recente Activiteit',
+      recentActivity: 'Recente activiteit',
       storePerformance: 'Winkelprestaties',
       noConnections: 'Geen WooCommerce verbindingen',
-      addConnection: 'Voeg je eerste WooCommerce winkel toe om te beginnen',
-      welcomeTitle: 'Verbind Je WooCommerce Winkel',
-      welcomeDescription: 'Synchroniseer producten, bestellingen en klanten van je WooCommerce winkels',
+      addConnection: 'Voeg je eerste WooCommerce-winkel toe om te beginnen',
+      welcomeTitle: 'Verbind je WooCommerce-winkel',
+      welcomeDescription: 'Synchroniseer producten, bestellingen en klanten van je WooCommerce-winkels',
     },
 
     connections: {
       title: 'Verbindingen',
       connection: 'Verbinding',
-      newConnection: 'Nieuwe Verbinding',
-      editConnection: 'Verbinding Bewerken',
-      deleteConnection: 'Verbinding Verwijderen',
-      testConnection: 'Verbinding Testen',
+      newConnection: 'Nieuwe verbinding',
+      editConnection: 'Verbinding bewerken',
+      deleteConnection: 'Verbinding verwijderen',
+      testConnection: 'Verbinding testen',
       connectionDetails: 'Verbindingsdetails',
       storeDetails: 'Winkeldetails',
       syncSettings: 'Synchronisatie-instellingen',
 
       // Form fields
       name: 'Verbindingsnaam',
-      namePlaceholder: 'Mijn WooCommerce Winkel',
+      namePlaceholder: 'Mijn WooCommerce-winkel',
       storeUrl: 'Winkel URL',
       storeUrlPlaceholder: 'https://uwwinkel.nl',
       consumerKey: 'Consumer Key',
@@ -44,9 +44,9 @@ export const woocommerce = {
       consumerSecretPlaceholder: 'cs_...',
 
       // Sync options
-      syncProducts: 'Synchroniseer Producten',
-      syncOrders: 'Synchroniseer Bestellingen',
-      syncCustomers: 'Synchroniseer Klanten',
+      syncProducts: 'Synchroniseer producten',
+      syncOrders: 'Synchroniseer bestellingen',
+      syncCustomers: 'Synchroniseer klanten',
 
       // Status
       status: {
@@ -58,23 +58,23 @@ export const woocommerce = {
 
       // Actions
       actions: {
-        create: 'Verbinding Aanmaken',
-        update: 'Verbinding Bijwerken',
-        delete: 'Verbinding Verwijderen',
-        test: 'Verbinding Testen',
-        sync: 'Nu Synchroniseren',
-        viewLogs: 'Logboeken Bekijken',
+        create: 'Verbinding aanmaken',
+        update: 'Verbinding bijwerken',
+        delete: 'Verbinding verwijderen',
+        test: 'Verbinding testen',
+        sync: 'Nu synchroniseren',
+        viewLogs: 'Logboeken bekijken',
       },
 
       // Messages
       messages: {
-        connectionCreated: 'Verbinding succesvol aangemaakt',
-        connectionUpdated: 'Verbinding succesvol bijgewerkt',
-        connectionDeleted: 'Verbinding succesvol verwijderd',
-        testSuccess: 'Verbindingstest succesvol',
+        connectionCreated: 'Verbinding aangemaakt',
+        connectionUpdated: 'Verbinding bijgewerkt',
+        connectionDeleted: 'Verbinding verwijderd',
+        testSuccess: 'Verbindingstest geslaagd',
         testFailed: 'Verbindingstest mislukt',
         syncStarted: 'Synchronisatie gestart',
-        syncCompleted: 'Synchronisatie succesvol voltooid',
+        syncCompleted: 'Synchronisatie voltooid',
         syncFailed: 'Synchronisatie mislukt',
       },
 
@@ -92,27 +92,27 @@ export const woocommerce = {
       title: 'Producten',
       product: 'Product',
       productsFromConnection: 'Producten van {name}',
-      allConnections: 'Alle Verbindingen',
-      selectConnection: 'Selecteer Verbinding',
+      allConnections: 'Alle verbindingen',
+      selectConnection: 'Selecteer verbinding',
       productName: 'Productnaam',
       sku: 'SKU',
       price: 'Prijs',
       stock: 'Voorraad',
-      stockQuantity: 'Voorraad Hoeveelheid',
-      inStock: 'Op Voorraad',
-      outOfStock: 'Niet Op Voorraad',
+      stockQuantity: 'Voorraadaantal',
+      inStock: 'Op voorraad',
+      outOfStock: 'Niet op voorraad',
       category: 'Categorie',
-      lastSynced: 'Laatst Gesynchroniseerd',
+      lastSynced: 'Laatst gesynchroniseerd',
 
       actions: {
-        sync: 'Producten Synchroniseren',
-        viewDetails: 'Details Bekijken',
-        syncAll: 'Alle Producten Synchroniseren',
+        sync: 'Producten synchroniseren',
+        viewDetails: 'Details bekijken',
+        syncAll: 'Alle producten synchroniseren',
       },
 
       messages: {
         syncStarted: 'Productsynchronisatie gestart',
-        syncCompleted: '{count} producten succesvol gesynchroniseerd',
+        syncCompleted: '{count} producten gesynchroniseerd',
         syncFailed: 'Producten synchroniseren mislukt',
       },
     },
@@ -127,12 +127,12 @@ export const woocommerce = {
       status: 'Status',
       date: 'Datum',
       items: 'Items',
-      lastSynced: 'Laatst Gesynchroniseerd',
+      lastSynced: 'Laatst gesynchroniseerd',
 
       statuses: {
-        pending: 'In Behandeling',
+        pending: 'In behandeling',
         processing: 'Verwerken',
-        onHold: 'In Wacht',
+        onHold: 'In wacht',
         completed: 'Voltooid',
         cancelled: 'Geannuleerd',
         refunded: 'Terugbetaald',
@@ -140,14 +140,14 @@ export const woocommerce = {
       },
 
       actions: {
-        sync: 'Bestellingen Synchroniseren',
-        viewDetails: 'Details Bekijken',
-        syncAll: 'Alle Bestellingen Synchroniseren',
+        sync: 'Bestellingen synchroniseren',
+        viewDetails: 'Details bekijken',
+        syncAll: 'Alle bestellingen synchroniseren',
       },
 
       messages: {
         syncStarted: 'Bestellingensynchronisatie gestart',
-        syncCompleted: '{count} bestellingen succesvol gesynchroniseerd',
+        syncCompleted: '{count} bestellingen gesynchroniseerd',
         syncFailed: 'Bestellingen synchroniseren mislukt',
       },
     },
@@ -160,19 +160,19 @@ export const woocommerce = {
       email: 'E-mail',
       phone: 'Telefoon',
       ordersCount: 'Bestellingen',
-      totalSpent: 'Totaal Uitgegeven',
-      lastOrder: 'Laatste Bestelling',
-      lastSynced: 'Laatst Gesynchroniseerd',
+      totalSpent: 'Totaal uitgegeven',
+      lastOrder: 'Laatste bestelling',
+      lastSynced: 'Laatst gesynchroniseerd',
 
       actions: {
-        sync: 'Klanten Synchroniseren',
-        viewDetails: 'Details Bekijken',
-        syncAll: 'Alle Klanten Synchroniseren',
+        sync: 'Klanten synchroniseren',
+        viewDetails: 'Details bekijken',
+        syncAll: 'Alle klanten synchroniseren',
       },
 
       messages: {
         syncStarted: 'Klantensynchronisatie gestart',
-        syncCompleted: '{count} klanten succesvol gesynchroniseerd',
+        syncCompleted: '{count} klanten gesynchroniseerd',
         syncFailed: 'Klanten synchroniseren mislukt',
       },
     },
@@ -185,7 +185,7 @@ export const woocommerce = {
       connection: 'Verbinding',
       status: 'Status',
       details: 'Details',
-      allConnections: 'Alle Verbindingen',
+      allConnections: 'Alle verbindingen',
       filterByConnection: 'Filteren op verbinding',
 
       statuses: {
@@ -196,9 +196,9 @@ export const woocommerce = {
       },
 
       actions: {
-        refresh: 'Logboeken Vernieuwen',
-        clearLogs: 'Logboeken Wissen',
-        exportLogs: 'Logboeken Exporteren',
+        refresh: 'Logboeken vernieuwen',
+        clearLogs: 'Logboeken wissen',
+        exportLogs: 'Logboeken exporteren',
       },
     },
   };

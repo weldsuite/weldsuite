@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { UnifiedFile } from '@/lib/api/domains/welddrive';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { getTranslations } from '@/lib/i18n';
 import { getLocale } from '@weldsuite/i18n';
 import type { SignedObjectUrls } from '@weldsuite/core-api-client/schemas/storage';
@@ -128,7 +129,7 @@ async function downloadSpreadsheet(sheetId: string, name: string): Promise<void>
   const t = getTranslations('welddrive');
   try {
     const token = await getAuthToken();
-    const locale = sheetFileLocaleSchema.safeParse(getLocale()).data ?? 'en';
+    const locale = sheetFileLocaleSchema.safeParse(baseLanguage(getLocale())).data ?? 'en';
     const res = await fetch(apiUrl(`/api/sheets/${sheetId}/export?format=xlsx&locale=${locale}`), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });

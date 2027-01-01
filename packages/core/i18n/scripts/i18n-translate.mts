@@ -841,7 +841,7 @@ async function readNamespaceFiles(): Promise<Array<Required<Pick<NamespaceFile, 
  * An experimental language (see `localeConfig`: its memory is still partial) gets none.
  */
 async function derivedFiles(): Promise<Array<[string, string]>> {
-  const { localeConfig } = await import('../src/locales/index.ts');
+  const { languages, localeConfig } = await import('../src/locales/index.ts');
   const config = localeConfig as Record<string, { intlLocale: string; experimental: boolean }>;
   const locales = CATALOG_LOCALES.filter((l) => l in config && !config[l]!.experimental);
   const apps = readdirSync(mobileDir).filter((dir) => existsSync(path.join(mobileDir, dir, 'en.json')));
@@ -851,7 +851,8 @@ async function derivedFiles(): Promise<Array<[string, string]>> {
   const extensionTree = chromeToTree(extension);
 
   // The widget loads no @weldsuite/i18n code: its languages and their Intl tags come with its strings.
-  const offered = Object.entries(config).filter(([, c]) => !c.experimental);
+  // It has no regional variants (nl-BE), so it gets the languages without them.
+  const offered = languages.map((code) => [code, config[code]!] as const).filter(([, c]) => !c.experimental);
   const files: Array<[string, string]> = [
     [path.join(widgetDir, '..', 'lib', 'languages.json'), json(Object.fromEntries(offered.map(([code, c]) => [code, c.intlLocale])))],
   ];

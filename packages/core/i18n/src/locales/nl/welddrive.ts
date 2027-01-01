@@ -285,7 +285,7 @@ export const welddrive = {
         thisWeek: 'Eerder deze week',
         thisMonth: 'Eerder deze maand',
         thisYear: 'Eerder dit jaar',
-        older: 'Ouder',
+        older: 'Eerder',
       },
       columns: {
         name: 'Naam',
@@ -575,7 +575,7 @@ export const welddrive = {
     accessUpdated: 'Toegang bijgewerkt',
     failedToUpdateAccess: 'Bijwerken van toegang is mislukt. Probeer het opnieuw.',
     accessRemoved: '{name} heeft geen toegang meer',
-    leftSharedItem: 'Verwijderd uit Gedeeld met mij',
+    leftSharedItem: 'Verwijderd uit gedeeld met mij',
     failedToCopyLink: 'Kopiëren van link mislukt',
     onlyDriveFilesDeleted: 'Alleen Drive-bestanden kunnen worden verwijderd',
     movedToTrash: 'Naar prullenbak verplaatst',

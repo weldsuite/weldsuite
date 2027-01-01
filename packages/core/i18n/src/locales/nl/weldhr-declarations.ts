@@ -61,7 +61,7 @@ export const weldhrDeclarations = {
       category: 'Categorie',
       amount: 'Bedrag',
       currency: 'Valuta',
-      description: 'Omschrijving',
+      description: 'Beschrijving',
       descriptionPlaceholder: 'Waar was deze uitgave voor?',
       receipt: 'Bonnetje',
       receiptHint: 'JPEG, PNG, WebP of PDF, maximaal 10 MB.',

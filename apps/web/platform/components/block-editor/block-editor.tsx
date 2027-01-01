@@ -32,6 +32,7 @@ import type { LiveBlockType } from '@weldsuite/app-api-client/schemas/live-block
 import { cn } from '@/lib/utils';
 import { useFileUpload } from '@/hooks/use-file-upload';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { schema } from './schema';
 import { getBlockEditorStrings, type BlockEditorStrings } from './strings';
 import { SuggestionMenu } from './suggestion-menu';
@@ -266,7 +267,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, BlockEditorProps>(funct
   const editor = useCreateBlockNote(
     {
       schema,
-      dictionary: BLOCKNOTE_DICTIONARIES[language] ?? blockNoteEn,
+      dictionary: BLOCKNOTE_DICTIONARIES[baseLanguage(language)] ?? blockNoteEn,
       // In collaborative mode the Yjs fragment is the source of truth, so we
       // must NOT also pass initialContent (it would conflict with sync).
       initialContent: collaboration ? undefined : resolvedInitialContent,

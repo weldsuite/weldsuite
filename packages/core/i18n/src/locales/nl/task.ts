@@ -17,9 +17,9 @@ export const task = {
     workflows: {
       title: 'Workflows',
       workflow: 'Workflow',
-      newWorkflow: 'Nieuwe Workflow',
-      createWorkflow: 'Workflow Aanmaken',
-      workflowName: 'Workflow Naam',
+      newWorkflow: 'Nieuwe workflow',
+      createWorkflow: 'Workflow aanmaken',
+      workflowName: 'Workflownaam',
       description: 'Beschrijving',
       trigger: 'Trigger',
       actions: 'Acties',
@@ -33,23 +33,23 @@ export const task = {
     triggers: {
       title: 'Triggers',
       trigger: 'Trigger',
-      addTrigger: 'Trigger Toevoegen',
-      eventTrigger: 'Event Trigger',
-      scheduleTrigger: 'Plannings Trigger',
-      webhookTrigger: 'Webhook Trigger',
-      manualTrigger: 'Handmatige Trigger',
+      addTrigger: 'Trigger toevoegen',
+      eventTrigger: 'Eventtrigger',
+      scheduleTrigger: 'Planningstrigger',
+      webhookTrigger: 'Webhooktrigger',
+      manualTrigger: 'Handmatige trigger',
     },
 
     // Actions
     actions: {
       title: 'Acties',
       action: 'Actie',
-      addAction: 'Actie Toevoegen',
-      sendEmail: 'E-mail Verzenden',
-      createRecord: 'Record Aanmaken',
-      updateRecord: 'Record Bijwerken',
-      apiRequest: 'API Verzoek',
-      notification: 'Melding Verzenden',
+      addAction: 'Actie toevoegen',
+      sendEmail: 'E-mail verzenden',
+      createRecord: 'Record aanmaken',
+      updateRecord: 'Record bijwerken',
+      apiRequest: 'API-verzoek',
+      notification: 'Melding verzenden',
     },
 
     // Executions
@@ -76,15 +76,15 @@ export const task = {
     templates: {
       title: 'Sjablonen',
       template: 'Sjabloon',
-      newTemplate: 'Nieuw Sjabloon',
-      useTemplate: 'Sjabloon Gebruiken',
+      newTemplate: 'Nieuw sjabloon',
+      useTemplate: 'Sjabloon gebruiken',
       noTemplates: 'Geen sjablonen beschikbaar',
     },
 
     // Settings
     settings: {
       title: 'Instellingen',
-      general: 'Algemene Instellingen',
+      general: 'Algemene instellingen',
       notifications: 'Meldingen',
       errorHandling: 'Foutafhandeling',
       retryPolicy: 'Herhalingsbeleid',
@@ -93,10 +93,10 @@ export const task = {
 
     // Messages
     messages: {
-      workflowCreated: 'Workflow succesvol aangemaakt',
-      workflowActivated: 'Workflow succesvol geactiveerd',
-      workflowDeactivated: 'Workflow succesvol gedeactiveerd',
-      executionStarted: 'Uitvoering succesvol gestart',
-      executionCancelled: 'Uitvoering succesvol geannuleerd',
+      workflowCreated: 'Workflow aangemaakt',
+      workflowActivated: 'Workflow geactiveerd',
+      workflowDeactivated: 'Workflow gedeactiveerd',
+      executionStarted: 'Uitvoering gestart',
+      executionCancelled: 'Uitvoering geannuleerd',
     },
   };

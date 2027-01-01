@@ -3,7 +3,7 @@ import { useUserPreferences, useWorkspaceSettings } from '@/hooks/queries/use-se
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/lib/i18n/provider';
 import { setClockPreference } from '@/lib/i18n/clock';
-import { languages, type Language } from '@/lib/i18n/locales';
+import { interfaceLanguages, type Language } from '@/lib/i18n/locales';
 
 /**
  * Syncs user preferences from the API to local state on app startup.
@@ -48,9 +48,9 @@ export function PreferencesSync() {
     const workspaceLang = workspaceSettings?.data?.language;
 
     let resolvedLang: Language | null = null;
-    if (userLang && (languages as string[]).includes(userLang)) {
+    if (userLang && (interfaceLanguages as string[]).includes(userLang)) {
       resolvedLang = userLang as Language;
-    } else if (workspaceLang && (languages as string[]).includes(workspaceLang)) {
+    } else if (workspaceLang && (interfaceLanguages as string[]).includes(workspaceLang)) {
       resolvedLang = workspaceLang as Language;
     }
 

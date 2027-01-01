@@ -951,7 +951,7 @@ mod tests {
                 "Periode: 2026-01-01 t/m 2026-03-31"
             );
             assert_eq!(tr(nl, "Sales"), "Sales");
-            assert_eq!(tr(nl, "Basis: Accrual"), "Grondslag: Transactiebasis");
+            assert_eq!(tr(nl, "Basis: Accrual"), "Grondslag: Factuurstelsel");
             // An account's code and name are data, even when the name is also a label.
             assert_eq!(tr(nl, "General ledger: 1000 Cash"), "Grootboek: 1000 Cash");
         }

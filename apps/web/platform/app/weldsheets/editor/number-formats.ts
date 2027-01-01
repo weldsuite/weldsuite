@@ -1,4 +1,5 @@
 import { FORMAT_LOCALES, formatValue, type FormatLanguage, type FormatLocale, type FormulaLocale } from '@weldsuite/sheets-engine';
+import { baseLanguage, type Language } from '@/lib/i18n/locales';
 import { isExplicitDatePattern } from '@/lib/weldbooks/format';
 import { getWorkspaceFormat, type WorkspaceFormat } from '@/lib/weldbooks/workspace-format';
 
@@ -17,7 +18,8 @@ export type NumberFormatKey =
 
 /** The language sheets are shown in for a UI language: its own when sheets have one, else English. */
 export function sheetLanguage(language: string): FormatLanguage {
-  return Object.hasOwn(FORMAT_LOCALES, language) ? (language as FormatLanguage) : 'en';
+  const base = baseLanguage(language as Language);
+  return Object.hasOwn(FORMAT_LOCALES, base) ? (base as FormatLanguage) : 'en';
 }
 
 /** What the format menu writes and shows per language; 1000.12 (10.12% for a percentage) and 26 September 2026 as examples. */

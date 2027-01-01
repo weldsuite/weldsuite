@@ -1,5 +1,5 @@
 import type { LocaleAdapter } from '../adapter';
-import { languages, resolveLanguage, type Language } from '../locales';
+import { interfaceLanguages, resolveLanguage, type Language } from '../locales';
 
 const COOKIE_NAME = 'locale';
 
@@ -13,7 +13,7 @@ function parseCookie(cookieHeader: string | null | undefined): Language | undefi
   const match = new RegExp(`(?:^|; )${COOKIE_NAME}=([^;]*)`).exec(cookieHeader);
   if (match?.[1] === undefined) return undefined;
   const decoded = decodeURIComponent(match[1]);
-  return (languages as readonly string[]).includes(decoded) ? (decoded as Language) : undefined;
+  return (interfaceLanguages as readonly string[]).includes(decoded) ? (decoded as Language) : undefined;
 }
 
 function parseAcceptLanguage(header: string | null | undefined): Language | undefined {
@@ -24,7 +24,7 @@ function parseAcceptLanguage(header: string | null | undefined): Language | unde
     .filter((tag): tag is string => Boolean(tag));
   for (const tag of tags) {
     // `nb-NO` is Norwegian (`no`), `sr-Latn` Serbian: the base language decides.
-    const match = resolveLanguage(tag, { stableOnly: true });
+    const match = resolveLanguage(tag, { stableOnly: true, regional: true });
     if (match) return match;
   }
   return undefined;
