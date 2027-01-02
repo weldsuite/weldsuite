@@ -1128,6 +1128,36 @@ pub async fn record_payment(
     })
 }
 
+/// Records a payment received through a payment provider (`mollie`) on the
+/// entity's money account at that provider, made when it has none: the
+/// provider holds the money until it pays it out. Every chart can take it,
+/// where Undeposited Funds is only in the US and Brazilian ones.
+pub async fn record_provider_payment(
+    db: &PgPool,
+    http: Option<&OutboundHttp>,
+    provider: &str,
+    account_name: &str,
+    input: RecordPaymentInput,
+) -> Result<RecordPaymentResult, PostError> {
+    let account = crate::system_accounts::ensure_payment_provider_account(
+        db,
+        &input.entity_id,
+        provider,
+        account_name,
+    )
+    .await?;
+    record_payment(
+        db,
+        http,
+        RecordPaymentInput {
+            deposit_to: Some("bank".to_owned()),
+            bank_account_id: Some(account.bank_account_id),
+            ..input
+        },
+    )
+    .await
+}
+
 /// A payment's live allocations: invoice, bill, and the amount as Postgres
 /// prints it (`amount::text`).
 async fn allocation_amounts(
