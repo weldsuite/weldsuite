@@ -6,6 +6,7 @@ import {
   FileText,
   Flame,
   Globe,
+  Handshake,
   KeyRound,
   LayoutDashboard,
   MailWarning,
@@ -80,6 +81,7 @@ export function getNavAreas(): NavArea[] {
           { title: 'WeldForms', href: '/weldforms', icon: FileText },
           { title: t.workspaces, href: '/workspaces', icon: Building2 },
           { title: t.users, href: '/users', icon: UserRound },
+          { title: billing.resellers, href: '/resellers', icon: Handshake },
           { title: billing.plans, href: '/plans', icon: CreditCard },
           { title: billing.activity, href: '/activity', icon: History },
           { title: billing.adResults, href: '/ad-results', icon: Megaphone },
@@ -191,6 +193,15 @@ export function getNavAreas(): NavArea[] {
     icon: UserCog,
     href: '/staff',
     groups: [{ group: billing.staffGroup, items: [{ title: billing.staffList, href: '/staff', icon: UserCog }] }],
+  },
+  {
+    key: 'resellers',
+    name: billing.resellers,
+    icon: Handshake,
+    href: '/resellers',
+    groups: [
+      { group: billing.resellersGroup, items: [{ title: billing.resellersList, href: '/resellers', icon: Handshake }] },
+    ],
   },
   {
     key: 'flags',

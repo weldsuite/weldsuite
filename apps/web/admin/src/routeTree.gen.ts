@@ -17,6 +17,7 @@ import { Route as AdminAdResultsRouteImport } from './routes/_admin/ad-results'
 import { Route as AdminDomainPricingRouteImport } from './routes/_admin/domain-pricing'
 import { Route as AdminFlagsRouteImport } from './routes/_admin/flags'
 import { Route as AdminLicenceRouteImport } from './routes/_admin/licence'
+import { Route as AdminResellersRouteImport } from './routes/_admin/resellers'
 import { Route as AdminStaffRouteImport } from './routes/_admin/staff'
 import { Route as AdminWarmupRouteImport } from './routes/_admin/warmup'
 import { Route as AdminWeldformsRouteImport } from './routes/_admin/weldforms'
@@ -73,6 +74,11 @@ const AdminFlagsRoute = AdminFlagsRouteImport.update({
 const AdminLicenceRoute = AdminLicenceRouteImport.update({
   id: '/licence',
   path: '/licence',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminResellersRoute = AdminResellersRouteImport.update({
+  id: '/resellers',
+  path: '/resellers',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminStaffRoute = AdminStaffRouteImport.update({
@@ -176,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/domain-pricing': typeof AdminDomainPricingRoute
   '/flags': typeof AdminFlagsRoute
   '/licence': typeof AdminLicenceRoute
+  '/resellers': typeof AdminResellersRoute
   '/staff': typeof AdminStaffRoute
   '/warmup': typeof AdminWarmupRoute
   '/weldforms': typeof AdminWeldformsRoute
@@ -202,6 +209,7 @@ export interface FileRoutesByTo {
   '/domain-pricing': typeof AdminDomainPricingRoute
   '/flags': typeof AdminFlagsRoute
   '/licence': typeof AdminLicenceRoute
+  '/resellers': typeof AdminResellersRoute
   '/staff': typeof AdminStaffRoute
   '/warmup': typeof AdminWarmupRoute
   '/weldforms': typeof AdminWeldformsRoute
@@ -231,6 +239,7 @@ export interface FileRoutesById {
   '/_admin/domain-pricing': typeof AdminDomainPricingRoute
   '/_admin/flags': typeof AdminFlagsRoute
   '/_admin/licence': typeof AdminLicenceRoute
+  '/_admin/resellers': typeof AdminResellersRoute
   '/_admin/staff': typeof AdminStaffRoute
   '/_admin/warmup': typeof AdminWarmupRoute
   '/_admin/weldforms': typeof AdminWeldformsRoute
@@ -261,6 +270,7 @@ export interface FileRouteTypes {
     | '/domain-pricing'
     | '/flags'
     | '/licence'
+    | '/resellers'
     | '/staff'
     | '/warmup'
     | '/weldforms'
@@ -287,6 +297,7 @@ export interface FileRouteTypes {
     | '/domain-pricing'
     | '/flags'
     | '/licence'
+    | '/resellers'
     | '/staff'
     | '/warmup'
     | '/weldforms'
@@ -315,6 +326,7 @@ export interface FileRouteTypes {
     | '/_admin/domain-pricing'
     | '/_admin/flags'
     | '/_admin/licence'
+    | '/_admin/resellers'
     | '/_admin/staff'
     | '/_admin/warmup'
     | '/_admin/weldforms'
@@ -401,6 +413,13 @@ declare module '@tanstack/react-router' {
       path: '/licence'
       fullPath: '/licence'
       preLoaderRoute: typeof AdminLicenceRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/resellers': {
+      id: '/_admin/resellers'
+      path: '/resellers'
+      fullPath: '/resellers'
+      preLoaderRoute: typeof AdminResellersRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/staff': {
@@ -538,6 +557,7 @@ interface AdminRouteChildren {
   AdminDomainPricingRoute: typeof AdminDomainPricingRoute
   AdminFlagsRoute: typeof AdminFlagsRoute
   AdminLicenceRoute: typeof AdminLicenceRoute
+  AdminResellersRoute: typeof AdminResellersRoute
   AdminStaffRoute: typeof AdminStaffRoute
   AdminWarmupRoute: typeof AdminWarmupRoute
   AdminWeldformsRoute: typeof AdminWeldformsRoute
@@ -561,6 +581,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminDomainPricingRoute: AdminDomainPricingRoute,
   AdminFlagsRoute: AdminFlagsRoute,
   AdminLicenceRoute: AdminLicenceRoute,
+  AdminResellersRoute: AdminResellersRoute,
   AdminStaffRoute: AdminStaffRoute,
   AdminWarmupRoute: AdminWarmupRoute,
   AdminWeldformsRoute: AdminWeldformsRoute,
