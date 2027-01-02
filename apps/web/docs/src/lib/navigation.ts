@@ -31,6 +31,7 @@ export const groups: Array<NavGroup> = [
           { title: 'Find your way around', href: '/getting-started/workspace-layout' },
           { title: 'Install apps', href: '/getting-started/install-apps' },
           { title: 'Your profile and preferences', href: '/getting-started/your-profile' },
+          { title: 'The desktop app', href: '/getting-started/desktop-app' },
           { title: 'Build a WeldSuite app', href: '/getting-started/build-a-weld-app' },
         ],
       },

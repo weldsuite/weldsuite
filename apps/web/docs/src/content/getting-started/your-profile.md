@@ -35,7 +35,7 @@ Below your profile, **Working Hours** sets the days and hours you are available.
 
 - **Theme**: **Light**, **Dark** or **System**, which follows your computer's setting.
 - **Font Size**: drag the slider to make text larger or smaller. **Reset** returns to the default.
-- **Language**: pick the language WeldSuite uses for you. Languages are listed in their own names. Your choice is saved to your account, so it applies on every device.
+- **Language**: pick the language WeldSuite uses for you. Languages are listed in their own names. **Nederlands (België)** is Dutch with the words used in Belgium; emails and the mobile apps then use standard Dutch. Your choice is saved to your account, so it applies on every device.
 
 You can also switch between light and dark mode from the command palette: press **Ctrl+K** (**Cmd+K** on a Mac) and type "dark" or "light".
 
