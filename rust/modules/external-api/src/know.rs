@@ -11,9 +11,14 @@ use axum::response::IntoResponse;
 use axum::routing::{get, patch, post};
 use http::HeaderMap;
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, Condition, DbErr, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
+use sea_orm::{
+    ColumnTrait, Condition, DbErr, EntityTrait, FromQueryResult, QueryFilter, QueryOrder,
+    QuerySelect,
+};
+use serde::Serialize;
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
+use time::PrimitiveDateTime;
 use weldsuite_catalogs::entity_events::{
     KNOWLEDGE_PAGE_CREATED, KNOWLEDGE_PAGE_DELETED, KNOWLEDGE_PAGE_MOVED, KNOWLEDGE_PAGE_UPDATED,
     KNOWLEDGE_SPACE_CREATED, KNOWLEDGE_SPACE_DELETED, KNOWLEDGE_SPACE_UPDATED,
@@ -484,38 +489,49 @@ async fn list_pages(caller: Caller, RawQuery(raw): RawQuery) -> Answer {
     .await?)
 }
 
+/// A page in the tree: no content.
+#[derive(FromQueryResult, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TreePage {
+    id: String,
+    space_id: String,
+    parent_id: Option<String>,
+    position: i32,
+    title: String,
+    icon: Option<String>,
+    #[serde(with = "weldsuite_schema::js::timestamp")]
+    updated_at: PrimitiveDateTime,
+}
+
 async fn page_tree(caller: Caller, Query(query): Query<HashMap<String, String>>) -> Answer {
     let space_id = query.get("spaceId").filter(|s| !s.is_empty());
     let scope = readable_scope(&caller, space_id.map(String::as_str)).await?;
     if scope.is_empty() {
         return whole(Vec::new());
     }
-    let pages = knowledge_pages::Entity::find()
+    // Without the contents: reading those for a whole wiki takes the server's memory.
+    let rows = knowledge_pages::Entity::find()
+        .select_only()
+        .columns([
+            knowledge_pages::Column::Id,
+            knowledge_pages::Column::SpaceId,
+            knowledge_pages::Column::ParentId,
+            knowledge_pages::Column::Position,
+            knowledge_pages::Column::Title,
+            knowledge_pages::Column::Icon,
+            knowledge_pages::Column::UpdatedAt,
+        ])
         .filter(knowledge_pages::Column::SpaceId.is_in(scope))
         .filter(knowledge_pages::Column::DeletedAt.is_null())
         .order_by_asc(knowledge_pages::Column::Position)
         .order_by_asc(knowledge_pages::Column::CreatedAt)
+        .into_model::<TreePage>()
         .all(&orm(&caller.db))
         .await?
         .into_iter()
         .map(serde_json::to_value)
         .collect::<Result<Vec<_>, _>>()
         .map_err(|error| DbErr::Json(error.to_string()))?;
-    let rows = pages
-        .into_iter()
-        .map(|page| {
-            let page = KNOWLEDGE_PAGES.js(page);
-            json!({
-                "id": field(&page, "id"),
-                "spaceId": field(&page, "spaceId"),
-                "parentId": field(&page, "parentId"),
-                "position": field(&page, "position"),
-                "title": field(&page, "title"),
-                "icon": field(&page, "icon"),
-                "updatedAt": field(&page, "updatedAt"),
-            })
-        })
-        .collect();
     whole(rows)
 }
 

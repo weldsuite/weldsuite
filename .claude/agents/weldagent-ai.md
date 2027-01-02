@@ -24,7 +24,7 @@ You are the WeldAgent (AI Agents) specialist for WeldSuite.
 - Model calls: `rust/crates/ai` (`rust/README.md`, "AI")
 - Client: `@weldsuite/app-api-client` `schemas/workspace-agents` + `domains/workspace-agents`
 - Permissions: `weldagent:*` in `@weldsuite/permissions` catalog (not helpdesk `agents:*`)
-- Docs (weldsuite-documentation): `design/modules/weldagent.md`, the `AGENT-*` ADRs, and `plans/autonomous-agents.md`
+- Docs (WeldKnow, skill `weldsuite-docs`): the WeldAgent design doc, the `AGENT-*` ADRs, and the plan for autonomous agents
 
 ## Rules
 

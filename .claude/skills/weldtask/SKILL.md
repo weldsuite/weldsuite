@@ -150,8 +150,7 @@ Review the diff yourself for:
   `packages/core/i18n/src/locales/`
 - no `console.log`, `any`, or `@ts-ignore`; no edits to `routeTree.gen.ts`
 - an architectural decision made, reversed or replaced: ADR and design doc
-  updated in `weldsuite-documentation` (skill `weldsuite-docs`), with the docs
-  PR linked from the code PR
+  updated in WeldKnow (skill `weldsuite-docs`), and named in the code PR
 
 Errors that already exist on `main` in files you didn't touch: mention them,
 don't fix them.

@@ -15,6 +15,12 @@ describe('toBlocks', () => {
     expect(table!.type).toBe('table');
   });
 
+  it('keeps a link to a file in a folder below', () => {
+    const [text] = toBlocks({ format: 'markdown', body: 'See [oil](docs/oil.md), [water](../water.md) and [us](https://example.com/us).' });
+    const links = (text!.content as { type: string; href?: string }[]).filter((part) => part.type === 'link');
+    expect(links.map((link) => link.href)).toEqual(['./docs/oil.md', '../water.md', 'https://example.com/us']);
+  });
+
   it('turns a web page into blocks', () => {
     expect(kinds(toBlocks({ format: 'html', body: '<h2>Oil</h2><p>Twice.</p>' }))).toEqual(['heading', 'paragraph']);
   });
