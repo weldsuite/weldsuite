@@ -20,7 +20,7 @@ export const DEFAULT_SHARE_BPS = 7500;
 
 /** "25", "22.5" or "22,5" percent for the reseller → WeldSuite's part; null outside 0 to 100. */
 export function shareFromKeep(input: string): number | null {
-  const keep = parseMajorUnitsToCents(input.trim().replace(/\s*%$/, ''));
+  const keep = parseMajorUnitsToCents(input.trim().replace(/%$/, '').trim());
   return keep === null || keep > ALL_BPS ? null : ALL_BPS - keep;
 }
 
