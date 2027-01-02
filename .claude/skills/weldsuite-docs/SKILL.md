@@ -24,8 +24,9 @@ internal write-up go to WeldKnow, never into the main repo.
 ## 1. The tools
 
 They come from the WeldSuite MCP server (`https://mcp.weldsuite.eu/mcp`):
-`find_knowledge`, `get_knowledge_page`, `create_knowledge_page`,
-`update_knowledge_page`, and `get_knowledge_page_tree` for the tree. When the
+`find_knowledge`, `get_knowledge_page`, `create_knowledge_page` and
+`update_knowledge_page`. To browse, start at the page *Start here* and follow its
+links; the whole page tree is over 800 lines. When the
 connector offers `search_tools`, they are behind it: call the reading ones with
 `call_read_tool` and the writing ones with `call_write_tool`.
 

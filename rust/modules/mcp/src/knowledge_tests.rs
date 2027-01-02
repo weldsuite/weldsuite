@@ -56,6 +56,15 @@ async fn a_page_is_found_read_and_changed_as_markdown() {
         return;
     };
     let db = master_pool(&url, 4).expect("tenant pool");
+    // Who makes a teamspace has to be someone of the workspace.
+    sqlx::query(
+        "insert into workspace_members (id, user_id, role, status)
+         select 'wmem_mcpknow', 'user_member', 'MEMBER', 'ACTIVE'
+         where not exists (select 1 from workspace_members where user_id = 'user_member')",
+    )
+    .execute(&db)
+    .await
+    .expect("member");
     let (mut parts, ()) = http::Request::builder()
         .body(())
         .expect("request")
@@ -110,6 +119,16 @@ async fn a_page_is_found_read_and_changed_as_markdown() {
         .await;
     assert!(found.contains("BILL-900"), "{found}");
     assert!(found.contains("Path: Decisions"), "{found}");
+
+    let tree = assistant
+        .done("get_knowledge_page_tree", json!({ "spaceId": space }))
+        .await;
+    assert!(
+        tree.contains("Decisions") && tree.contains("BILL-900"),
+        "{tree}"
+    );
+    assert!(tree.contains(&page), "{tree}");
+    assert!(!tree.contains("zonnebloemen"), "{tree}");
 
     let edits = json!([
         { "find": "| Free | 3 |", "replace": "| Free | 5 |\n| Business | 50 |" },
