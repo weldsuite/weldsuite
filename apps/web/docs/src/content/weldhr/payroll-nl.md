@@ -35,7 +35,7 @@ Open the employee's **Payroll** tab and click **Put on payroll**, or **Edit** on
 
 - **Contract**: **Written contract**, **Open-ended contract**, **On-call contract** (zero-hours or min-max), **Director-major shareholder (DGA)**, and the **Contract hours per week**.
 - **Employee insurances**: whether the employee is insured for WW, ZW and WIA/WAO. Leave these on **Decide automatically** unless the law differs for this employee.
-- **30% ruling**: switch on **30% ruling applies**, with the dates **From** and **Until** and the **Percentage**.
+- **30% ruling**: switch on **30% ruling applies**, with the dates **From** and **Until** and the **Percentage**. From 2027 the percentage is at most 27. A payslip with 30 still calculates, with a warning: it is only allowed for employees who already had the ruling applied in 2023.
 - **Details for the loonaangifte**: **Initials**, **Surname prefix** (such as "van"), **Gender** and **Nationality (2 letters)**, as on the identity document.
 
 Under **Payment details**, enter the **BSN**, date of birth, the IBAN, the home address and the identity document. Record when you checked the original document under **ID checked on**. Without a valid BSN and a recorded ID check, the anonymous (highest) wage tax rate is applied.

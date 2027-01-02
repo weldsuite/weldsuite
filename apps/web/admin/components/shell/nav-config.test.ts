@@ -19,6 +19,7 @@ describe('getNavAreas', () => {
         '/weldforms',
         '/workspaces',
         '/users',
+        '/resellers',
         '/plans',
         '/plans/new',
         '/activity',

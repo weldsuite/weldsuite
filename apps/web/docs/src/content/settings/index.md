@@ -19,6 +19,7 @@ To open Settings, click your name at the bottom of the sidebar and choose **Sett
 | **Appearance** | Theme, font size and language. |
 | **Notifications** | How and when you get notified, per app. |
 | **Keyboard shortcuts** | The keyboard shortcuts. |
+| **Desktop app** | Where links to websites open, notifications and starting with your computer. Only shows in [the desktop app](/getting-started/desktop-app). |
 | **Security** | Opens your WeldID account: password, two-step verification, passkeys and sessions. Also where you [delete your account](/settings/delete-account). |
 
 See [Your profile and preferences](/getting-started/your-profile).

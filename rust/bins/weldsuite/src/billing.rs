@@ -908,8 +908,8 @@ fn email_locale(language: Language) -> EmailLocale {
 ///    WeldBooks' own path for system invoices: numbering, tax, posting and
 ///    the reverse-charge notice. Its reference is the Mollie payment id, so a
 ///    retry finds the invoice instead of making a second.
-/// 3. The payment is recorded against it (deposited to undeposited funds,
-///    Mollie's clearing), keyed on the Mollie payment.
+/// 3. The payment is recorded against it, on the entity's Mollie account (made
+///    when it has none), keyed on the Mollie payment.
 /// 4. The printable invoice is rendered for the customer's copy.
 ///
 /// WeldBooks never sends it (`auto_send` off): plan billing emails the
@@ -1302,9 +1302,11 @@ impl WeldBooksIssuer {
                 .collect::<String>()
         );
         let paid = request.charge.gross.min(total_cents);
-        weldsuite_books_domain::payments::record_payment(
+        weldsuite_books_domain::payments::record_provider_payment(
             db,
             self.http.as_ref(),
+            "mollie",
+            "Mollie",
             weldsuite_books_domain::payments::RecordPaymentInput {
                 id: Some(payment_key),
                 entity_id: entity_id.clone(),
@@ -1313,7 +1315,6 @@ impl WeldBooksIssuer {
                 currency: Some(request.charge.currency.clone()),
                 date: weldsuite_events::iso_timestamp(request.paid_at),
                 payment_method: Some("mollie".to_owned()),
-                deposit_to: Some("undeposited_funds".to_owned()),
                 reference: Some(request.payment_id.clone()),
                 notes: request.method_label.clone(),
                 contact_id,

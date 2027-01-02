@@ -35,6 +35,59 @@
     },
     {
       "app": "Getting started",
+      "description": "Use WeldSuite in its own window on Windows and macOS, open websites in tabs, save them to WeldSuite, look up the customer, and keep tabs together in groups.",
+      "path": "/getting-started/desktop-app",
+      "sections": [
+        {
+          "id": null,
+          "text": "The desktop app is WeldSuite in its own window, with tabs. Websites you open from an email or a record open in a tab too, with WeldSuite next to them.\n\nDownload it for Windows or macOS from [weldsuite.eu/desktop](https://www.weldsuite.eu/desktop) and sign in with your WeldSuite account. The app updates itself. You need version 0.7.0 or newer to open websites in tabs.",
+          "title": null
+        },
+        {
+          "id": "tabs-and-windows",
+          "text": "| To… | Windows | macOS |\n| --- | --- | --- |\n| Open a new tab | **Ctrl+T** | **Cmd+T** |\n| Open a new window | **Ctrl+N** | **Cmd+N** |\n| Close a tab | **Ctrl+W** | **Cmd+W** |\n| Reopen a closed tab | **Ctrl+Shift+T** | **Cmd+Shift+T** |\n| Go to the next tab | **Ctrl+Tab** | **Ctrl+Tab** |\n| Type another address in a website tab | **Ctrl+L** | **Cmd+L** |\n\nDrag a tab to move it, or drop it outside the window to give it a window of its own. Right-click a tab for more, such as **Pin tab** and **Duplicate tab**. Your tabs come back when you start the app again.",
+          "title": "Tabs and windows"
+        },
+        {
+          "id": "open-websites-in-tabs",
+          "text": "Click a link to a website, for example in an email. It opens in a new tab, with its address at the top. The buttons next to the address open a panel beside the website, show the website next to the page you came from, or open it in your own browser with **Open in browser**.\n\n- Sign-in, payment and video meeting pages always open in your own browser.\n- When an address looks suspicious, for example because it uses letters that resemble a name you know, the app warns you before it opens.\n- Websites have their own cookies, apart from WeldSuite, and can't use your camera or microphone.\n\nTo choose where links open, go to **Settings** → **Desktop app**. This page only shows in the desktop app. Under **Links to websites**, choose **In a WeldSuite tab**, **Next to the page you're on** or **In your own browser**. **Clear browsing data** removes the cookies and saved data of the websites you opened.",
+          "title": "Open websites in tabs"
+        },
+        {
+          "id": "save-a-website",
+          "text": "Click **Save** next to the address and choose what to save it as:\n\n- **Task**: a task in WeldFlow, assigned to you, with the address of the page. Choose a **Project** if you want.\n- **Note**: a note with a company in WeldCRM.\n- **File**: the page as a PDF in WeldDrive.\n\nWhen you opened the website from an email or a page in WeldSuite, a link to it is saved too. You only see the choices of the apps your workspace has installed.",
+          "title": "Save a website"
+        },
+        {
+          "id": "see-the-customer-behind-a-website",
+          "text": "Click **Customer** to open the company with this website next to the page, with the [same tabs as in WeldCRM](/weldcrm/record-pages). With WeldDesk installed, a **Conversations** tab lists the conversations with the company and the people who work there. If several companies have this website, choose one first.\n\nIf the company isn't in WeldCRM yet, click **Add to WeldCRM**. **Fill in with WeldAgent** fills in the details it finds on the page. Check them before you add the company.",
+          "title": "See the customer behind a website"
+        },
+        {
+          "id": "ask-weld-agent-about-a-page",
+          "text": "Click **Ask WeldAgent** to ask a question about the page you have open, or to have it summarised. With **Add a page to compare** you add up to two other websites that are open in tabs. WeldAgent answers here, but changes nothing. Its answers use your workspace's [AI credits](/settings/billing-and-credits#ai-and-credits).",
+          "title": "Ask WeldAgent about a page"
+        },
+        {
+          "id": "fill-in-a-login-from-weld-pass",
+          "text": "Click **Passwords** to see the logins saved in [WeldPass](/weldpass) for this website. Click **Fill in** to fill in the login, or **Copy code** for its two-step code. Only logins saved for this website's address show, and the app doesn't fill in passwords on a page that isn't encrypted.",
+          "title": "Fill in a login from WeldPass"
+        },
+        {
+          "id": "keep-tabs-together-in-a-group",
+          "text": "A tab group holds the tabs of one customer or project.\n\n1. Right-click a tab and choose **Tab groups…**.\n2. Click **New group**, enter a **Name** and choose the tabs. Under **Belongs to**, you can link the group to a company or a project.\n3. Click **Create group**.\n\nClick **Close** to close all tabs of a group and **Open** to bring them back. In the menu of a group, **Copy link for a colleague** copies a link that opens the same tabs in your colleague's desktop app.",
+          "title": "Keep tabs together in a group"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Find your way around](/getting-started/workspace-layout)\n- [Your profile and preferences](/getting-started/your-profile)\n- [WeldPass browser extension](/weldpass/browser-extension)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "The desktop app"
+    },
+    {
+      "app": "Getting started",
       "description": "Create your WeldSuite account, set up a workspace or join one you were invited to, and start your free trial.",
       "path": "/getting-started",
       "sections": [
@@ -70,7 +123,7 @@
         },
         {
           "id": "where-to-start",
-          "text": "| If you need to… | Start here |\n| --- | --- |\n| Learn the screen layout | [Find your way around](/getting-started/workspace-layout) |\n| Add apps to your workspace | [Install apps](/getting-started/install-apps) |\n| Set your language, theme and time zone | [Your profile and preferences](/getting-started/your-profile) |\n| Invite teammates | [Team and permissions](/settings/team-and-permissions) |\n| Track customers and deals | [WeldCRM](/weldcrm) |\n| Add team email | [WeldMail](/weldmail) |\n| Run projects and tasks | [WeldFlow](/weldflow) |\n| Answer customer support | [WeldDesk](/welddesk) |",
+          "text": "| If you need to… | Start here |\n| --- | --- |\n| Learn the screen layout | [Find your way around](/getting-started/workspace-layout) |\n| Add apps to your workspace | [Install apps](/getting-started/install-apps) |\n| Set your language, theme and time zone | [Your profile and preferences](/getting-started/your-profile) |\n| Use WeldSuite in its own window on your computer | [The desktop app](/getting-started/desktop-app) |\n| Invite teammates | [Team and permissions](/settings/team-and-permissions) |\n| Track customers and deals | [WeldCRM](/weldcrm) |\n| Add team email | [WeldMail](/weldmail) |\n| Run projects and tasks | [WeldFlow](/weldflow) |\n| Answer customer support | [WeldDesk](/welddesk) |",
           "title": "Where to start"
         },
         {
@@ -209,7 +262,7 @@
         },
         {
           "id": "appearance",
-          "text": "**Settings** → **Appearance** changes how WeldSuite looks for you.\n\n- **Theme**: **Light**, **Dark** or **System**, which follows your computer's setting.\n- **Font Size**: drag the slider to make text larger or smaller. **Reset** returns to the default.\n- **Language**: pick the language WeldSuite uses for you. Languages are listed in their own names. Your choice is saved to your account, so it applies on every device.\n\nYou can also switch between light and dark mode from the command palette: press **Ctrl+K** (**Cmd+K** on a Mac) and type \"dark\" or \"light\".",
+          "text": "**Settings** → **Appearance** changes how WeldSuite looks for you.\n\n- **Theme**: **Light**, **Dark** or **System**, which follows your computer's setting.\n- **Font Size**: drag the slider to make text larger or smaller. **Reset** returns to the default.\n- **Language**: pick the language WeldSuite uses for you. Languages are listed in their own names. **Nederlands (België)** is Dutch with the words used in Belgium; emails and the mobile apps then use standard Dutch. Your choice is saved to your account, so it applies on every device.\n\nYou can also switch between light and dark mode from the command palette: press **Ctrl+K** (**Cmd+K** on a Mac) and type \"dark\" or \"light\".",
           "title": "Appearance"
         },
         {
@@ -766,7 +819,7 @@
         },
         {
           "id": "general-just-for-you",
-          "text": "| Page | What you do there |\n| --- | --- |\n| **Profile** | Your name, photo, phone, job title, time zone and working hours. |\n| **Appearance** | Theme, font size and language. |\n| **Notifications** | How and when you get notified, per app. |\n| **Keyboard shortcuts** | The keyboard shortcuts. |\n| **Security** | Opens your WeldID account: password, two-step verification, passkeys and sessions. Also where you [delete your account](/settings/delete-account). |\n\nSee [Your profile and preferences](/getting-started/your-profile).",
+          "text": "| Page | What you do there |\n| --- | --- |\n| **Profile** | Your name, photo, phone, job title, time zone and working hours. |\n| **Appearance** | Theme, font size and language. |\n| **Notifications** | How and when you get notified, per app. |\n| **Keyboard shortcuts** | The keyboard shortcuts. |\n| **Desktop app** | Where links to websites open, notifications and starting with your computer. Only shows in [the desktop app](/getting-started/desktop-app). |\n| **Security** | Opens your WeldID account: password, two-step verification, passkeys and sessions. Also where you [delete your account](/settings/delete-account). |\n\nSee [Your profile and preferences](/getting-started/your-profile).",
           "title": "General: just for you"
         },
         {
@@ -1515,7 +1568,7 @@
         },
         {
           "id": "the-agent-you-start-with",
-          "text": "Every workspace has one agent from the start, called **Assistant** (in the language of your workspace). Everyone who can use agents can chat with it, and you can bring it into a WeldChat channel. It looks things up, answers questions, and creates or changes records, spreadsheets and presentations when you ask.\n\nIt works with the access of the person who is asking, so it never shows or changes more than you could yourself. It has no routines or event triggers, so it only acts when someone writes to it. The workspace owner is its owner and can rename it, change its instructions and access, pause it or delete it. A deleted Assistant doesn't come back.",
+          "text": "Every workspace has one agent from the start, called **Assistant** (in the language of your workspace). Everyone who can use agents can chat with it, and you can bring it into a WeldChat channel. It looks things up, answers questions, and creates or changes records, spreadsheets and presentations when you ask. It also makes whiteboards and adds to them, but only you can change or remove what is already on one.\n\nIt works with the access of the person who is asking, so it never shows or changes more than you could yourself. It has no routines or event triggers, so it only acts when someone writes to it. The workspace owner is its owner and can rename it, change its instructions and access, pause it or delete it. A deleted Assistant doesn't come back.",
           "title": "The agent you start with"
         },
         {
@@ -8163,7 +8216,7 @@
         },
         {
           "id": "employee-details",
-          "text": "Open the employee's **Payroll** tab and click **Put on payroll**, or **Edit** on the **Payroll profile**. For the Netherlands it has:\n\n- **Contract**: **Written contract**, **Open-ended contract**, **On-call contract** (zero-hours or min-max), **Director-major shareholder (DGA)**, and the **Contract hours per week**.\n- **Employee insurances**: whether the employee is insured for WW, ZW and WIA/WAO. Leave these on **Decide automatically** unless the law differs for this employee.\n- **30% ruling**: switch on **30% ruling applies**, with the dates **From** and **Until** and the **Percentage**.\n- **Details for the loonaangifte**: **Initials**, **Surname prefix** (such as \"van\"), **Gender** and **Nationality (2 letters)**, as on the identity document.\n\nUnder **Payment details**, enter the **BSN**, date of birth, the IBAN, the home address and the identity document. Record when you checked the original document under **ID checked on**. Without a valid BSN and a recorded ID check, the anonymous (highest) wage tax rate is applied.\n\n### Loonheffingskorting\n\nThe employee chooses in **My HR** → **Payroll** → **Tax forms** whether to **Apply the loonheffingskorting at this employer**. It can only be applied at one employer at a time. When an employee filled in the form on paper, record it with **Enter a paper form** on the **Tax forms** card.\n\n### Pay components\n\nUnder **Recurring components**, you can add items such as a travel allowance, home-working allowance, company car, pension contributions, a taxable allowance or a deduction from net pay. One-off items in a pay run include a bonus, commission, 13th month, leave payout, holiday allowance payout, sick pay and a transition payment.\n\nWeldHR checks things like the statutory minimum wage, sick pay below 70% and a DGA salary below the usual wage, and lists them under **Needs attention** in the run.",
+          "text": "Open the employee's **Payroll** tab and click **Put on payroll**, or **Edit** on the **Payroll profile**. For the Netherlands it has:\n\n- **Contract**: **Written contract**, **Open-ended contract**, **On-call contract** (zero-hours or min-max), **Director-major shareholder (DGA)**, and the **Contract hours per week**.\n- **Employee insurances**: whether the employee is insured for WW, ZW and WIA/WAO. Leave these on **Decide automatically** unless the law differs for this employee.\n- **30% ruling**: switch on **30% ruling applies**, with the dates **From** and **Until** and the **Percentage**. From 2027 the percentage is at most 27. A payslip with 30 still calculates, with a warning: it is only allowed for employees who already had the ruling applied in 2023.\n- **Details for the loonaangifte**: **Initials**, **Surname prefix** (such as \"van\"), **Gender** and **Nationality (2 letters)**, as on the identity document.\n\nUnder **Payment details**, enter the **BSN**, date of birth, the IBAN, the home address and the identity document. Record when you checked the original document under **ID checked on**. Without a valid BSN and a recorded ID check, the anonymous (highest) wage tax rate is applied.\n\n### Loonheffingskorting\n\nThe employee chooses in **My HR** → **Payroll** → **Tax forms** whether to **Apply the loonheffingskorting at this employer**. It can only be applied at one employer at a time. When an employee filled in the form on paper, record it with **Enter a paper form** on the **Tax forms** card.\n\n### Pay components\n\nUnder **Recurring components**, you can add items such as a travel allowance, home-working allowance, company car, pension contributions, a taxable allowance or a deduction from net pay. One-off items in a pay run include a bonus, commission, 13th month, leave payout, holiday allowance payout, sick pay and a transition payment.\n\nWeldHR checks things like the statutory minimum wage, sick pay below 70% and a DGA salary below the usual wage, and lists them under **Needs attention** in the run.",
           "title": "Employee details"
         },
         {
