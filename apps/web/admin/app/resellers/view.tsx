@@ -11,13 +11,12 @@ import { adminCopy, fill, formatNumber } from '@/lib/i18n';
 import { DEFAULT_SHARE_BPS, formatKeep, keepInput, parseCountry, parseOwner, shareFromKeep } from '@/lib/resellers';
 import type { ResellerRow, ResellersPageData } from './data';
 
-type Dialog = { kind: 'add' } | { kind: 'share' | 'approve' | 'suspend'; row: ResellerRow } | null;
+type Dialog = { kind: 'add' } | { kind: 'share' | 'approve' | 'suspend'; row: ResellerRow };
 
 /** The partners who resell WeldSuite: who they are and the part of the price each keeps. */
 export function ResellersPage({ resellers, canWrite }: Readonly<ResellersPageData>) {
   const t = adminCopy().resellers;
-  const [dialog, setDialog] = useState<Dialog>(null);
-  const close = () => setDialog(null);
+  const [dialog, setDialog] = useState<Dialog | null>(null);
 
   return (
     <PageContent>
@@ -93,12 +92,23 @@ export function ResellersPage({ resellers, canWrite }: Readonly<ResellersPageDat
         </div>
       </PageBody>
 
-      {dialog?.kind === 'add' && <AddDialog onClose={close} />}
-      {dialog?.kind === 'share' && <ShareDialog row={dialog.row} onClose={close} />}
-      {dialog?.kind === 'approve' && <ApproveDialog row={dialog.row} onClose={close} />}
-      {dialog?.kind === 'suspend' && <SuspendDialog row={dialog.row} onClose={close} />}
+      {dialog && <ResellerDialog dialog={dialog} onClose={() => setDialog(null)} />}
     </PageContent>
   );
+}
+
+/** The dialog that adds or changes a reseller. */
+export function ResellerDialog({ dialog, onClose }: Readonly<{ dialog: Dialog; onClose: () => void }>) {
+  switch (dialog.kind) {
+    case 'add':
+      return <AddDialog onClose={onClose} />;
+    case 'share':
+      return <ShareDialog row={dialog.row} onClose={onClose} />;
+    case 'approve':
+      return <ApproveDialog row={dialog.row} onClose={onClose} />;
+    case 'suspend':
+      return <SuspendDialog row={dialog.row} onClose={onClose} />;
+  }
 }
 
 function KeepField({ id, value, onChange }: Readonly<{ id: string; value: string; onChange: (value: string) => void }>) {
