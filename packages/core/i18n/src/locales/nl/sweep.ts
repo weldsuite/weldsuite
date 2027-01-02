@@ -27,7 +27,7 @@ export const sweep = {
       "chooseFiles": "Bestanden kiezen",
       "uploading": "Uploaden…",
       "orPasteUrl": "Of plak een afbeeldings-URL",
-      "noAccountsHint": "Deze workspace heeft geen social accounts om naar te posten."
+      "noAccountsHint": "Deze werkruimte heeft geen social accounts om naar te posten."
     },
     "socialAccounts": {
       "lastSynced": "Laatst gesynchroniseerd {date}"
@@ -43,7 +43,7 @@ export const sweep = {
       "postsCount": "{count} berichten"
     },
     "socialCampaigns": {
-      "description": "Omschrijving",
+      "description": "Beschrijving",
       "color": "Kleur",
       "status": "Status"
     },
@@ -163,7 +163,7 @@ export const sweep = {
     },
     "setup": {
       "addEmail": "E-mail toevoegen",
-      "companyNamePlaceholder": "Mijn Bedrijf",
+      "companyNamePlaceholder": "Mijn bedrijf",
       "personNamePlaceholder": "Jan Jansen"
     },
     "snooze": {
@@ -186,7 +186,7 @@ export const sweep = {
       "delete": "Verwijderen",
       "markAsSpam": "Markeren als spam",
       "moveToFolder": "Verplaatsen naar map",
-      "snooze": "Snoozen",
+      "snooze": "Uitstellen",
       "starEmail": "E-mail met ster markeren"
     }
   },
@@ -576,7 +576,7 @@ export const sweep = {
         "bill": "Inkoopfacturen",
         "bank_transaction": "Bankregels",
         "accounting_document": "Boekhouddocumenten",
-        "vat_return": "Btw-aangiftes",
+        "vat_return": "Btw-aangiften",
         "accounting_contact": "Boekhoudcontacten"
       },
       "hideGroup": "Deze groep verbergen",
@@ -727,7 +727,7 @@ export const sweep = {
       "requiredError": "Verplicht",
       "invalidEmailError": "Ongeldig e-mailadres",
       "fillRequiredFields": "Vul alle verplichte velden in",
-      "ticketCreatedSuccess": "Ticket succesvol aangemaakt",
+      "ticketCreatedSuccess": "Ticket aangemaakt",
       "ticketCreateFailed": "Aanmaken van ticket mislukt",
       "selectPlaceholder": "Selecteren...",
       "back": "Terug",
@@ -737,9 +737,9 @@ export const sweep = {
       "emailLabel": "E-mail",
       "emailPlaceholder": "jan@voorbeeld.nl",
       "subjectLabel": "Onderwerp",
-      "subjectPlaceholder": "Korte omschrijving van het probleem",
-      "descriptionLabel": "Omschrijving",
-      "descriptionPlaceholder": "Gedetailleerde omschrijving...",
+      "subjectPlaceholder": "Korte beschrijving van het probleem",
+      "descriptionLabel": "Beschrijving",
+      "descriptionPlaceholder": "Gedetailleerde beschrijving...",
       "priorityLabel": "Prioriteit",
       "priorityLow": "Laag",
       "priorityNormal": "Normaal",
@@ -911,7 +911,7 @@ export const sweep = {
       "backToListAriaLabel": "Terug naar lijst"
     },
     "helpcenterSettings": {
-      "siteNamePlaceholder": "Mijn Helpcentrum",
+      "siteNamePlaceholder": "Mijn helpcentrum",
       "heroTitlePlaceholder": "Hoe kunnen we je helpen?",
       "heroSubtitlePlaceholder": "Doorzoek onze kennisbank of blader hieronder door categorieën.",
       "subdomainPlaceholder": "help",
@@ -970,7 +970,7 @@ export const sweep = {
     "notifications": "Meldingen",
     "searchAnythingPlaceholder": "Zoek alles…",
     "commandPalette": {
-      "placeholder": "Typ een commando of zoek…",
+      "placeholder": "Typ een opdracht of zoek…",
       "title": "Opdrachtenpalet",
       "description": "Zoek een pagina, actie of record",
       "actions": "Acties",
@@ -1161,10 +1161,10 @@ export const sweep = {
     "pinnedAutoSchedulingOffTitle": "Vastgezet — automatisch plannen staat uit",
     "auto": "Automatisch",
     "autoScheduledTitle": "Automatisch ingepland — verplaatst om ruimte te maken voor werk met hogere prioriteit",
-    "assignees": "Toegewezenen",
-    "addAssignee": "Toegewezene toevoegen",
-    "searchAssigneesPlaceholder": "Toegewezenen zoeken…",
-    "noAssigneesFound": "Geen toegewezenen gevonden.",
+    "assignees": "Toegewezen aan",
+    "addAssignee": "Iemand toewijzen",
+    "searchAssigneesPlaceholder": "Personen zoeken…",
+    "noAssigneesFound": "Geen personen gevonden.",
     "clearAll": "Alles wissen",
     "customer": "Klant",
     "searchCustomerPlaceholder": "Klant zoeken...",
@@ -1264,7 +1264,7 @@ export const sweep = {
     "addTask": "Taak toevoegen",
     "title": "Titel",
     "taskTitlePlaceholder": "Taaktitel...",
-    "description": "Omschrijving",
+    "description": "Beschrijving",
     "addMoreDetailsPlaceholder": "Voeg meer details toe...",
     "duration": "Duur",
     "durationUnit": {
@@ -1450,7 +1450,7 @@ export const sweep = {
     },
     "submittedBy": "Ingediend door {name}",
     "pleaseEnterATitle": "Voer een titel in",
-    "pleaseEnterADescription": "Voer een omschrijving in",
+    "pleaseEnterADescription": "Voer een beschrijving in",
     "feedbackSubmittedThankYou": "Bedankt! Je feedback is verzonden.",
     "failedToSubmitFeedback": "Feedback versturen mislukt",
     "submitFeedback": "Feedback versturen",
@@ -1569,8 +1569,8 @@ export const sweep = {
     "formatNumberedList": "Genummerde lijst",
     "uploadingFile": "{name} uploaden...",
     "dropFilesHere": "Zet bestanden hier neer",
-    "addDescriptionEllipsis": "Omschrijving toevoegen...",
-    "addDescriptionPlaceholder": "Voeg een omschrijving toe... (plak of sleep bestanden)",
+    "addDescriptionEllipsis": "Beschrijving toevoegen...",
+    "addDescriptionPlaceholder": "Voeg een beschrijving toe... (plak of sleep bestanden)",
     "to": "tot",
     "break": "Pauze",
     "breakLabel": "Pauze:",
@@ -1946,7 +1946,7 @@ export const sweep = {
     "fieldCurrency": "Valuta",
     "fieldCustomer": "Klant",
     "fieldDepartment": "Afdeling",
-    "fieldDescription": "Omschrijving",
+    "fieldDescription": "Beschrijving",
     "fieldDueDate": "Vervaldatum",
     "fieldDate": "Datum",
     "filterAttachments": "Bijlagen",
@@ -2314,14 +2314,14 @@ export const sweep = {
       },
       "nameLabel": "Naam *",
       "namePlaceholder": "Productie API-sleutel",
-      "descriptionLabel": "Omschrijving",
+      "descriptionLabel": "Beschrijving",
       "descriptionPlaceholder": "Waarvoor wordt deze sleutel gebruikt?",
       "cancel": "Annuleren",
       "creating": "Aanmaken...",
       "createButton": "Sleutel aanmaken",
       "editDialog": {
         "title": "API-sleutel bewerken",
-        "description": "Werk de naam, omschrijving of rechten van deze API-sleutel bij."
+        "description": "Werk de naam, beschrijving of rechten van deze API-sleutel bij."
       },
       "saving": "Opslaan...",
       "saveChanges": "Wijzigingen opslaan",
@@ -2492,7 +2492,7 @@ export const sweep = {
         "failedToGetUploadUrl": "Ophalen van upload-URL mislukt",
         "failedToUploadFile": "Bestand uploaden mislukt",
         "failedToConfirmUpload": "Upload bevestigen mislukt",
-        "uploadedSuccessfully": "Logo succesvol geüpload",
+        "uploadedSuccessfully": "Logo geüpload",
         "failedToUpload": "Logo uploaden mislukt",
         "alt": "Bedrijfslogo",
         "companyLogo": "Bedrijfslogo",
@@ -2598,7 +2598,7 @@ export const sweep = {
       "appsOther": "{count} apps toegewezen",
       "saveChanges": "Wijzigingen opslaan",
       "nameLabel": "Naam",
-      "descriptionLabel": "Omschrijving",
+      "descriptionLabel": "Beschrijving",
       "optionalPlaceholder": "Optioneel",
       "appsTitle": "Apps",
       "appsDescription": "Leden met deze rol krijgen automatisch toegang tot de apps die je hier selecteert.",
@@ -2655,7 +2655,7 @@ export const sweep = {
       "searchPlaceholder": "Rollen zoeken...",
       "table": {
         "role": "Rol",
-        "description": "Omschrijving",
+        "description": "Beschrijving",
         "members": "Leden"
       },
       "view": "Bekijken",
@@ -2833,7 +2833,7 @@ export const sweep = {
     },
     "oauthCallback": {
       "invalidCallback": "Ongeldige OAuth-callback: code of state ontbreekt",
-      "connectedSuccessfully": "{provider} succesvol verbonden! Eerste synchronisatie gestart.",
+      "connectedSuccessfully": "{provider} verbonden! Eerste synchronisatie gestart.",
       "connectFailed": "Verbinden met {provider} mislukt",
       "connectingTo": "Verbinden met {provider}..."
     },
@@ -2967,14 +2967,14 @@ export const sweep = {
     },
     "createRole": {
       "nameRequired": "Rolnaam is vereist",
-      "createdSuccessfully": "Rol succesvol aangemaakt",
+      "createdSuccessfully": "Rol aangemaakt",
       "createFailed": "Aanmaken van rol mislukt",
       "title": "Aangepaste rol aanmaken",
       "description": "Maak een nieuwe rol met specifieke rechten. Je kunt optioneel rechten kopiëren van een bestaande rol.",
       "roleLimitWarning": "{count}/10 rollen gebruikt. Er zijn maximaal 10 rollen toegestaan.",
       "roleNameLabel": "Rolnaam",
       "roleNamePlaceholder": "bijv. Verkoopmanager",
-      "descriptionLabel": "Omschrijving",
+      "descriptionLabel": "Beschrijving",
       "descriptionPlaceholder": "Beschrijf het doel van deze rol...",
       "copyFromLabel": "Rechten kopiëren van (optioneel)",
       "blankPermissions": "Beginnen met lege rechten",
@@ -3074,7 +3074,7 @@ export const sweep = {
       "editorTab": "Editor",
       "executionsTab": "Uitvoeringen",
       "publish": "Publiceren",
-      "publishLabelSuccess": "{label} succesvol",
+      "publishLabelSuccess": "{label} geslaagd",
       "save": "Opslaan",
       "settingsTab": "Instellingen",
       "test": "Testen"
@@ -3126,7 +3126,7 @@ export const sweep = {
       "assignee": "Toegewezen aan",
       "company": "Bedrijf",
       "create": "Aanmaken",
-      "descriptionPlaceholder": "Omschrijving (optioneel)",
+      "descriptionPlaceholder": "Beschrijving (optioneel)",
       "dueDate": "Vervaldatum",
       "duration": "Duur",
       "durationMinutes": "{count} min",
@@ -3150,7 +3150,7 @@ export const sweep = {
     },
     "notesView": {
       "allNotes": "Alle notities",
-      "allTime": "Alle tijd",
+      "allTime": "Hele periode",
       "archive": "Archiveren",
       "byCompany": "Op bedrijf",
       "copyLink": "Link kopiëren",
@@ -3401,9 +3401,9 @@ export const sweep = {
       "completed": "Voltooid",
       "completedTitle": "Voltooid",
       "createFailed": "Aanmaken van taak mislukt",
-      "createdSuccessfully": "Taak succesvol aangemaakt",
+      "createdSuccessfully": "Taak aangemaakt",
       "deleteFailed": "Verwijderen van taak mislukt",
-      "deletedSuccessfully": "Taak succesvol verwijderd",
+      "deletedSuccessfully": "Taak verwijderd",
       "due": "Vervalt",
       "hideCompletedTasks": "Voltooide taken verbergen",
       "later": "Later",
@@ -3420,7 +3420,7 @@ export const sweep = {
       "todo": "Te doen",
       "tomorrow": "Morgen",
       "updateFailed": "Bijwerken van taak mislukt",
-      "updatedSuccessfully": "Taak succesvol bijgewerkt"
+      "updatedSuccessfully": "Taak bijgewerkt"
     },
     "timeline": {
       "addTask": "Taak toevoegen",
@@ -3432,7 +3432,7 @@ export const sweep = {
       "endDate": "Einddatum",
       "filter": "Filter",
       "group": "Groeperen",
-      "groupByAssignee": "Op toegewezene",
+      "groupByAssignee": "Op toegewezen persoon",
       "groupByPriority": "Op prioriteit",
       "groupByStatus": "Op status",
       "groupNone": "Geen",
@@ -3542,7 +3542,7 @@ export const sweep = {
       "name": "Naam",
       "newWhiteboard": "Nieuw whiteboard",
       "noResultsDescription": "We konden geen whiteboards vinden die overeenkomen met je zoekopdracht.",
-      "older": "Ouder",
+      "older": "Eerder",
       "projects": "WeldFlow",
       "searchPlaceholder": "Whiteboards zoeken...",
       "thisMonth": "Deze maand",
@@ -3715,7 +3715,7 @@ export const sweep = {
     },
     "taskDialog": {
       "fileSizeExceeds25MB": "{fileName}: bestandsgrootte overschrijdt de limiet van 25 MB",
-      "attachFileTooltip": "Bestand bijvoegen (invoegen in omschrijving)"
+      "attachFileTooltip": "Bestand bijvoegen (invoegen in beschrijving)"
     },
     "globalCallPanel": {
       "enterPhoneNumber": "Voer een telefoonnummer in om te bellen",
@@ -3764,7 +3764,7 @@ export const sweep = {
     "meetingDetailsTab": {
       "meetingDuration": "Vergaderduur",
       "totalTime": "Totale tijd",
-      "description": "Omschrijving",
+      "description": "Beschrijving",
       "participants": "Deelnemers",
       "joinedAt": "Deelgenomen om {time}",
       "leftAt": "Vertrokken om {time}",
@@ -3793,7 +3793,7 @@ export const sweep = {
       "transcriptionTimedOut": "Transcript maken duurde te lang",
       "transcriptionTimedOutDescription": "Het maken van het transcript duurt langer dan verwacht. Kijk later nog eens.",
       "transcriptionComplete": "Transcript voltooid",
-      "transcriptionCompleteDescription": "Het gesprek is succesvol omgezet in een transcript.",
+      "transcriptionCompleteDescription": "Het gesprek is omgezet in een transcript.",
       "transcriptionFailed": "Transcript maken mislukt",
       "insufficientCredits": "Onvoldoende tegoed",
       "insufficientCreditsDescription": "Je hebt onvoldoende tegoed om deze opname te transcriberen.",
@@ -3801,7 +3801,7 @@ export const sweep = {
       "failedToDeleteCall": "Verwijderen van gesprek mislukt",
       "deleteCallErrorDescription": "Er is een fout opgetreden bij het verwijderen van het gesprek.",
       "callDeleted": "Gesprek verwijderd",
-      "callDeletedDescription": "De gespreksopname is succesvol verwijderd.",
+      "callDeletedDescription": "De gespreksopname is verwijderd.",
       "deleteMeetingTitle": "Vergadering verwijderen",
       "deleteMeetingDescription": "Weet je zeker dat je deze vergadering wilt verwijderen? Hiermee worden de vergadering, de opname, het transcript, chatberichten en alle bijbehorende gegevens permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
       "deleteMeetingConfirm": "Verwijderen",
@@ -3868,7 +3868,7 @@ export const sweep = {
       "createdThisWeek": "Deze week aangemaakt",
       "createdThisMonth": "Deze maand aangemaakt",
       "createdThisYear": "Dit jaar aangemaakt",
-      "older": "Ouder",
+      "older": "Eerder",
       "today": "Vandaag",
       "yesterday": "Gisteren",
       "failedToUpdateNote": "Bijwerken van notitie mislukt",
@@ -3924,7 +3924,7 @@ export const sweep = {
       "stage": "Fase",
       "createDeal": "Deal aanmaken",
       "dealNamePlaceholder": "Naam van deal...",
-      "addDescriptionPlaceholder": "Omschrijving toevoegen...",
+      "addDescriptionPlaceholder": "Beschrijving toevoegen...",
       "value": "Waarde",
       "clear": "Wissen",
       "probability": "Kans",

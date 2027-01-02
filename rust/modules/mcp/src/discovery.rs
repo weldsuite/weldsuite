@@ -270,7 +270,7 @@ const SYNONYMS: &[&[&str]] = &[
     &["ticket", "helpdesk", "support", "desk"],
     &["task", "todo", "issue", "card"],
     &["meeting", "event", "appointment", "calendar"],
-    &["article", "page", "wiki", "knowledge", "doc"],
+    &["article", "page", "wiki", "knowledge", "doc", "brain"],
     &["file", "drive", "attachment", "folder"],
     &["chat", "channel", "dm"],
     &["domain", "dns", "website"],

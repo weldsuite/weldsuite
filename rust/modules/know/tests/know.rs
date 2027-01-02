@@ -438,3 +438,17 @@ async fn favorites_are_personal_and_hide_what_can_no_longer_be_read() {
     assert_eq!(robins.get("/favorites").await, json!([]));
     robins.delete(&format!("/favorites/{page}")).await;
 }
+
+/// A page that is brought in comes with its content, and is found by it: a
+/// table's cells too.
+#[tokio::test]
+async fn a_page_made_with_content_has_its_text() {
+    let Some(know) = know().await else { return };
+    let space = know.space("open").await;
+    let cell = |text: &str| json!({ "type": "tableCell", "content": [{ "type": "text", "text": text, "styles": {} }] });
+    let body = json!({ "spaceId": space, "title": "Prices", "contentJson": [
+        { "type": "table", "content": { "type": "tableContent", "rows": [{ "cells": [cell("Oak"), cell("€ 40")] }] } },
+    ] });
+    let page = know.api.create("/pages", body).await;
+    assert_eq!(page["contentText"], "Oak € 40");
+}

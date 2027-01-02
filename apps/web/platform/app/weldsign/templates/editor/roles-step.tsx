@@ -23,6 +23,7 @@ import {
 } from '@weldsuite/app-api-client/schemas/weldsign';
 import { ConfirmDialog } from '@weldsuite/ui/components/confirm-dialog';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage } from '@/lib/i18n/locales';
 import {
   targetOf,
   useSignCapabilities,
@@ -353,7 +354,7 @@ function AddRoleForm({ templateId, roles }: Readonly<{ templateId: string; roles
     if (!name) return void toast.error(tr.roleNameRequired);
     if (roleNameTaken(roles, name)) return void toast.error(format(tr.duplicateName, { name }));
     add.mutate(
-      { roleName: name, role, locale: SIGN_LOCALES.find((l) => l === language) ?? 'en' },
+      { roleName: name, role, locale: SIGN_LOCALES.find((l) => l === baseLanguage(language)) ?? 'en' },
       { onSuccess: () => setRoleName(''), onError: (err) => toast.error(apiErrorMessage(err)) },
     );
   };

@@ -24,6 +24,7 @@ import { Label } from '@weldsuite/ui/components/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@weldsuite/ui/components/select';
 import { Switch } from '@weldsuite/ui/components/switch';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage, type Language } from '@/lib/i18n/locales';
 import { getBrowserTimezone } from '@/lib/timezones';
 import { useAnalyticsReports } from '@/hooks/queries/use-helpdesk-queries';
 import {
@@ -74,7 +75,7 @@ export function defaultScheduleValues(language: string, defaults: ScheduleDialog
     timezone: getBrowserTimezone(),
     recipients: [],
     attachCsv: true,
-    locale: HELPDESK_REPORT_LOCALES.find((l) => l === language) ?? 'en',
+    locale: HELPDESK_REPORT_LOCALES.find((l) => l === baseLanguage(language as Language)) ?? 'en',
     enabled: true,
   };
 }

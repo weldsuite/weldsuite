@@ -47,6 +47,7 @@ vi.mock('@/lib/router', async (importOriginal) => ({
 vi.mock('@/lib/weldbooks/use-jurisdiction', () => ({
   useCurrentJurisdiction: () => ({
     isResolved: true,
+    code: env.salesTax ? 'US' : 'NL',
     isError: false,
     jurisdiction: { name: env.salesTax ? 'United States' : 'Netherlands' },
     features: { salesTax: env.salesTax },

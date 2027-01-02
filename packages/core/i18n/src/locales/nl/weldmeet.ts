@@ -626,7 +626,7 @@ export const weldmeet = {
     openMeeting: 'Vergadering openen',
     copyJoiningInfo: 'Deelname-info kopiëren',
     joiningInfoCopied: 'Deelname-info gekopieerd',
-    popOut: 'Uitpopuppen',
+    popOut: 'Openen in apart venster',
     hide: 'Verbergen',
     endMeeting: 'Vergadering beëindigen',
     leaveMeeting: 'Vergadering verlaten',
@@ -723,7 +723,7 @@ export const weldmeet = {
       thisWeek: 'Deze week',
       lastWeek: 'Vorige week',
       thisMonth: 'Deze maand',
-      older: 'Ouder',
+      older: 'Eerder',
       workspace: 'Werkruimte',
       invitedOnly: 'Alleen uitgenodigden',
       anyoneWithLink: 'Iedereen met de link',
@@ -737,7 +737,7 @@ export const weldmeet = {
       thisWeek: 'Deze week',
       lastWeek: 'Vorige week',
       thisMonth: 'Deze maand',
-      older: 'Ouder',
+      older: 'Eerder',
     },
     actions: {
       viewDetails: 'Details bekijken',
@@ -920,7 +920,7 @@ export const weldmeet = {
       notEnoughTitle: 'Onvoldoende tegoed',
       notEnough: 'Je hebt hiervoor onvoldoende tegoed.',
       notEnoughDetail: 'Hiervoor is minstens {required} tegoed nodig en je saldo is {balance}.',
-      topUp: 'Tegoed aanvullen',
+      topUp: 'Credits aanvullen',
     },
     state: {
       recordingTitle: 'Opname bezig',
@@ -1110,7 +1110,7 @@ export const weldmeet = {
         today: 'Vandaag',
         yesterday: 'Gisteren',
         thisWeek: 'Deze week',
-        older: 'Ouder',
+        older: 'Eerder',
       },
       columns: {
         direction: 'Richting',
@@ -1169,7 +1169,7 @@ export const weldmeet = {
       },
     },
     newCall: {
-      heroTitle: 'Maak een gesprek,',
+      heroTitle: 'Bellen,',
       heroSubtitle: 'vanaf elke plek',
       heroDescription: 'Start een nieuw gesprek of voer een telefoonnummer in om te bellen.',
       newCall: 'Nieuw gesprek',

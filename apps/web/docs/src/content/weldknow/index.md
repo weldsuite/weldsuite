@@ -74,6 +74,7 @@ If WeldKnow says you don't have access, ask a workspace admin to give your role 
 | --- | --- |
 | [Today and questions](/weldknow/today) | Ask your pages, answer WeldKnow's questions, bring in pages, and decide what it may do |
 | [Write and organize pages](/weldknow/write-pages) | Create pages and sub-pages, the editor, editing together, rename, move, favorites and delete |
+| [Use WeldKnow as Claude's brain](/weldknow/claude) | Let Claude look things up in your pages and keep them right |
 | [Teamspaces and members](/weldknow/teamspaces) | Create a teamspace, who can find it, members and roles, join and leave |
 | [Analytics](/weldknow/analytics) | Pages written and edited, and pages to review |
 

@@ -1472,7 +1472,24 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
             ],
             Keys::Strip,
         )),
-        "get_knowledge_page" => Some(&Z::Obj(&[("id", Z::Str(&[]))], Keys::Strip)),
+        "find_knowledge" => Some(&Z::Obj(
+            &[
+                ("q", Z::Str(&[S::Min(1, None)])),
+                ("spaceId", Z::Opt(&Z::Str(&[]))),
+                (
+                    "limit",
+                    Z::Opt(&Z::CoerceNum(&[
+                        N::Min(1.0, true, None),
+                        N::Max(25.0, true, None),
+                    ])),
+                ),
+            ],
+            Keys::Strip,
+        )),
+        "get_knowledge_page" => Some(&Z::Obj(
+            &[("id", Z::Str(&[])), ("section", Z::Opt(&Z::Str(&[])))],
+            Keys::Strip,
+        )),
         "create_knowledge_page" => Some(&Z::Obj(
             &[
                 ("spaceId", Z::Str(&[S::Min(1, None)])),
@@ -1498,6 +1515,20 @@ pub(crate) fn args(tool: &str) -> Option<&'static Z> {
                 ),
                 ("isLocked", Z::Opt(&Z::Bool)),
                 ("content", Z::Opt(&Z::Str(&[]))),
+                (
+                    "edits",
+                    Z::Opt(&Z::Arr(
+                        &Z::Obj(
+                            &[
+                                ("find", Z::Str(&[S::Min(1, None)])),
+                                ("replace", Z::Str(&[])),
+                            ],
+                            Keys::Strip,
+                        ),
+                        Some((1, None)),
+                        Some((50, None)),
+                    )),
+                ),
             ],
             Keys::Strip,
         )),

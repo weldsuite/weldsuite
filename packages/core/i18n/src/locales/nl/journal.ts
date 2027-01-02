@@ -19,7 +19,7 @@ export const journal = {
     sections: {
       entryInformation: 'Postinformatie',
       journalLines: 'Journaalregels',
-      additionalNotes: 'Aanvullende Notities',
+      additionalNotes: 'Aanvullende notities',
     },
 
     // Form labels
@@ -30,8 +30,8 @@ export const journal = {
     referenceNumber: 'Referentienummer',
     notes: 'Notities',
     lines: 'Regels',
-    totalDebits: 'Totaal Debet',
-    totalCredits: 'Totaal Credit',
+    totalDebits: 'Totaal debet',
+    totalCredits: 'Totaal credit',
     totals: 'Totalen',
 
     // Placeholders
@@ -86,10 +86,10 @@ export const journal = {
 
     // Buttons
     buttons: {
-      addLine: 'Regel Toevoegen',
-      removeLine: 'Regel Verwijderen',
-      saveAsDraft: 'Opslaan als Concept',
-      saveChanges: 'Wijzigingen Opslaan',
+      addLine: 'Regel toevoegen',
+      removeLine: 'Regel verwijderen',
+      saveAsDraft: 'Opslaan als concept',
+      saveChanges: 'Wijzigingen opslaan',
       backToJournal: 'Terug naar journaalposten',
     },
 
@@ -103,8 +103,8 @@ export const journal = {
 
     // Summary
     summary: {
-      entrySummary: 'Post Overzicht',
-      untitledEntry: 'Naamloze Post',
+      entrySummary: 'Berichtoverzicht',
+      untitledEntry: 'Naamloze post',
       linesCount: '{count} regels',
       yes: 'Ja',
       no: 'Nee',
@@ -116,17 +116,17 @@ export const journal = {
       reverseEntry: 'Post storneren',
       copyEntry: 'Post kopiëren',
       viewEntry: 'Post bekijken',
-      createNewEntry: 'Nieuwe Journaalpost Aanmaken',
-      editEntry: 'Journaalpost Bewerken',
+      createNewEntry: 'Nieuwe journaalpost aanmaken',
+      editEntry: 'Journaalpost bewerken',
       editing: 'Bewerken',
     },
 
     messages: {
-      entryPosted: 'Journaalpost succesvol geboekt',
-      entryReversed: 'Journaalpost succesvol gestorneerd',
+      entryPosted: 'Journaalpost geboekt',
+      entryReversed: 'Journaalpost gestorneerd',
       mustBalance: 'Totaal debet moet gelijk zijn aan totaal credit',
       minimumTwoLines: 'Journaalpost moet minimaal 2 regels bevatten',
-      entrySaved: 'Journaalpost succesvol opgeslagen!',
+      entrySaved: 'Journaalpost opgeslagen',
       entrySavedDesc: '{description} is opgeslagen als concept.',
       error: 'Fout',
       failedToSave: 'Journaalpost opslaan mislukt',

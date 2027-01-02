@@ -253,6 +253,19 @@ pub(crate) const CREATE_KNOWLEDGE_PAGE: Z = Z::Obj(
     Keys::Strip,
 );
 
+/// Passages of the page's Markdown to change, at most 50 at a time.
+pub(crate) const KNOWLEDGE_EDITS: Z = Z::Arr(
+    &Z::Obj(
+        &[
+            ("find", Z::Str(&[S::Min(1, None)])),
+            ("replace", Z::Str(&[])),
+        ],
+        Keys::Strip,
+    ),
+    Some((1, None)),
+    Some((50, None)),
+);
+
 /// `updatePageSchema`.
 pub(crate) const UPDATE_KNOWLEDGE_PAGE: Z = Z::Obj(
     &[
@@ -262,6 +275,7 @@ pub(crate) const UPDATE_KNOWLEDGE_PAGE: Z = Z::Obj(
         ("isLocked", Z::Opt(&Z::Bool)),
         ("content", OPT_STR),
         ("contentJson", CONTENT_JSON),
+        ("edits", Z::Opt(&KNOWLEDGE_EDITS)),
     ],
     Keys::Strip,
 );

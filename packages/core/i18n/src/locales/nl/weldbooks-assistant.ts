@@ -48,7 +48,7 @@ export const weldbooksAssistant = {
     items: {
       vat_return: {
         one: 'Je btw-aangifte staat klaar om na te kijken',
-        other: '{count} btw-aangiftes staan klaar om na te kijken',
+        other: '{count} btw-aangiften staan klaar om na te kijken',
       },
       bank_feeds: {
         one: 'Een bankkoppeling moet worden vernieuwd',
@@ -244,7 +244,7 @@ export const weldbooksAssistant = {
     mayNotDownload: 'Iemand die de bank beheert, kan het bestand downloaden.',
     done: 'Geen rekeningen te betalen deze week.',
     doneDetail: 'Ik zeg het als er een is.',
-    backToToday: 'Terug naar Vandaag',
+    backToToday: 'Terug naar vandaag',
     failed: 'Dat lukte niet. Probeer het opnieuw.',
   },
   ahead: {

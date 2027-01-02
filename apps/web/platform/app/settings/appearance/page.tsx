@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { useUserPreferences, useUpdateTheme, useUpdateFontSize, useUpdateUserPreferences } from '@/hooks/queries/use-settings-queries';
 import { useTheme } from '@/hooks/use-theme';
 import { toast } from 'sonner';
-import { pickerLanguages, languageNames, localeConfig, type Language } from '@/lib/i18n/locales';
+import { interfacePickerLanguages, languageNames, localeConfig, type Language } from '@/lib/i18n/locales';
 import { languageFlags } from '@/lib/i18n/language-flags';
 import { useI18n } from '@/lib/i18n/provider';
 import { SettingsAppearanceSkeleton } from '@/app/settings/skeletons';
@@ -28,7 +28,7 @@ export default function AppearanceSettingsPage() {
   const [languageOpen, setLanguageOpen] = React.useState(false);
   const languageId = React.useId();
   // An incomplete language is not offered, but someone who already uses it keeps it selected.
-  const languageOptions = pickerLanguages.includes(language) ? pickerLanguages : [...pickerLanguages, language];
+  const languageOptions = interfacePickerLanguages.includes(language) ? interfacePickerLanguages : [...interfacePickerLanguages, language];
   // The search also finds a language by its English name, its name in the
   // interface language ("German" and "Duits" find Deutsch) and its code.
   const languageKeywords = React.useMemo(() => {

@@ -17,7 +17,7 @@ use weldsuite_db::{PgPool, orm};
 use weldsuite_schema::tenant::knowledge_pages as pages;
 
 use crate::KnowError;
-use crate::content::lines;
+use crate::content::reading_lines;
 
 /// The most words of a question that are looked up.
 const MAX_WORDS: usize = 16;
@@ -120,7 +120,7 @@ impl Found {
 
 fn best_line(page: &pages::Model, question: &str) -> Option<String> {
     let words = search_words(question);
-    let all = lines(page.content_json.as_ref().unwrap_or(&Value::Null));
+    let all = reading_lines(page.content_json.as_ref().unwrap_or(&Value::Null));
     let score = |line: &str| {
         let line = line.to_lowercase();
         words.iter().filter(|word| line.contains(*word)).count()
@@ -296,11 +296,12 @@ pub fn as_sources(found: &[Found], budget: usize) -> String {
         .iter()
         .enumerate()
         .map(|(index, found)| {
-            let text: String = lines(found.page.content_json.as_ref().unwrap_or(&Value::Null))
-                .join("\n")
-                .chars()
-                .take(each)
-                .collect();
+            let text: String =
+                reading_lines(found.page.content_json.as_ref().unwrap_or(&Value::Null))
+                    .join("\n")
+                    .chars()
+                    .take(each)
+                    .collect();
             format!("[{}] {}\n{text}", index + 1, found.page.title)
         })
         .collect::<Vec<_>>()

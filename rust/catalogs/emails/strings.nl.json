@@ -252,14 +252,14 @@
       "body": "De proefperiode van {plan} voor {workspace} eindigt op {date}. Dan schrijven we {amount} af via de betaalmethode die je hebt toegevoegd, en loopt het abonnement door.",
       "button": "Facturatie beheren",
       "heading": "Je proefperiode eindigt op {date}",
-      "note": "Wil je het abonnement, het aantal plaatsen of de factureringsperiode wijzigen, of opzeggen? Doe dat vóór {date} in Instellingen › Facturatie. Zeg je op, dan wordt er niets afgeschreven. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.",
+      "note": "Wil je het abonnement, het aantal plekken of de factureringsperiode wijzigen, of opzeggen? Doe dat vóór {date} in Instellingen › Facturatie. Zeg je op, dan wordt er niets afgeschreven. Je krijgt deze e-mail omdat je de facturatie van de werkruimte beheert.",
       "preview": "Op {date} schrijven we {amount} af via je betaalmethode.",
       "subject": "Je proefperiode voor \"{workspace}\" eindigt op {date}"
     },
     "kicker": "Facturatie",
     "monthly": "Maandelijks",
     "plan": "Abonnement",
-    "seats": "Plaatsen",
+    "seats": "Plekken",
     "workspace": "Werkruimte",
     "yearly": "Jaarlijks"
   },
@@ -471,7 +471,7 @@
       "shipping": "Verzending",
       "subject": "Je bestelling {order} bij {shop}",
       "subtotal": "Subtotaal",
-      "tax": "BTW",
+      "tax": "Btw",
       "total": "Totaal",
       "view": "Bekijk je bestelling"
     },
@@ -848,16 +848,16 @@
       "amount": "Bedrag",
       "dueDate": "Vervaldatum",
       "finalWarning": {
-        "body": "Je WeldSuite-afrekening over {period} ({amount}) is nog niet betaald. Op {readOnlyDate} worden alle workspaces die je beheert alleen-lezen: leden kunnen nog inloggen en hun gegevens bekijken en exporteren, maar niets meer wijzigen.",
+        "body": "Je WeldSuite-afrekening over {period} ({amount}) is nog niet betaald. Op {readOnlyDate} worden alle werkruimtes die je beheert alleen-lezen: leden kunnen nog inloggen en hun gegevens bekijken en exporteren, maar niets meer wijzigen.",
         "kicker": "Laatste waarschuwing",
         "preview": "Betaal de afrekening over {period} vóór {readOnlyDate}.",
-        "subject": "Laatste waarschuwing: je workspaces worden op {readOnlyDate} alleen-lezen"
+        "subject": "Laatste waarschuwing: je werkruimtes worden op {readOnlyDate} alleen-lezen"
       },
       "openPortal": "Partnerportaal openen",
       "overdue": "Te laat",
       "overdueDays": "{days} dagen",
       "pastDue": {
-        "body": "Je WeldSuite-afrekening over {period} ({amount}) had op {dueDate} betaald moeten zijn. Blijft die onbetaald, dan worden de workspaces die je beheert op {readOnlyDate} alleen-lezen.",
+        "body": "Je WeldSuite-afrekening over {period} ({amount}) had op {dueDate} betaald moeten zijn. Blijft die onbetaald, dan worden de werkruimtes die je beheert op {readOnlyDate} alleen-lezen.",
         "kicker": "Betaling te laat",
         "preview": "Je WeldSuite-afrekening over {period} is te laat.",
         "subject": "Betaling te laat: WeldSuite-afrekening over {period}"
@@ -866,18 +866,18 @@
       "readOnlyDate": "Alleen-lezen vanaf",
       "statement": "Afrekening",
       "suspended": {
-        "body": "Je WeldSuite-afrekening over {period} ({amount}) is {days} dagen te laat, dus alle workspaces die je beheert zijn nu alleen-lezen. Leden kunnen nog inloggen en hun gegevens bekijken en exporteren. Er wordt niets verwijderd, en zodra je betaalt wordt de beperking automatisch opgeheven.",
+        "body": "Je WeldSuite-afrekening over {period} ({amount}) is {days} dagen te laat, dus alle werkruimtes die je beheert zijn nu alleen-lezen. Leden kunnen nog inloggen en hun gegevens bekijken en exporteren. Er wordt niets verwijderd, en zodra je betaalt wordt de beperking automatisch opgeheven.",
         "kicker": "Workspaces alleen-lezen",
-        "preview": "De workspaces die je beheert zijn alleen-lezen tot de afrekening is betaald.",
-        "subject": "Je workspaces zijn alleen-lezen: WeldSuite-afrekening over {period} onbetaald"
+        "preview": "De werkruimtes die je beheert zijn alleen-lezen tot de afrekening is betaald.",
+        "subject": "Je werkruimtes zijn alleen-lezen: WeldSuite-afrekening over {period} onbetaald"
       }
     },
     "invitation": {
-      "body": "Je bent als {role} toegevoegd aan {partner} in het WeldSuite-partnerportaal. Log in met dit e-mailadres om workspaces, licenties en afrekeningen te beheren.",
+      "body": "Je bent als {role} toegevoegd aan {partner} in het WeldSuite-partnerportaal. Log in met dit e-mailadres om werkruimtes, licenties en afrekeningen te beheren.",
       "footer": "Deze uitnodiging is verstuurd naar {email}.",
       "kicker": "Uitnodiging partnerportaal",
       "open": "Partnerportaal openen",
-      "preview": "Beheer de workspaces en licenties van {partner} in WeldSuite.",
+      "preview": "Beheer de werkruimtes en licenties van {partner} in WeldSuite.",
       "roles": {
         "admin": "Beheerder",
         "billing": "Facturatie",
@@ -1003,7 +1003,7 @@
     "preview": "{project}: {status}. Statusrapport over {period}.",
     "publishedBy": "Gepubliceerd door {name}.",
     "status": {
-      "amber": "In gevaar",
+      "amber": "Loopt risico",
       "green": "Op schema",
       "red": "Achter op schema"
     },
@@ -1029,7 +1029,7 @@
     "failedBody": "De export van de data van {workspace} is niet gelukt. Start hem opnieuw via Instellingen → Data-export. Lukt het weer niet, neem dan contact op met support.",
     "failedPreview": "Start de export van {workspace} opnieuw.",
     "failedSubject": "Je export van {workspace} is niet gelukt",
-    "footer": "Je krijgt deze e-mail omdat je een export van de data van deze workspace hebt aangevraagd.",
+    "footer": "Je krijgt deze e-mail omdat je een export van de data van deze werkruimte hebt aangevraagd.",
     "kicker": "Data-export",
     "open": "Data-export openen",
     "readyBody": "De export van alle data van {workspace} staat klaar. Download hem binnen 7 dagen via Instellingen → Data-export; daarna wordt hij verwijderd.",

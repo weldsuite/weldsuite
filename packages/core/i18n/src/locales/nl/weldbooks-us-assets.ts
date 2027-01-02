@@ -22,7 +22,7 @@ const common = {
   view: 'Bekijken',
   total: 'Totaal',
   newer: 'Nieuwer',
-  older: 'Ouder',
+  older: 'Eerder',
   journalEntry: 'Journaalpost',
   usOnly: 'Dit scherm is alleen voor Amerikaanse boekhoudentiteiten.',
   noAccess: 'Je hebt geen toegang tot dit scherm.',
@@ -850,7 +850,7 @@ const taxCalendar = {
   notesHelp: 'Optioneel: een bevestigingsnummer, of wie het heeft ingediend.',
   markedDone: 'Als klaar gemarkeerd',
   reopened: 'Deadline heropend',
-  openSalesTax: 'Sales tax-aangiftes',
+  openSalesTax: 'Sales tax-aangiften',
   open1099: '1099-formulieren',
 };
 

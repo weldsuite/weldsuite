@@ -85,7 +85,7 @@ When no page says anything yet, **Today** offers to make the first ones. Tick wh
 2. Drop your files, or click **choose files**. You can use Word (`.docx`), Markdown, HTML and text files, or the whole `.zip` export of Notion or Confluence.
 3. Look at the list, choose the teamspace, and bring the pages in.
 
-Pages keep their place under each other. Pictures inside the files don't come along.
+Pages keep their place under each other, and links between them keep working. Pictures inside the files don't come along.
 
 ---
 

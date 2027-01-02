@@ -6,7 +6,7 @@
 //! to be narrowed to and reads the open teamspaces.
 
 use serde_json::{Value, json};
-use weldsuite_know_domain::content::lines;
+use weldsuite_know_domain::content::reading_lines;
 use weldsuite_know_domain::{retrieval, space_use};
 
 use super::{ToolContext, ToolError, ToolSpec};
@@ -64,7 +64,7 @@ pub(super) async fn execute(ctx: &ToolContext, args: &Value) -> Result<Value, To
         .iter()
         .map(|found| {
             let page = &found.page;
-            let text: String = lines(page.content_json.as_ref().unwrap_or(&Value::Null))
+            let text: String = reading_lines(page.content_json.as_ref().unwrap_or(&Value::Null))
                 .join("\n")
                 .chars()
                 .take(each)

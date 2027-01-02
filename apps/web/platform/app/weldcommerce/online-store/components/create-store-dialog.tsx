@@ -22,6 +22,7 @@ import {
   type SiteMode,
 } from '@/hooks/queries/use-online-store-queries';
 import { getLocale, getTranslations } from '@/lib/i18n';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { errorMessage, fill } from '@/app/weldcommerce/lib/text';
 
 const MODES: SiteMode[] = ['builder', 'static'];
@@ -34,7 +35,7 @@ type Values = z.infer<typeof schema>;
 
 /** The platform's language when the shop can use it, else English. */
 function defaultLocale(): ShopLocale {
-  const locale = getLocale();
+  const locale = baseLanguage(getLocale());
   return (SHOP_LOCALES as readonly string[]).includes(locale) ? (locale as ShopLocale) : 'en';
 }
 

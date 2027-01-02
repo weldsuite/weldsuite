@@ -31,6 +31,7 @@ export const localeConfig = {
   cs: { name: 'Čeština', englishName: 'Czech', intlLocale: 'cs-CZ', experimental: false },
   da: { name: 'Dansk', englishName: 'Danish', intlLocale: 'da-DK', experimental: false },
   nl: { name: 'Nederlands', englishName: 'Dutch', intlLocale: 'nl-NL', experimental: false },
+  'nl-BE': { name: 'Nederlands (België)', englishName: 'Dutch (Belgium)', intlLocale: 'nl-BE', experimental: false },
   et: { name: 'Eesti', englishName: 'Estonian', intlLocale: 'et-EE', experimental: false },
   fi: { name: 'Suomi', englishName: 'Finnish', intlLocale: 'fi-FI', experimental: false },
   fr: { name: 'Français', englishName: 'French', intlLocale: 'fr-FR', experimental: false },
@@ -70,8 +71,34 @@ export const localeConfig = {
 
 export type Language = keyof typeof localeConfig;
 
+/**
+ * Regional variants and the language each one builds on. A variant has only the
+ * words that differ (`locales/<variant>/`) and takes the rest from its base.
+ * It is a choice in the apps that load `@weldsuite/i18n` whole; whatever keeps
+ * its own strings (the portals, the helpdesk widget, the server, the emails, the
+ * native apps) knows the base language only, and `resolveLanguage` gives it that.
+ */
+export const regionalVariants = { 'nl-BE': 'nl' } as const satisfies Partial<Record<Language, Language>>;
+
+/** A language that is not a regional variant: what an app that keeps its own strings has text for. */
+export type BaseLanguage = Exclude<Language, keyof typeof regionalVariants>;
+
+/** The language a regional variant builds on (`nl` for `nl-BE`); any other language itself. */
+export function baseLanguage(language: Language): BaseLanguage {
+  return language in regionalVariants
+    ? regionalVariants[language as keyof typeof regionalVariants]
+    : (language as BaseLanguage);
+}
+
 export const defaultLanguage: Language = 'en';
-export const languages = Object.keys(localeConfig) as Language[];
+
+/** Every language and regional variant a user of the apps can have. */
+export const interfaceLanguages = Object.keys(localeConfig) as Language[];
+
+/** The languages without their regional variants. */
+export const languages = interfaceLanguages.filter(
+  (language): language is BaseLanguage => !Object.hasOwn(regionalVariants, language),
+);
 
 export const languageNames = Object.fromEntries(
   Object.entries(localeConfig).map(([k, v]) => [k, v.name])
@@ -91,27 +118,43 @@ export const stableLanguages = languages.filter(
  * rest by English name, so a Bulgarian or Greek name sits where its Latin
  * spelling would.
  */
-export const pickerLanguages: Language[] = [...stableLanguages].sort((a, b) => {
+export const pickerLanguages: Language[] = [...stableLanguages].sort(byPickerOrder);
+
+/** `pickerLanguages` with the regional variants, for the language of the app itself. */
+export const interfacePickerLanguages: Language[] = interfaceLanguages
+  .filter((l) => !localeConfig[l].experimental)
+  .sort(byPickerOrder);
+
+function byPickerOrder(a: Language, b: Language): number {
   if (a === defaultLanguage) return -1;
   if (b === defaultLanguage) return 1;
   return localeConfig[a].englishName.localeCompare(localeConfig[b].englishName, 'en');
-});
+}
 
 /**
  * Normalises a language tag from outside (`nb-NO`, `no_NO`, `SR-Latn`, a
  * browser's `navigator.language`) to a supported language, or `undefined`.
  * The base language decides: Norwegian Bokmål and Nynorsk are `no`, a
  * Serbian script variant is `sr`. `stableOnly` (what automatic detection
- * asks for) skips a language that is still experimental.
+ * asks for) skips a language that is still experimental. `regional` (for an app
+ * that offers `interfaceLanguages`) keeps a variant WeldSuite has: `nl-BE` is
+ * then `nl-BE` instead of `nl`.
  */
+export function resolveLanguage(tag: string | null | undefined, options: { stableOnly?: boolean; regional: true }): Language | undefined;
+export function resolveLanguage(tag: string | null | undefined, options?: { stableOnly?: boolean; regional?: false }): BaseLanguage | undefined;
 export function resolveLanguage(
   tag: string | null | undefined,
-  { stableOnly = false }: { stableOnly?: boolean } = {},
+  { stableOnly = false, regional = false }: { stableOnly?: boolean; regional?: boolean } = {},
 ): Language | undefined {
   if (!tag) return undefined;
+  if (regional) {
+    const wanted = tag.trim().replaceAll('_', '-').toLowerCase();
+    const variant = interfaceLanguages.find((l) => l.toLowerCase() === wanted && baseLanguage(l) !== l);
+    if (variant && !(stableOnly && localeConfig[variant].experimental)) return variant;
+  }
   const base = tag.trim().split(/[-_]/)[0]?.toLowerCase();
   if (!base) return undefined;
-  const alias: Record<string, Language> = { nb: 'no', nn: 'no', sh: 'sr', mo: 'ro' };
+  const alias: Record<string, BaseLanguage> = { nb: 'no', nn: 'no', sh: 'sr', mo: 'ro' };
   const code = alias[base] ?? base;
   if (!(languages as readonly string[]).includes(code)) return undefined;
   return stableOnly && localeConfig[code as Language].experimental ? undefined : (code as Language);

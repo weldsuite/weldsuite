@@ -79,6 +79,9 @@ function extractText(blocks: unknown): string {
       const obj = node as Record<string, unknown>;
       if (typeof obj.text === 'string') parts.push(obj.text);
       if (obj.content) walk(obj.content);
+      // A table's text is in its rows, and theirs in their cells.
+      if (obj.rows) walk(obj.rows);
+      if (obj.cells) walk(obj.cells);
       if (obj.children) walk(obj.children);
     }
   };

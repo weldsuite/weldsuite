@@ -5,10 +5,10 @@ export const weldbooksUsReports = {
   // Rapportopties
   toolbar: 'Rapportopties',
   basis: 'Basis',
-  accrual: 'Accrual',
-  cash: 'Kasbasis',
-  basisAccrual: 'Accrualbasis',
-  basisCash: 'Kasbasis',
+  accrual: 'Factuurstelsel',
+  cash: 'Kasstelsel',
+  basisAccrual: 'Factuurstelsel',
+  basisCash: 'Kasstelsel',
   compare: 'Vergelijken',
   compareNone: 'Geen vergelijking',
   comparePriorPeriod: 'Vorige periode',
@@ -91,8 +91,8 @@ export const weldbooksUsReports = {
 
   // Pagina-onderdelen van de PDF
   pdf: {
-    basisCash: 'Kasbasis',
-    basisAccrual: 'Accrualbasis',
+    basisCash: 'Kasstelsel',
+    basisAccrual: 'Factuurstelsel',
     amountsIn: 'Bedragen in {currency}',
     generated: 'Aangemaakt op {date}',
     page: 'Pagina {page} van {total}',

@@ -958,7 +958,7 @@
         },
         {
           "id": "what-the-assistant-can-do",
-          "text": "The server offers over 300 tools covering most of the platform:\n\n| Area | Examples of what you can ask for |\n| --- | --- |\n| **WeldCRM** | Contacts, customers, leads, opportunities, pipelines, activities, quotes |\n| **WeldDesk** | Tickets, conversations and their messages, help articles |\n| **WeldFlow** | Projects, tasks, comments, tags, sprints, milestones, goals, project files and messages |\n| **WeldBooks** | Reports, open invoices and bills, bank lines and payment questions, VAT returns, draft invoices. It never pays a bill or files a return. |\n| **WeldMail** | Mail accounts, threads, drafts, labels and folders |\n| **WeldChat** | Channels, messages, members, drafts, bookmarks |\n| **WeldCalendar** | Calendars and events |\n| **WeldDrive** | Files and folders |\n| **WeldKnow** | Knowledge spaces and pages |\n| **WeldHost** | Domains, DNS zones and DNS records |\n| **WeldSocial** | Social accounts, posts, campaigns, approvals, analytics |\n| **WeldSlides**, **WeldBoard** | Presentations and whiteboards |\n| **WeldBound**, **WeldReach** | Email campaigns and outreach campaigns |\n| **WeldMerge**, **WeldPanel** | Security scans and findings, analytics dashboards and reports |\n| **Workspace** | Members, settings, webhooks, workflows, time entries |\n\nApps built for your workspace with **WeldApps** can publish their own tools too. They appear alongside the built-in ones.\n\nFor questions that need many lookups, such as \"how many open tickets does each agent have?\", the assistant can write a short script that looks everything up and returns only the answer. Scripts can only read: the assistant makes changes one at a time, with the tool that makes changes, so you can approve them.",
+          "text": "The server offers over 300 tools covering most of the platform:\n\n| Area | Examples of what you can ask for |\n| --- | --- |\n| **WeldCRM** | Contacts, customers, leads, opportunities, pipelines, activities, quotes |\n| **WeldDesk** | Tickets, conversations and their messages, help articles |\n| **WeldFlow** | Projects, tasks, comments, tags, sprints, milestones, goals, project files and messages |\n| **WeldBooks** | Reports, open invoices and bills, bank lines and payment questions, VAT returns, draft invoices. It never pays a bill or files a return. |\n| **WeldMail** | Mail accounts, threads, drafts, labels and folders |\n| **WeldChat** | Channels, messages, members, drafts, bookmarks |\n| **WeldCalendar** | Calendars and events |\n| **WeldDrive** | Files and folders |\n| **WeldKnow** | Find, read, write and change pages. See [Use WeldKnow as Claude's brain](/weldknow/claude) |\n| **WeldHost** | Domains, DNS zones and DNS records |\n| **WeldSocial** | Social accounts, posts, campaigns, approvals, analytics |\n| **WeldSlides**, **WeldBoard** | Presentations and whiteboards |\n| **WeldBound**, **WeldReach** | Email campaigns and outreach campaigns |\n| **WeldMerge**, **WeldPanel** | Security scans and findings, analytics dashboards and reports |\n| **Workspace** | Members, settings, webhooks, workflows, time entries |\n\nApps built for your workspace with **WeldApps** can publish their own tools too. They appear alongside the built-in ones.\n\nFor questions that need many lookups, such as \"how many open tickets does each agent have?\", the assistant can write a short script that looks everything up and returns only the answer. Scripts can only read: the assistant makes changes one at a time, with the tool that makes changes, so you can approve them.",
           "title": "What the assistant can do"
         },
         {
@@ -8411,6 +8411,39 @@
     },
     {
       "app": "WeldKnow",
+      "description": "Let Claude look things up in WeldKnow, keep the pages right while it works, and move the documentation you already have. With a prompt that sets it up.",
+      "path": "/weldknow/claude",
+      "sections": [
+        {
+          "id": null,
+          "text": "Give Claude one place to look up how your business or project works, and to write down what changes.\n\nClaude reads and writes your pages through the WeldSuite connector, with your own access. It finds the pages about a question, reads them, and changes only the passage that changed. Tables, code and links stay as they are.\n\n**Before you start**\n[Connect Claude to WeldSuite](/settings/mcp-server) first. You need to be able to write in the teamspace Claude will use.",
+          "title": null
+        },
+        {
+          "id": "set-it-up-with-one-prompt",
+          "text": "Copy this prompt into Claude, in the project or the code folder it is for. Claude looks at the documentation you have, proposes where it goes, and moves it after your yes.\n\n```text\nMake WeldKnow the brain of this project: the one place where you look up how things work and why, and where you write down what changes. WeldKnow is the wiki in WeldSuite, and you reach it through the WeldSuite connector. Do all of this yourself, and ask me only what is marked \"ask me\".\n\n1. Check the connection.\n   - Find the WeldSuite tools find_knowledge, get_knowledge_page, create_knowledge_page and update_knowledge_page. If the connector offers search_tools, they are behind it: use call_read_tool and call_write_tool.\n   - If there is no WeldSuite connector, tell me to add https://mcp.weldsuite.eu/mcp as a custom connector and stop.\n\n2. Look at what there is.\n   - List the teamspaces and their page tree.\n   - Find the documentation of this project: README files, docs folders, decision records, plans, a separate documentation repository, and the instructions you get (CLAUDE.md, AGENTS.md, skills).\n   - Leave out what belongs with the code (how to run or build it, licences, generated files) and anything with passwords, keys or customer data.\n\n3. Propose the setup, and ask me once: the teamspace (a new one, named after the project, unless one fits), the top pages, how many pages move, and what you leave out. Use these top pages where they fit: Start here, How it works, Decisions, Plans, Open questions, Glossary. Group long lists, at most about 40 pages under one page.\n\n4. Move the documentation after my yes.\n   - Up to about 30 pages: make them with create_knowledge_page, the page above first, with the full text as Markdown. Don't shorten or rewrite anything.\n   - More: make one .zip of Markdown files for me to drop in WeldKnow under \"Bring in pages\", and tell me which teamspace to choose. Each file starts with \"# Title\". The pages under Decisions.md go in a folder Decisions/ next to it. Keep links between files relative and right for their new place: WeldKnow turns them into links between pages.\n   - Link one page to another as /weldknow/page/<its id>.\n   - Check it: count the pages against the files, and read a few back, with a table, code and a link among them. Tell me what is missing.\n\n5. Write down how you work from now on. Put this in the project's standing instructions (CLAUDE.md, AGENTS.md or the project instructions), with the teamspace filled in, and take out what points at the old place:\n\n   ## WeldKnow is the brain of this project\n   How things work, why, and what we plan is in WeldKnow, teamspace \"<name>\", through the WeldSuite connector.\n   - Before you design, change or explain something: find_knowledge with the question, then get_knowledge_page. Name the page you used.\n   - A decision marked Accepted is a rule. If the work goes against one, say so first.\n   - When something changes, change its page in the same piece of work, with edits in update_knowledge_page. Read the page first, and change only what changed.\n   - A decision that is hard to undo gets its own page under Decisions: the context, the decision, the alternatives and the consequences.\n   - When a page and the code disagree, the code is what runs: correct the page, or add it to Open questions.\n   - Never write passwords, keys or customer data in a page.\n   - Ask before you delete a page or a teamspace.\n\n6. Phase out the old place. Put a line in the old documentation that says it moved to WeldKnow and where. Don't delete or archive it: ask me, once I have used WeldKnow for a while.\n\n7. Tell me in a few lines: where it is, how many pages moved, what you left out, and what I still have to do.\n```",
+          "title": "Set it up with one prompt"
+        },
+        {
+          "id": "what-changes-after-that",
+          "text": "- Claude looks in WeldKnow before it designs, changes or explains something, and names the page it used.\n- When something changes, Claude changes the page too. You see who changed a page, and what was there before, in the page's version history.\n- Your colleagues, WeldAgent and [Ask your pages](/weldknow/today) use the same pages.",
+          "title": "What changes after that"
+        },
+        {
+          "id": "keep-it-right",
+          "text": "- Pages in an open teamspace can be read by everyone in the workspace. Use a closed or private one for what not everyone may read.\n- Lock a page that should only change by hand. Claude can't change its text while it is locked.\n- Don't put passwords or keys in a page. They belong in [WeldPass](/weldpass).",
+          "title": "Keep it right"
+        },
+        {
+          "id": "next-steps",
+          "text": "- [Bring in pages](/weldknow/today#bring-in-pages) from Word, Notion, Confluence or Markdown files\n- [Teamspaces and members](/weldknow/teamspaces)\n- [Connect an AI assistant](/settings/mcp-server)",
+          "title": "Next steps"
+        }
+      ],
+      "title": "Use WeldKnow as Claude's brain"
+    },
+    {
+      "app": "WeldKnow",
       "description": "Your team's wiki that answers questions from its own pages, asks when something changed, and keeps your pages in teamspaces.",
       "path": "/weldknow",
       "sections": [
@@ -8441,7 +8474,7 @@
         },
         {
           "id": "guides",
-          "text": "| Guide | What it covers |\n| --- | --- |\n| [Today and questions](/weldknow/today) | Ask your pages, answer WeldKnow's questions, bring in pages, and decide what it may do |\n| [Write and organize pages](/weldknow/write-pages) | Create pages and sub-pages, the editor, editing together, rename, move, favorites and delete |\n| [Teamspaces and members](/weldknow/teamspaces) | Create a teamspace, who can find it, members and roles, join and leave |\n| [Analytics](/weldknow/analytics) | Pages written and edited, and pages to review |",
+          "text": "| Guide | What it covers |\n| --- | --- |\n| [Today and questions](/weldknow/today) | Ask your pages, answer WeldKnow's questions, bring in pages, and decide what it may do |\n| [Write and organize pages](/weldknow/write-pages) | Create pages and sub-pages, the editor, editing together, rename, move, favorites and delete |\n| [Use WeldKnow as Claude's brain](/weldknow/claude) | Let Claude look things up in your pages and keep them right |\n| [Teamspaces and members](/weldknow/teamspaces) | Create a teamspace, who can find it, members and roles, join and leave |\n| [Analytics](/weldknow/analytics) | Pages written and edited, and pages to review |",
           "title": "Guides"
         },
         {
@@ -8532,7 +8565,7 @@
         },
         {
           "id": "bring-in-pages",
-          "text": "1. Click **Bring in pages** in the sidebar.\n2. Drop your files, or click **choose files**. You can use Word (`.docx`), Markdown, HTML and text files, or the whole `.zip` export of Notion or Confluence.\n3. Look at the list, choose the teamspace, and bring the pages in.\n\nPages keep their place under each other. Pictures inside the files don't come along.",
+          "text": "1. Click **Bring in pages** in the sidebar.\n2. Drop your files, or click **choose files**. You can use Word (`.docx`), Markdown, HTML and text files, or the whole `.zip` export of Notion or Confluence.\n3. Look at the list, choose the teamspace, and bring the pages in.\n\nPages keep their place under each other, and links between them keep working. Pictures inside the files don't come along.",
           "title": "Bring in pages"
         },
         {

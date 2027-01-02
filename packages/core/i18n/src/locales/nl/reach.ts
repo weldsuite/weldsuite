@@ -223,7 +223,7 @@ export const reach = {
       empty: 'Nog niets verstuurd. Start een campagne om hier resultaten te zien.',
     },
     health: {
-      title: 'Mailboxgezondheid',
+      title: 'Status van de mailbox',
       description: 'Hoe je mailboxen er nu voor staan.',
       active: 'Klaar om te versturen',
       warming: 'Warmt op',

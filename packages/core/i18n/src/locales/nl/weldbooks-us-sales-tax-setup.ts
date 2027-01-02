@@ -49,8 +49,8 @@ export const weldbooksUsSalesTaxSetup = {
   },
 
   bases: {
-    accrual: 'Verplichtingenbasis',
-    cash: 'Kasbasis',
+    accrual: 'Factuurstelsel',
+    cash: 'Kasstelsel',
   },
 
   uses: {
@@ -87,7 +87,7 @@ export const weldbooksUsSalesTaxSetup = {
     statesRequired: 'Kies minstens één staat.',
     registeredFromRequired: 'Vul de datum in waarop je registratie begint. Er wordt alleen vanaf deze datum belasting berekend.',
     dueDay: 'De uiterste dag is een dag van de maand, van 1 tot 31.',
-    cashBasisNotAllowed: '{state} vereist de verplichtingenbasis.',
+    cashBasisNotAllowed: '{state} vereist het factuurstelsel.',
     url: 'Vul een volledig webadres in, beginnend met https://.',
     localName: 'Geef de naam van de stad of het district dat zelf belasting int.',
     localCode: 'Vul de code van het rechtsgebied in.',
@@ -169,10 +169,10 @@ export const weldbooksUsSalesTaxSetup = {
         associate: 'Geassocieerd lid van de Streamlined Sales Tax-overeenkomst.',
         none: 'Geen lid van de Streamlined Sales Tax-overeenkomst.',
       },
-      basisAllowed: 'Je mag op kasbasis rapporteren.',
-      basisAccrualOnly: '{state} vereist de verplichtingenbasis.',
-      dueDay: 'Aangiftes moeten meestal uiterlijk op dag {day} van de maand na de periode binnen zijn.',
-      dueDayLast: 'Aangiftes moeten meestal uiterlijk op de laatste dag van de maand na de periode binnen zijn.',
+      basisAllowed: 'Je mag volgens het kasstelsel rapporteren.',
+      basisAccrualOnly: '{state} vereist het factuurstelsel.',
+      dueDay: 'Aangiften moeten meestal uiterlijk op dag {day} van de maand na de periode binnen zijn.',
+      dueDayLast: 'Aangiften moeten meestal uiterlijk op de laatste dag van de maand na de periode binnen zijn.',
       vendorDiscount: 'Op tijd aangeven en betalen kan een korting van {percent}% op de geïnde belasting opleveren.',
       vendorDiscountCapped: 'Op tijd aangeven en betalen kan een korting van {percent}% opleveren, tot ${cap} per aangifte.',
       noStateTax: '{state} heeft geen sales tax op staatsniveau. Er bestaan alleen lokale belastingen.',
@@ -206,7 +206,7 @@ export const weldbooksUsSalesTaxSetup = {
       dueDay: 'Uiterste dag van aangifte',
       dueDayHelp: 'De dag van de maand na de periode. Gebruik 31 voor de laatste dag van de maand.',
       basis: 'Rapportagebasis',
-      basisAccrualOnly: '{state} vereist de verplichtingenbasis, dus de kasbasis wordt niet aangeboden.',
+      basisAccrualOnly: '{state} vereist het factuurstelsel, dus het kasstelsel wordt niet aangeboden.',
       sst: 'Lid van de Streamlined Sales Tax-overeenkomst',
       portalUrl: 'Adres van het online portaal',
       notes: 'Notities',
@@ -274,7 +274,7 @@ export const weldbooksUsSalesTaxSetup = {
     closeDialog: {
       title: 'Deze registratie sluiten?',
       description:
-        'Er wordt geen belasting meer berekend op documenten met een datum na vandaag. Bestaande documenten en aangiftes behouden hun historie en je kunt je later opnieuw registreren.',
+        'Er wordt geen belasting meer berekend op documenten met een datum na vandaag. Bestaande documenten en aangiften behouden hun historie en je kunt je later opnieuw registreren.',
       confirm: 'Registratie sluiten',
     },
     deleteDialog: {

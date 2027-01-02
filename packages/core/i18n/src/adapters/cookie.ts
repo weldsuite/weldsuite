@@ -1,5 +1,5 @@
 import type { LocaleAdapter } from '../adapter';
-import { languages, type Language } from '../locales';
+import { interfaceLanguages, type Language } from '../locales';
 
 const COOKIE_NAME = 'locale';
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
@@ -21,7 +21,7 @@ export const cookieAdapter: LocaleAdapter = {
     const match = new RegExp(`(?:^|; )${COOKIE_NAME}=([^;]*)`).exec(document.cookie);
     if (match?.[1] === undefined) return undefined;
     const decoded = decodeURIComponent(match[1]);
-    return (languages as readonly string[]).includes(decoded) ? (decoded as Language) : undefined;
+    return (interfaceLanguages as readonly string[]).includes(decoded) ? (decoded as Language) : undefined;
   },
   write(locale) {
     if (typeof document === 'undefined') return;

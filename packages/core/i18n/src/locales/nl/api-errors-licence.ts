@@ -5,7 +5,7 @@ export const apiErrors: Record<string, string> = {
   "Paste the licence: it starts with wsl1.": "Plak de licentie: die begint met wsl1.",
   "The request body is too large": "Het verzoek is te groot",
   "This WeldSuite install's licence has no seats left ({0} of {1} in use). Ask the install's administrator for more seats.":
-    "De licentie van deze WeldSuite-installatie heeft geen plaatsen meer over ({0} van {1} in gebruik). Vraag de beheerder van de installatie om meer plaatsen.",
+    "De licentie van deze WeldSuite-installatie heeft geen plekken meer over ({0} van {1} in gebruik). Vraag de beheerder van de installatie om meer plekken.",
   "This WeldSuite install's licence has no seats left ({0} of {1} in use), so the invitation can't be accepted yet. Ask the install's administrator for more seats.":
-    "De licentie van deze WeldSuite-installatie heeft geen plaatsen meer over ({0} van {1} in gebruik), dus de uitnodiging kan nog niet worden geaccepteerd. Vraag de beheerder van de installatie om meer plaatsen.",
+    "De licentie van deze WeldSuite-installatie heeft geen plekken meer over ({0} van {1} in gebruik), dus de uitnodiging kan nog niet worden geaccepteerd. Vraag de beheerder van de installatie om meer plekken.",
 };

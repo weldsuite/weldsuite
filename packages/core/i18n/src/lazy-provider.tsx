@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { defaultLanguage, languages, type Language } from './locales';
+import { defaultLanguage, interfaceLanguages, type Language } from './locales';
 import type { LocaleAdapter } from './adapter';
 import { cookieAdapter } from './adapters/cookie';
 import { readNamespace, type NamespaceName } from './lazy';
@@ -38,7 +38,7 @@ export function LazyI18nProvider({
 
   useEffect(() => {
     return adapter.subscribe?.(next => {
-      if ((languages as readonly string[]).includes(next)) {
+      if ((interfaceLanguages as readonly string[]).includes(next)) {
         setCurrentLanguage(next);
       }
     });

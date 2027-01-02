@@ -90,19 +90,22 @@ interface LocaleRegistry {
   localeConfig: Record<string, LocaleConfigEntry>;
   /** Languages a translation memory fills; partial modules are expected there. */
   memoryLanguages: string[];
+  /** Variants that hold only what differs from their base language. */
+  regionalVariants: string[];
 }
 
 async function loadLocaleConfig(localesDir: string): Promise<LocaleRegistry> {
   const configPath = path.join(localesDir, 'index.ts');
-  if (!fs.existsSync(configPath)) return { localeConfig: {}, memoryLanguages: [] };
+  if (!fs.existsSync(configPath)) return { localeConfig: {}, memoryLanguages: [], regionalVariants: [] };
   try {
     const mod = (await import(pathToFileURL(configPath).href)) as {
       localeConfig?: Record<string, LocaleConfigEntry>;
       memoryLanguages?: string[];
+      regionalVariants?: Record<string, string>;
     };
-    return { localeConfig: mod.localeConfig ?? {}, memoryLanguages: mod.memoryLanguages ?? [] };
+    return { localeConfig: mod.localeConfig ?? {}, memoryLanguages: mod.memoryLanguages ?? [], regionalVariants: Object.keys(mod.regionalVariants ?? {}) };
   } catch {
-    return { localeConfig: {}, memoryLanguages: [] };
+    return { localeConfig: {}, memoryLanguages: [], regionalVariants: [] };
   }
 }
 
@@ -545,11 +548,13 @@ async function main() {
 
   try {
     const localesDir = findLocalesDir();
-    const allCodes = discoverLocales(localesDir);
+    const registry = await loadLocaleConfig(localesDir);
+    // A regional variant (nl-BE) has only the texts that differ from its base language,
+    // so key parity doesn't apply (`lib/i18n/locale-shape.test.ts` checks it).
+    const allCodes = discoverLocales(localesDir).filter((code) => !registry.regionalVariants.includes(code));
     if (!allCodes.includes(source)) {
       throw new Error(`Source locale "${source}" not found under ${localesDir}`);
     }
-    const registry = await loadLocaleConfig(localesDir);
     const codes = selectLocaleCodes(allCodes, source, stableOnly, registry);
 
     const locales = await loadLocales(localesDir, codes);

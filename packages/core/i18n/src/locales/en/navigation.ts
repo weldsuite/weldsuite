@@ -51,6 +51,7 @@ export const navigation = {
     logout: 'Logout',
     /** Static route breadcrumb labels (route `staticData.breadcrumb.labelKey`). */
     breadcrumbs: {
+      mailSubscriptions: 'Subscriptions',
       shopCategories: 'Categories',
       stashProducts: 'Products',
       stashSuppliers: 'Suppliers',
@@ -492,6 +493,7 @@ export const navigation = {
     appstore: {
       // The one-line descriptions on the app cards, by app code. English is the store catalog's.
       descriptions: {
+        weldstash: 'Know what is in stock in every warehouse, reorder it in time, and pick, pack and ship your orders.',
         weldcrm: 'Keep your customers, contacts and deals in one place, with every email, call and meeting next to them.',
         welddesk: 'Answer customer emails and chats from one shared inbox, and give customers a help center to find answers.',
         weldmail: "Your team's email in one inbox, right next to the customers, deals and tickets each message is about.",

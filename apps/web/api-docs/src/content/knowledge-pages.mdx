@@ -42,12 +42,12 @@ A knowledge page is a WeldKnow document in a [knowledge space](/knowledge-spaces
 
 ## Page content
 
-A page's content is stored as blocks (`contentJson`), the format WeldKnow's editor works in, and as plain text (`contentText`). To write it, send one of these:
+A page's content is stored as blocks (`contentJson`), the format WeldKnow's editor works in, and as plain text (`contentText`). To read it as Markdown, use [Read a page as Markdown](#read-a-page-as-markdown). To write it, send one of these:
 
-- **`content`**: text with light Markdown. Each line becomes one block: a line that starts with `#`, `##` or `###` and a space is a heading; `-` or `*` and a space, a bullet; a number with `.` or `)` and a space, a numbered item; any other line, a paragraph. Empty lines are skipped and indentation is ignored, so lists are flat. Other Markdown, such as bold text, links or a fourth heading level, stays in the text as typed.
+- **`content`**: Markdown. Headings, paragraphs, bulleted, numbered and nested lists, `- [ ]` checklists, tables, fenced code, quotes, `---` lines, pictures on a line of their own, and bold, italic, struck-through text, code and links become blocks of the editor. A link to another page is `/weldknow/page/` and its `id`. HTML stays as text, apart from `<br>`, which is a line break. Code inside a link keeps the link and becomes plain text.
 - **`contentJson`**: the blocks themselves, an array of BlockNote block objects. They are stored as sent.
 
-When a request has both, `contentJson` wins. `contentText` is always worked out from the blocks: their text in order, with whitespace collapsed. `content: "## Setup\n- Install the agent"` is stored as these blocks:
+When a request has both, `contentJson` wins. `contentText` is always worked out from the blocks: their text in order, table cells included, with whitespace collapsed. `content: "## Setup\n- Install the agent"` is stored as these blocks:
 
 ```json {{ title: 'contentJson' }}
 [
@@ -59,11 +59,16 @@ When a request has both, `contentJson` wins. `contentText` is always worked out 
   },
   {
     "type": "bulletListItem",
+    "props": {},
     "content": [{ "type": "text", "text": "Install the agent", "styles": {} }],
     "children": []
   }
 ]
 ```
+
+To change part of a page, send **`edits`** to [Update a page](#update-a-page) instead: the rest of the page stays exactly as it is.
+
+What a page held before its content changes is kept in its history in WeldKnow, at most once every ten minutes.
 
 Pages are edited live in WeldKnow. Replacing a page's content through the API resets the page's live session: people who have the page open start over from the new content, so nobody's open editor saves the old content over it.
 
@@ -215,7 +220,7 @@ Pages are edited live in WeldKnow. Replacing a page's content through the API re
     <Properties>
       <Property name="parentId" type="string | null">The page to put it under, in the same space. Left out or `null`: a top-level page.</Property>
       <Property name="title" type="string">Up to 500 characters. Default `Untitled`.</Property>
-      <Property name="content" type="string">The content as text with light Markdown. See [Page content](#page-content).</Property>
+      <Property name="content" type="string">The content as Markdown. See [Page content](#page-content).</Property>
       <Property name="contentJson" type="object[]">The content as blocks. Wins over `content`.</Property>
       <Property name="icon" type="string | null">Up to 100 characters.</Property>
       <Property name="coverImage" type="string | null">Up to 1,000 characters.</Property>
@@ -337,6 +342,109 @@ Pages are edited live in WeldKnow. Replacing a page's content through the API re
 
 ---
 
+## Read a page as Markdown {{ tag: 'GET', label: '/v1/knowledge-pages/:id/markdown' }}
+
+<Row>
+  <Col>
+
+    A page's content as Markdown, whole or one section, without the blocks. This is the text `edits` are matched against.
+
+    More than 60,000 characters come cut at a line, with `truncated: true` and the page's headings in `sections`. A block Markdown has no form for, such as a live block, shows as a comment.
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="section" type="string">Only the part under the first heading that says this, up to the next heading of the same level. A heading the page doesn't have answers `400` with the ones it has.</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/knowledge-pages/kpag_def456/markdown">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://api.weldsuite.eu/v1/knowledge-pages/kpag_def456/markdown \
+      -H "Authorization: Bearer wsk_your_api_key"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": {
+        "id": "kpag_def456",
+        "title": "Your first week",
+        "icon": null,
+        "spaceId": "kspc_abc123",
+        "parentId": "kpag_abc123",
+        "isLocked": false,
+        "lastEditedBy": "user_xyz789",
+        "updatedAt": "2026-12-01T09:30:00.000Z",
+        "truncated": false,
+        "contentMarkdown": "## Day one\n\n- Meet your buddy\n- Set up your laptop"
+      }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Find pages about a question {{ tag: 'GET', label: '/v1/knowledge-pages/find' }}
+
+<Row>
+  <Col>
+
+    The pages in the spaces the key may read that fit a question best, the best first. Unlike `search` in [List pages](#list-pages), a page doesn't need to hold every word. Each comes with the titles of the pages it is under (`path`) and the line that fits best (`passage`).
+
+    ### Required query parameters
+
+    <Properties>
+      <Property name="q" type="string">What you want to know.</Property>
+    </Properties>
+
+    ### Optional query parameters
+
+    <Properties>
+      <Property name="spaceId" type="string">Only this space's pages.</Property>
+      <Property name="limit" type="integer">How many pages, 1 to 25 (default 10).</Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v1/knowledge-pages/find">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://api.weldsuite.eu/v1/knowledge-pages/find \
+      -H "Authorization: Bearer wsk_your_api_key" \
+      --data-urlencode "q=who do I meet on my first day?"
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "kpag_def456",
+          "title": "Your first week",
+          "path": "Onboarding",
+          "passage": "Meet your buddy",
+          "spaceId": "kspc_abc123",
+          "updatedAt": "2026-12-01T09:30:00.000Z"
+        }
+      ],
+      "pagination": { "totalCount": 1, "hasMore": false, "cursor": null }
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
 ## Update a page {{ tag: 'PATCH', label: '/v1/knowledge-pages/:id' }}
 
 <Row>
@@ -350,8 +458,9 @@ Pages are edited live in WeldKnow. Replacing a page's content through the API re
 
     <Properties>
       <Property name="title" type="string">Up to 500 characters.</Property>
-      <Property name="content" type="string">New content as text with light Markdown.</Property>
+      <Property name="content" type="string">New content as Markdown.</Property>
       <Property name="contentJson" type="object[]">New content as blocks. Wins over `content`.</Property>
+      <Property name="edits" type="object[]">Passages to change, 1 to 50, each `{ "find", "replace" }`. `find` is a passage as it stands in the page's [Markdown](#read-a-page-as-markdown) and must be there exactly once; `replace` is the Markdown that takes its place, or an empty string. They are made in order, all or none: a passage that is not there, is there more than once, or touches a block Markdown can't hold answers `409`. Not together with `content` or `contentJson` (`400`). The answer leaves `contentJson` and `contentText` out.</Property>
       <Property name="isLocked" type="boolean">Lock or unlock the page.</Property>
       <Property name="icon" type="string | null">Up to 100 characters; `null` clears it.</Property>
       <Property name="coverImage" type="string | null">Up to 1,000 characters; `null` clears it.</Property>

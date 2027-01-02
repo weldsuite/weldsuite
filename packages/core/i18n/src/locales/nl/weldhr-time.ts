@@ -313,7 +313,7 @@ export const weldhrTime = {
     },
     since: 'Sinds {date}',
     stillAbsent: 'Nog afwezig',
-    recoveredMovesAfter: 'Hersteld · gaat na {date} naar Afgerond',
+    recoveredMovesAfter: 'Hersteld · gaat na {date} naar afgerond',
     halfFirstDay: 'halve dag',
     relapse: 'Binnen 4 weken',
     relapseHelp: 'De vorige ziekmelding van deze medewerker eindigde minder dan vier weken eerder, dus dit hoort bij dezelfde verzuimperiode.',

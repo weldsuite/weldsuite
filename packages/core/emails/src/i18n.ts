@@ -3,7 +3,7 @@ import { emails as en } from '@weldsuite/i18n/locales/en/emails';
 import { emails as nl } from '@weldsuite/i18n/locales/nl/emails';
 import { emails as es } from '@weldsuite/i18n/locales/es/emails';
 import { emails as fr } from '@weldsuite/i18n/locales/fr/emails';
-import { localeConfig, resolveLanguage, type Language } from '@weldsuite/i18n/locales/config';
+import { languages, localeConfig, resolveLanguage, type BaseLanguage } from '@weldsuite/i18n/locales/config';
 // The other languages: the English with the translation memory applied, written by
 // `pnpm i18n:translate write` (never edit by hand).
 import be from './locales/be.json';
@@ -96,9 +96,9 @@ const STRINGS = {
   sv,
   tr,
   uk,
-} satisfies Record<Language, EmailStrings>;
+} satisfies Record<BaseLanguage, EmailStrings>;
 
-export type EmailLocale = Language;
+export type EmailLocale = BaseLanguage;
 
 export const EMAIL_REGISTRY = Object.fromEntries(
   (Object.keys(STRINGS) as EmailLocale[]).map((locale) => [
@@ -108,7 +108,7 @@ export const EMAIL_REGISTRY = Object.fromEntries(
 ) as Record<EmailLocale, { strings: EmailStrings; intl: string }>;
 
 /** English first, then the other languages in `localeConfig` order. */
-export const EMAIL_LOCALES = Object.keys(localeConfig) as readonly EmailLocale[];
+export const EMAIL_LOCALES = languages as readonly EmailLocale[];
 
 /** The languages whose email text is kept by hand: the ones the rendered snapshots cover. */
 export const HAND_KEPT_EMAIL_LOCALES: readonly EmailLocale[] = ['en', 'nl', 'es', 'fr'];

@@ -19,6 +19,7 @@ import { AGENT_ISLAND_TEXT_BUTTON, AgentIsland, AgentIslandIdeas, AgentIslandMen
 import { useAiCreditsToast } from '@/hooks/use-ai-credits-toast';
 import { useAppApi } from '@/lib/api/use-app-api';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { useRouter } from '@/lib/router';
 import { documentFromText } from '@/app/welddocs/store/doc-store';
 import type { BoardController } from '../editor/model/board-controller';
@@ -83,7 +84,7 @@ export function BoardAiIsland({ controller: c, boardId }: { controller: BoardCon
         ...(prompt ? { prompt } : {}),
         ...(MAKE.includes(action as MakeAction) ? { at: c.center() } : { elementIds: selected.map((el) => el.id).slice(0, 500) }),
         // The AI writes in every UI language (`BOARD_AI_LOCALES`).
-        locale: language,
+        locale: baseLanguage(language),
       })
       .then(
         () => true,

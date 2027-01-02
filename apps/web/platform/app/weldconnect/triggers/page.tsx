@@ -1,38 +1,13 @@
 
 import { ConnectTriggersSkeleton } from '@/app/weldconnect/skeletons';
 import { useI18n } from '@/lib/i18n/provider';
-import { useTriggerTypes, useEntityEvents, type TriggerType } from '@/hooks/queries/use-automation-queries';
+import { useTriggerTypes, useEntityEvents } from '@/hooks/queries/use-automation-queries';
+import { localizeEntityEvents } from '@/components/workflow-editor/lib/entity-event-labels';
+import { localizeTriggerTypes } from '../lib/localize-catalog';
 import { TriggersClient } from './triggers-client';
 
 function humanizeEventType(eventType: string): string {
   return eventType.charAt(0).toUpperCase() + eventType.slice(1).replace(/_/g, ' ');
-}
-
-const KNOWN_TRIGGER_IDS = new Set([
-  'manual',
-  'schedule',
-  'webhook',
-  'entity_event',
-  'integration_event',
-  'workflow_complete',
-  'feed',
-  'api',
-]);
-
-function localizeTriggerTypes(
-  triggers: TriggerType[],
-  types: Record<string, { name?: string; description?: string }>,
-): TriggerType[] {
-  return triggers.map((trigger) => {
-    const key = KNOWN_TRIGGER_IDS.has(trigger.id) ? trigger.id : trigger.category;
-    const localized = types[key];
-    if (!localized) return trigger;
-    return {
-      ...trigger,
-      name: localized.name ?? trigger.name,
-      description: localized.description ?? trigger.description,
-    };
-  });
 }
 
 export default function TriggersPage() {
@@ -44,7 +19,7 @@ export default function TriggersPage() {
     return <ConnectTriggersSkeleton />;
   }
 
-  const entityEvents = (entityEventsResult?.data ?? []).map((entry) => ({
+  const entityEvents = localizeEntityEvents(entityEventsResult?.data ?? [], t.weldconnect.entityEventLabels).map((entry) => ({
     entityType: entry.entityType,
     label: entry.label,
     events: entry.events.map((event) => {

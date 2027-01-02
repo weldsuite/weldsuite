@@ -4775,6 +4775,54 @@
    }
   },
   {
+   "name": "find_knowledge",
+   "scope": "knowledge:read",
+   "method": "GET",
+   "path": "/v1/knowledge-pages/find",
+   "pathParams": [],
+   "exactId": false,
+   "definition": {
+    "name": "find_knowledge",
+    "title": "Find knowledge",
+    "description": "Find what the knowledge base (WeldKnow) says about something: the pages that fit a question best, each with where it is and the passage that fits. Use this first to look something up, then read the page with get_knowledge_page.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "q": {
+       "type": "string",
+       "minLength": 1,
+       "description": "What you want to know, in the words the pages would use"
+      },
+      "spaceId": {
+       "type": "string",
+       "description": "Limit to one space"
+      },
+      "limit": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 25,
+       "description": "How many pages (default 10)"
+      }
+     },
+     "required": [
+      "q"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+     "title": "Find knowledge",
+     "readOnlyHint": true,
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false
+    },
+    "execution": {
+     "taskSupport": "forbidden"
+    }
+   }
+  },
+  {
    "name": "get_knowledge_page_tree",
    "scope": "knowledge:read",
    "method": "GET",
@@ -4818,7 +4866,7 @@
    "definition": {
     "name": "search_knowledge_pages",
     "title": "Search knowledge pages",
-    "description": "Search knowledge-base pages by title or body text. Cursor-paginated.",
+    "description": "List knowledge-base pages, or those that hold all of the given words, newest first. Cursor-paginated. To find the pages about a question, use find_knowledge.",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -4864,7 +4912,7 @@
    "name": "get_knowledge_page",
    "scope": "knowledge:read",
    "method": "GET",
-   "path": "/v1/knowledge-pages/:id",
+   "path": "/v1/knowledge-pages/:id/markdown",
    "pathParams": [
     [
      "id",
@@ -4875,13 +4923,17 @@
    "definition": {
     "name": "get_knowledge_page",
     "title": "Get knowledge page",
-    "description": "Get a knowledge-base page, including its full content (BlockNote block JSON in contentJson, plain text in contentText).",
+    "description": "Read a knowledge-base (WeldKnow) page as Markdown, tables, code and links included. A long page comes cut, with its sections listed: read those one by one with `section`. Read a page before you change it.",
     "inputSchema": {
      "type": "object",
      "properties": {
       "id": {
        "type": "string",
        "description": "The page — its name, or the id from an earlier search"
+      },
+      "section": {
+       "type": "string",
+       "description": "Only the part under this heading"
       }
      },
      "required": [
@@ -4912,7 +4964,7 @@
    "definition": {
     "name": "create_knowledge_page",
     "title": "Create knowledge page",
-    "description": "Create a knowledge-base page. Write the body in the `content` field as plain text / light markdown (# headings, - bullets, 1. numbered lists); it is converted to rich-text blocks automatically. Nest under a parent page via parentId.",
+    "description": "Create a knowledge-base (WeldKnow) page, with its body in `content` as Markdown. Nest it under a parent page via parentId. The title is shown above the body, so don't repeat it there.",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -4959,7 +5011,7 @@
       },
       "content": {
        "type": "string",
-       "description": "Page body as plain text / light markdown. Supported: # / ## / ### headings, - bullets, 1. numbered items; blank lines separate paragraphs."
+       "description": "Page body as Markdown: headings, lists and nested lists, - [ ] checklists, tables, ``` code blocks, > quotes, --- lines, **bold**, *italic*, `code` and [links](url). Link another page as /weldknow/page/<its id>."
       }
      },
      "required": [
@@ -4995,7 +5047,7 @@
    "definition": {
     "name": "update_knowledge_page",
     "title": "Update knowledge page",
-    "description": "Update a knowledge-base page. Setting `content` REPLACES the whole page body (plain text / light markdown). Can also rename, set icon/cover, or lock/unlock.",
+    "description": "Change a knowledge-base (WeldKnow) page. To change part of it send `edits`, each a passage to replace, and the rest of the page stays as it is; `content` REPLACES the whole body. Can also rename, set icon/cover, or lock/unlock. What was there stays in the page's history.",
     "inputSchema": {
      "type": "object",
      "properties": {
@@ -5038,7 +5090,32 @@
       },
       "content": {
        "type": "string",
-       "description": "REPLACES the page body. Plain text / light markdown: # / ## / ### headings, - bullets, 1. numbered items."
+       "description": "REPLACES the page body. Markdown: headings, lists and nested lists, - [ ] checklists, tables, ``` code blocks, > quotes, --- lines, **bold**, *italic*, `code` and [links](url). Link another page as /weldknow/page/<its id>."
+      },
+      "edits": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 50,
+       "description": "Passages to change, made in order; if one can't be made, none are. Not together with `content`.",
+       "items": {
+        "type": "object",
+        "properties": {
+         "find": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The passage as it stands in the page's Markdown (get_knowledge_page), long enough to be there only once"
+         },
+         "replace": {
+          "type": "string",
+          "description": "What comes in its place, as Markdown; empty takes the passage out. To add something, repeat the passage and write the new text after it."
+         }
+        },
+        "required": [
+         "find",
+         "replace"
+        ],
+        "additionalProperties": false
+       }
       }
      },
      "required": [
@@ -23784,6 +23861,22 @@
   [
    "GET",
    "/v1/knowledge-pages/tree"
+  ],
+  [
+   "GET",
+   "/v1/knowledge-pages/find"
+  ],
+  [
+   "GET",
+   "/v1/knowledge-pages/find"
+  ],
+  [
+   "GET",
+   "/v1/knowledge-pages/:id/markdown"
+  ],
+  [
+   "GET",
+   "/v1/knowledge-pages/:id/markdown"
   ],
   [
    "GET",

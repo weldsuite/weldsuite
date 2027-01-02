@@ -34,7 +34,7 @@ export const helpdeskWidget = {
       },
       securityUpdate: {
         title: 'Beveiligingsupdate afgerond',
-        description: 'We hebben onze nieuwste beveiligingsupdate succesvol afgerond. Alle systemen draaien nu met sterkere versleuteling en verbeterde authenticatieprotocollen.',
+        description: 'We hebben onze nieuwste beveiligingsupdate afgerond. Alle systemen draaien nu met sterkere versleuteling en verbeterde authenticatieprotocollen.',
         date: '8 december 2024',
       },
       holidayHours: {

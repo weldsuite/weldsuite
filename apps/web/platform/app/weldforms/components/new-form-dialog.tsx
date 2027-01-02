@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/componen
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { useRouter } from '@/lib/router';
 import { isAiUnavailable, useCreateForm, useGenerateForm } from '@/hooks/queries/use-weldforms-queries';
 import { markAiUnavailable, useAiAvailable } from '../lib/ai-availability';
@@ -36,7 +37,7 @@ export function NewFormDialog({ open, onOpenChange, folderId }: Readonly<Props>)
   const create = useCreateForm();
   const generate = useGenerateForm();
   const aiAvailable = useAiAvailable();
-  const locale = FORM_LANGUAGES.find((l) => l === language) ?? 'en';
+  const locale = FORM_LANGUAGES.find((l) => l === baseLanguage(language)) ?? 'en';
 
   const [tab, setTab] = useState<'blank' | 'template' | 'ai'>('blank');
   const [title, setTitle] = useState('');

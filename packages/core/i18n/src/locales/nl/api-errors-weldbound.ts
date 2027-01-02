@@ -36,7 +36,7 @@ export const apiErrors: Record<string, string> = {
   "The logo must be an http or https address": "Het logo moet een http- of https-adres zijn",
   "The message could not be rendered": "Het bericht kon niet worden opgebouwd",
   "The request is too large": "Het verzoek is te groot",
-  "The template does not exist": "De sjabloon bestaat niet",
+  "The template does not exist": "Het sjabloon bestaat niet",
   "The topic does not exist": "Het onderwerp bestaat niet",
   "This address is already on the suppression list": "Dit adres staat al op de blokkeerlijst",
   "This address is on the suppression list and cannot be subscribed": "Dit adres staat op de blokkeerlijst en kan niet worden aangemeld",

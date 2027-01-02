@@ -13,6 +13,7 @@ import { enUS } from 'date-fns/locale/en-US';
 import { es } from 'date-fns/locale/es';
 import { fr } from 'date-fns/locale/fr';
 import { nl } from 'date-fns/locale/nl';
+import { nlBE } from 'date-fns/locale/nl-BE';
 import { ptBR } from 'date-fns/locale/pt-BR';
 import { localeConfig, registerLocaleDependency, type Language } from '@/lib/i18n/locales';
 import { useI18n } from '@/lib/i18n/provider';
@@ -104,7 +105,7 @@ const DATE_FNS_LOADERS: Partial<Record<Language, () => Promise<Locale>>> = {
   rm: () => Promise.resolve(intlDateFnsLocale('rm', localeConfig.rm.intlLocale, enUS)),
 };
 
-const loadedDateFnsLocales: Partial<Record<Language, Locale>> = { en: enUS, nl, fr, es, pt: ptBR };
+const loadedDateFnsLocales: Partial<Record<Language, Locale>> = { en: enUS, nl, 'nl-BE': nlBE, fr, es, pt: ptBR };
 
 /** Loads the date-fns locale of a language (a no-op for one already in memory). */
 export async function loadDateFnsLocale(language: Language): Promise<void> {

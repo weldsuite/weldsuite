@@ -5,7 +5,7 @@ export const serverStrings = {
     anOwner: "mijn eigenaar",
     notFromApi: "Ik neem alleen werk aan dat in WeldChat zelf is geschreven, niet via de API of een verbonden assistent.",
     severalApprovals: "Er wachten meerdere dingen op je goedkeuring. Geef met de knoppen aan welke je bedoelt.",
-    paused: "Ik ben gepauzeerd. Activeer me onder Agenten om me werk te geven.",
+    paused: "Ik ben gepauzeerd. Activeer me onder Agents om me werk te geven.",
     offline: "Ik ben nu niet verbonden. Ik begin hieraan zodra `weld agent connect` op je computer draait.",
     stopped: "Gestopt.",
     nothingToStop: "Ik was hier nergens mee bezig.",
@@ -19,6 +19,6 @@ export const serverStrings = {
   // The agent every workspace has from the start.
   defaultAgent: {
     name: "Assistent",
-    description: "Helpt iedereen in de workspace: zoekt dingen op, beantwoordt vragen en maakt of wijzigt gegevens, spreadsheets en presentaties als je erom vraagt.",
+    description: "Helpt iedereen in de werkruimte: zoekt dingen op, beantwoordt vragen en maakt of wijzigt gegevens, spreadsheets en presentaties als je erom vraagt.",
   },
 };

@@ -293,11 +293,6 @@ pub(crate) fn now() -> PrimitiveDateTime {
     weldsuite_db::utc_now()
 }
 
-/// `new Date(Date.now() - minutes)`, as [`now`] writes it.
-pub(crate) fn minutes_ago(minutes: i64) -> PrimitiveDateTime {
-    weldsuite_db::utc_minutes_ago(minutes)
-}
-
 /// An entity's model as Drizzle returned the row (its serde shape).
 pub(crate) fn row<T: serde::Serialize>(model: T) -> Value {
     serde_json::to_value(model).unwrap_or(Value::Null)

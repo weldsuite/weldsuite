@@ -38,7 +38,7 @@ export const weldpass = {
       title: 'Nieuw project',
       name: 'Naam',
       namePlaceholder: 'Checkout API',
-      description: 'Omschrijving',
+      description: 'Beschrijving',
       descriptionHint: 'Optioneel.',
       descriptionPlaceholder: 'Secrets voor de betaaldienst',
       environmentsNote: 'Development-, preview- en productieomgevingen worden voor je aangemaakt.',
@@ -685,7 +685,7 @@ export const weldpass = {
     },
 
     health: {
-      title: 'Wachtwoordgezondheid',
+      title: 'Wachtwoordcontrole',
       subtitle: 'Gelekte, zwakke, hergebruikte en oude wachtwoorden in je kluizen. Hier wordt nergens een wachtwoord getoond.',
       emptyTitle: 'Nog niets te controleren',
       loadFailed: 'Het rapport kon niet worden geladen.',

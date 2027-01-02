@@ -148,7 +148,7 @@ export const sheetData = {
       code: 'Code',
       status: 'Status',
       priority: 'Prioriteit',
-      health: 'Gezondheid',
+      health: 'Projectstatus',
       type: 'Type',
       progress: 'Voortgang (%)',
       projectManagerId: 'Projectmanager',

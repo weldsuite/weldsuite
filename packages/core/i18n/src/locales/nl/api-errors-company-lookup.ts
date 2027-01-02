@@ -14,5 +14,5 @@ export const apiErrors: Record<string, string> = {
   "KvK company details are switched off. Fill them in by hand.":
     "KvK-bedrijfsgegevens zijn uitgeschakeld. Vul ze zelf in.",
   "This workspace has used today's company lookups. Fill in the details by hand, or try again tomorrow.":
-    "Deze workspace heeft de bedrijfsopzoekingen van vandaag opgebruikt. Vul de gegevens zelf in, of probeer het morgen opnieuw.",
+    "Deze werkruimte heeft de bedrijfsopzoekingen van vandaag opgebruikt. Vul de gegevens zelf in, of probeer het morgen opnieuw.",
 };

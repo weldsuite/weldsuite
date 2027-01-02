@@ -34,6 +34,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@weldsuite/ui/componen
 import { Textarea } from '@weldsuite/ui/components/textarea';
 import { InlineError } from '@weldsuite/ui/components/error-banner';
 import { useI18n } from '@/lib/i18n/provider';
+import { baseLanguage } from '@/lib/i18n/locales';
 import { useDeskWorkspaceMembers } from '@/hooks/queries/use-desk-workspace-members';
 import { useLists } from '@/hooks/queries/use-lists-queries';
 import { usePersonSearch } from '@/components/objects/person/use-person-data';
@@ -76,7 +77,7 @@ export function InviteDialog({
   const [pasted, setPasted] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
-  const [locale, setLocale] = useState<FormLocale>(FORM_LOCALES.includes(language as FormLocale) ? (language as FormLocale) : 'en');
+  const [locale, setLocale] = useState<FormLocale>(FORM_LOCALES.find((l) => l === baseLanguage(language)) ?? 'en');
   const [reminderMode, setReminderMode] = useState<ReminderMode>('default');
   const [afterDays, setAfterDays] = useState(3);
   const [everyDays, setEveryDays] = useState(3);

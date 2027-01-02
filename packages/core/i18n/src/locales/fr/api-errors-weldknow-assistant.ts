@@ -13,4 +13,7 @@ export const apiErrors: Record<string, string> = {
   'There is no such answer to this question': 'Cette réponse n’existe pas pour cette question',
   'They can\'t change this page. Choose someone from its teamspace': 'Cette personne ne peut pas modifier cette page. Choisissez quelqu’un de son espace d’équipe',
   'This question is already answered': 'Cette question a déjà une réponse',
+  'Send edits or the whole content, not both': 'Envoyez edits ou le contenu complet, pas les deux',
+  "The page has no section '{0}'. Its sections: {1}": 'La page n’a pas de section « {0} ». Ses sections : {1}',
+  'q is required': 'q est obligatoire',
 };

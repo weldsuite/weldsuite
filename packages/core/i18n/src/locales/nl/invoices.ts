@@ -13,7 +13,7 @@ export const invoices = {
     discount: 'Korting',
     lineTotal: 'Regeltotaal',
     subtotal: 'Subtotaal',
-    tax: 'BTW',
+    tax: 'Btw',
     total: 'Totaal',
     balanceDue: 'Openstaand saldo',
     paidAmount: 'Betaald bedrag',
@@ -42,13 +42,13 @@ export const invoices = {
 
     // Stats
     stats: {
-      totalInvoices: 'Totaal Facturen',
+      totalInvoices: 'Totaal facturen',
       totalInvoicesDesc: 'Alle facturen',
       overdue: 'Achterstallig',
       overdueDesc: 'Na vervaldatum',
       paidLabel: 'Betaald',
       paidDesc: 'Totaal betaald',
-      pending: 'In Behandeling',
+      pending: 'In behandeling',
       pendingDesc: 'Wacht op betaling',
     },
 
@@ -71,18 +71,18 @@ export const invoices = {
       status: 'Status',
       total: 'Totaal',
       balanceDue: 'Openstaand',
-      unknownCustomer: 'Onbekende Klant',
+      unknownCustomer: 'Onbekende klant',
     },
 
     // Actions menu
     actionsMenu: {
       openMenu: 'Menu openen',
       actions: 'Acties',
-      viewInvoice: 'Factuur Bekijken',
+      viewInvoice: 'Factuur bekijken',
       sendByEmail: 'Verzenden per E-mail',
       duplicate: 'Dupliceren',
-      downloadPdf: 'PDF Downloaden',
-      recordPayment: 'Betaling Registreren',
+      downloadPdf: 'PDF downloaden',
+      recordPayment: 'Betaling registreren',
       duplicateFeature: 'Dupliceerfunctie komt binnenkort',
       pdfDownloadFeature: 'PDF-downloadfunctie komt binnenkort',
       paymentRecordingFeature: 'Betalingsregistratiefunctie komt binnenkort',
@@ -93,10 +93,10 @@ export const invoices = {
     selectAdministration: 'Selecteer een administratie om facturen te bekijken.',
 
     messages: {
-      invoiceCreated: 'Factuur succesvol aangemaakt',
-      invoiceSent: 'Factuur succesvol verzonden',
-      invoiceStatusUpdated: 'Factuur {status} succesvol',
-      paymentRecorded: 'Betaling succesvol geregistreerd',
+      invoiceCreated: 'Factuur aangemaakt',
+      invoiceSent: 'Factuur verzonden',
+      invoiceStatusUpdated: 'Factuur {status}',
+      paymentRecorded: 'Betaling geregistreerd',
       cannotEditSent: 'Kan verzonden factuur niet bewerken',
       confirmSend: 'Weet je zeker dat je deze factuur wilt verzenden?',
       updateFailed: 'Bijwerken factuur mislukt',

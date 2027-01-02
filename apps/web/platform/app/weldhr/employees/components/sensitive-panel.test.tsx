@@ -156,7 +156,7 @@ describe('SensitivePanel', () => {
     });
 
     it('refuses a date of birth in the future that came from the server', async () => {
-      state.data = { dateOfBirth: '2027-01-01' };
+      state.data = { dateOfBirth: '2999-01-01' };
       await edit();
       expect(screen.getByText(en.weldhr.employees.validation.birthInFuture)).toBeInTheDocument();
       expect(screen.getByLabelText(t.fields.dateOfBirth)).toHaveAttribute('aria-invalid', 'true');
