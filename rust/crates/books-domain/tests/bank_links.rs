@@ -19,7 +19,9 @@ use weldsuite_books_domain::bank_matching::{
     DifferenceAccount, DocumentShare, find_matches, line_currency, reconcile_to_documents,
     score_line_for_document, unreconcile,
 };
-use weldsuite_books_domain::payments::{AllocationInput, RecordPaymentInput, record_payment};
+use weldsuite_books_domain::payments::{
+    AllocationInput, RecordPaymentInput, record_payment, record_provider_payment,
+};
 use weldsuite_books_domain::posting::PostError;
 use weldsuite_books_domain::tables::BANK_TRANSACTIONS;
 use weldsuite_db::master_pool;
@@ -426,4 +428,59 @@ async fn the_same_money_is_booked_once() {
     assert!(one.is_ok() != two.is_ok(), "one of the two is refused");
     assert_eq!(invoice_state(&db, &second).await.1, "0.00");
     assert_eq!(entries().await, 2);
+}
+
+/// WeldSuite's plan invoices: a Dutch chart has no Undeposited Funds, so the
+/// money is on the entity's Mollie account until Mollie pays it out.
+#[tokio::test]
+async fn a_provider_payment_settles_on_the_provider_account_of_a_dutch_entity() {
+    let Ok(url) = std::env::var("WELDSUITE_TEST_TENANT_URL") else {
+        eprintln!("WELDSUITE_TEST_TENANT_URL not set; skipping");
+        return;
+    };
+    let db = master_pool(&url, 2).expect("tenant pool");
+    let (entity, _, _) = company(&db).await;
+    let party = customer(&db).await;
+    let bill = invoice(&db, &entity, &party, "INV-PROVIDER", "1.75").await;
+    let input = || RecordPaymentInput {
+        id: Some(format!("bpm_{bill}")),
+        entity_id: entity.clone(),
+        received: true,
+        amount: 1.75,
+        date: "2027-01-01".to_owned(),
+        payment_method: Some("mollie".to_owned()),
+        allocations: vec![AllocationInput {
+            invoice_id: Some(bill.clone()),
+            bill_id: None,
+            amount: 1.75,
+        }],
+        ..RecordPaymentInput::default()
+    };
+    let paid = record_provider_payment(&db, None, "mollie", "Mollie", input())
+        .await
+        .expect("the payment");
+    assert_eq!(
+        invoice_state(&db, &bill).await,
+        ("paid".to_owned(), "0.00".to_owned())
+    );
+    let ledger: String = sqlx::query_scalar(
+        "select ledger_account_id from bank_accounts \
+         where entity_id = $1 and account_type = 'payment_provider'",
+    )
+    .bind(&entity)
+    .fetch_one(&db)
+    .await
+    .expect("one Mollie account");
+    let lines = entry_lines(&db, paid.journal_entry_id.as_deref().expect("an entry")).await;
+    assert!(
+        lines.contains(&(ledger, "1.75".to_owned(), "0.00".to_owned())),
+        "{lines:?}"
+    );
+
+    // The billing job tries again: the same payment, not a second.
+    let again = record_provider_payment(&db, None, "mollie", "Mollie", input())
+        .await
+        .expect("the same payment");
+    assert_eq!(again.payment_id, paid.payment_id);
+    assert_eq!(again.journal_entry_id, paid.journal_entry_id);
 }
